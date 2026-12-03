@@ -11,14 +11,14 @@ export type Seen = {
   visible: boolean
   /** 보이는 면 번호 — 남의 손패 안이면 마지막 면(뒷면) */
   face: number
-  /** 끌기·누르기가 되나 */
+  /** 끌기·누르기가 되나 — 안 보이면 안 된다. 남의 손패 안이어도 만질 수는 있다 */
   interactive: boolean
 }
 
 /**
  * `viewer`(플레이어 번호, 없으면 null)에게 이 배치가 어떻게 보이나.
- * - 숨김(hidden)이거나 privacy: hidden 그릇 안이면 안 보인다
- * - privacy: owner 그릇 안인데 그릇 주인이 아니면 마지막 면만 보이고 못 만진다
+ * - 숨김(hidden)이거나 privacy: hidden 그릇 안이면 안 보이고 못 만진다
+ * - privacy: owner 그릇 안인데 그릇 주인이 아니면 마지막 면(뒷면)만 보인다. 만지는 것은 된다
  */
 export function seenBy(objects: readonly Instance[], defs: ReadonlyMap<string, ObjectDef>, iid: string, viewer: number | null): Seen {
   const byId = new Map(objects.map((o) => [o.iid, o]))
@@ -31,12 +31,10 @@ export function seenBy(objects: readonly Instance[], defs: ReadonlyMap<string, O
   while (a && guard++ <= objects.length) {
     const ad = defs.get(a.def)!
     if (a.hidden || ad.privacy === 'hidden') seen.visible = false
-    if (ad.privacy === 'owner' && a.owner !== viewer) {
-      seen.face = faces - 1
-      seen.interactive = false
-    }
+    if (ad.privacy === 'owner' && a.owner !== viewer) seen.face = faces - 1
     a = a.parent ? byId.get(a.parent) : undefined
   }
+  if (!seen.visible) seen.interactive = false
   return seen
 }
 

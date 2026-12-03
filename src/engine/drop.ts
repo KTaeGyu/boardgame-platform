@@ -1,11 +1,15 @@
 /**
- * 놓기 — 끌어서 놓은 오브젝트가 어디에 붙는지 정한다 (sticky).
+ * 놓기 — 끌어서 놓은 오브젝트가 어디에 붙는지 정한다.
+ * - 카드·더미를 카드·더미 위에 놓으면 합치거나(같은 면) 옆에 비켜 놓는다(`piles.ts`)
+ * - 그 밖에는 sticky 면 아래 오브젝트에 붙는다
+ * - 놓인 자리가 자유 배치면 격자(table.grid)에 맞춘다
  * 화면(Konva)과 무관한 순수 계산이라 테스트에서 그대로 부른다.
  * 이벤트(land·drop)까지 돌리려면 `rules.ts` 의 `playerDrop` 을 쓴다.
  */
 import type { Game } from '../schema/game.ts'
 import { apply, invert, placement, rotationOf } from './geometry.ts'
-import { applyLayouts, indexDefs, isSelfOrDescendant, paintOrder, worldMatrix, type State } from './state.ts'
+import { isCardLike, normalize, placeCard, rootOf } from './piles.ts'
+import { indexDefs, isSelfOrDescendant, paintOrder, sizeOf, worldMatrix, type State } from './state.ts'
 import { seenBy } from './view.ts'
 
 /** 테이블 좌표로 잰 놓인 자리 — 오브젝트 왼쪽 위와 회전 */
@@ -13,9 +17,9 @@ export type WorldPose = { x: number; y: number; rot: number }
 
 /** 놓은 결과 */
 export type DropResult = {
-  /** 바뀐 상태. 놓인 오브젝트는 같은 층에서 맨 위로 온다 */
+  /** 바뀐 상태 */
   state: State
-  /** 아래에 깔린 오브젝트 iid — drop 규칙을 받을 쪽. 없으면 null */
+  /** 받은 쪽 iid — drop 규칙을 받을 쪽. 없으면 null */
   target: string | null
 }
 
@@ -39,17 +43,17 @@ export function findDropTarget(game: Game, state: State, iid: string, center: [n
     const def = defs.get(inst.def)!
     if (def.lock.pick || !seenBy(objs, defs, cand, null).visible) continue
     if (def.accepts && !def.accepts.some((c) => myClasses.includes(c))) continue
+    const s = sizeOf(inst, defs)
     const [lx, ly] = apply(invert(worldMatrix(objs, cand)), center[0], center[1])
-    if (lx >= 0 && ly >= 0 && lx <= def.size.w && ly <= def.size.h) return cand
+    if (lx >= 0 && ly >= 0 && lx <= s.w && ly <= s.h) return cand
   }
   return null
 }
 
 /**
  * 오브젝트를 놓는다.
- * - 아래 오브젝트가 있고 sticky 면: 거기 붙는다 (부모 기준 상대좌표로 바꿔 저장)
- * - 아니면: 테이블에 바로 놓인다
- * 자기에게 붙어 있던 것들은 상대좌표 그대로라 함께 따라온다. 그릇 layout 도 다시 적용한다.
+ * 카드끼리는 합치거나 비켜 놓고(손패처럼 row 그릇 안의 카드 위면 그릇에 넣는다),
+ * 그 밖에는 sticky 면 아래에 붙고 아니면 테이블에 놓인다. 붙어 있던 것은 함께 따라온다.
  */
 export function drop(game: Game, state: State, iid: string, pose: WorldPose): DropResult {
   const defs = indexDefs(game)
@@ -57,8 +61,22 @@ export function drop(game: Game, state: State, iid: string, pose: WorldPose): Dr
   const me = objs.find((i) => i.iid === iid)
   if (!me) return { state, target: null }
   const def = defs.get(me.def)!
-  const center = apply(placement(pose.x, pose.y, pose.rot), def.size.w / 2, def.size.h / 2)
-  const target = findDropTarget(game, state, iid, center)
+  const ms = sizeOf(me, defs)
+  const center = apply(placement(pose.x, pose.y, pose.rot), ms.w / 2, ms.h / 2)
+  let target = findDropTarget(game, state, iid, center)
+
+  if (target) {
+    // row 그릇(손패) 안의 것 위에 놓으면 그릇에 넣는다 — 손패 안에서 더미를 만들지 않는다
+    const t = objs.find((o) => o.iid === target)!
+    const host = t.parent ? objs.find((o) => o.iid === t.parent) : undefined
+    if (host && defs.get(host.def)!.layout === 'row') target = host.iid
+    else target = rootOf(objs, defs, target)
+  }
+
+  const tInst = target ? objs.find((o) => o.iid === target)! : null
+  if (tInst && isCardLike(me, defs) && isCardLike(tInst, defs)) {
+    return { state: placeCard(game, state, iid, tInst.iid), target: tInst.iid }
+  }
 
   let { x, y, rot } = pose
   let parent: string | null = null
@@ -68,7 +86,13 @@ export function drop(game: Game, state: State, iid: string, pose: WorldPose): Dr
     rot = pose.rot - rotationOf(tm)
     parent = target
   }
+  const host = parent ? objs.find((o) => o.iid === parent)! : null
+  if (!host || defs.get(host.def)!.layout === 'free') {
+    const g = game.table.grid
+    x = Math.round(x / g) * g
+    y = Math.round(y / g) * g
+  }
   const moved = { ...me, x: round(x), y: round(y), rot: normDeg(rot), parent }
   const next = [...objs.filter((i) => i.iid !== iid), moved]
-  return { state: { ...state, objects: applyLayouts(next, defs) }, target }
+  return { state: normalize({ ...state, objects: next }, defs), target }
 }

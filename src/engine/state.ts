@@ -32,6 +32,10 @@ export type Instance = {
   hidden: boolean
   /** 끌기 고정을 배치만 따로 바꾼 값. null 이면 정의의 lock.move */
   lockMove: boolean | null
+  /** 크기를 배치만 따로 정한 값 (카드에 맞춰 만든 더미 등). null 이면 정의의 size */
+  size: { w: number; h: number } | null
+  /** 엔진이 저절로 만든 더미 — 한 장 이하가 되면 저절로 풀린다 */
+  auto: boolean
 }
 
 /** 게임 끝 */
@@ -83,7 +87,14 @@ export function makeInstance(def: ObjectDef, iid: string, x: number, y: number, 
     owner,
     hidden: false,
     lockMove: null,
+    size: null,
+    auto: false,
   }
+}
+
+/** 배치의 크기 — 배치에 따로 정한 크기가 있으면 그것, 아니면 정의의 size */
+export function sizeOf(inst: Instance, defs: ReadonlyMap<string, ObjectDef>): { w: number; h: number } {
+  return inst.size ?? defs.get(inst.def)!.size
 }
 
 /**
@@ -201,21 +212,23 @@ export function applyLayouts(objects: readonly Instance[], defs: ReadonlyMap<str
     if (hd.layout === 'free') continue
     const kids = childrenOf(objects, host.iid, defs)
     if (!kids.length) continue
+    const hs = sizeOf(host, defs)
     if (hd.layout === 'stack') {
-      const step = kids.length > 1 ? Math.min(STACK_OFFSET, STACK_MAX_SPREAD / (kids.length - 1)) : 0
+      // 더미는 납작하게 — 장수가 많아도 STACK_MAX_SPREAD 안에서 아주 조금씩만 비킨다
+      const step = kids.length > 1 ? Math.min(STACK_OFFSET, STACK_MAX_SPREAD / (kids.length - 1)) / 4 : 0
       kids.forEach((k, i) => {
-        const kd = defs.get(k.def)!
-        next.set(k.iid, { ...k, x: (hd.size.w - kd.size.w) / 2 + i * step, y: (hd.size.h - kd.size.h) / 2 + i * step, rot: 0 })
+        const ks = sizeOf(k, defs)
+        next.set(k.iid, { ...k, x: (hs.w - ks.w) / 2 - i * step, y: (hs.h - ks.h) / 2 - i * step, rot: 0 })
       })
     } else {
-      const widths = kids.map((k) => defs.get(k.def)!.size.w)
+      const widths = kids.map((k) => sizeOf(k, defs).w)
       const total = widths.reduce((a, b) => a + b, 0) + ROW_GAP * (kids.length - 1)
-      const room = hd.size.w - ROW_PAD * 2
-      let x = total <= room ? (hd.size.w - total) / 2 : ROW_PAD
+      const room = hs.w - ROW_PAD * 2
+      let x = total <= room ? (hs.w - total) / 2 : ROW_PAD
       const squeeze = total <= room || kids.length < 2 ? 0 : (total - room) / (kids.length - 1)
       kids.forEach((k, i) => {
-        const kd = defs.get(k.def)!
-        next.set(k.iid, { ...k, x, y: (hd.size.h - kd.size.h) / 2, rot: 0 })
+        const ks = sizeOf(k, defs)
+        next.set(k.iid, { ...k, x, y: (hs.h - ks.h) / 2, rot: 0 })
         x += widths[i] + ROW_GAP - squeeze
       })
     }

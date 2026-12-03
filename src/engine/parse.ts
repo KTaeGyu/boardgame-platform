@@ -4,6 +4,7 @@
  */
 import { z } from 'zod'
 import { gameShape, GameDef, ObjectDef, type Game } from '../schema/game.ts'
+import { PILE_DEF } from './piles.ts'
 import { expandPrefabs, PREFAB_IDS } from './prefabs.ts'
 
 /** 입력용 오브젝트 — extends 로 내장 오브젝트를 가져오면 id 말고는 다 생략할 수 있다 */
@@ -20,6 +21,14 @@ export const GameInput = z.strictObject({
   objects: z.array(ObjectInput).min(1).max(500).describe('오브젝트 정의 목록'),
 })
 
+/** 카드가 겹치면 만들 더미 정의(id "pile")를 모든 게임에 넣는다 — 제작자가 직접 두었으면 그것을 쓴다 */
+function withPile(raw: unknown): unknown {
+  const r = raw as { objects?: unknown }
+  if (!r || typeof r !== 'object' || !Array.isArray(r.objects)) return raw
+  if (r.objects.some((o) => (o as { id?: unknown })?.id === PILE_DEF)) return raw
+  return { ...r, objects: [...r.objects, { id: PILE_DEF, extends: 'pile', count: 0 }] }
+}
+
 export type ParseResult = { ok: true; game: Game } | { ok: false; error: string }
 
 /** 게임 JSON 하나를 읽는다. 실패하면 사람이 읽는 오류 글을 돌려준다 */
@@ -32,6 +41,6 @@ export function parseGame(raw: unknown): ParseResult {
     })
     if (bad.length) return { ok: false, error: bad.join('\n') }
   }
-  const r = GameDef.safeParse(expandPrefabs(raw))
+  const r = GameDef.safeParse(expandPrefabs(withPile(raw)))
   return r.success ? { ok: true, game: r.data } : { ok: false, error: z.prettifyError(r.error) }
 }

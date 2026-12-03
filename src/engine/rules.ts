@@ -11,7 +11,8 @@ import type { Game } from '../schema/game.ts'
 import { runAction, type AnyAction, type Ctx, type Runtime } from './actions.ts'
 import { drop, type WorldPose } from './drop.ts'
 import { evaluate, fillTemplate, resolve, select, toBool, toNum, type View } from './eval.ts'
-import { applyLayouts, indexDefs, nextRandom, paintOrder, spawn, type State } from './state.ts'
+import { normalize } from './piles.ts'
+import { indexDefs, nextRandom, paintOrder, spawn, type State } from './state.ts'
 import { clickTarget, seenBy } from './view.ts'
 
 /** call·emit·이벤트가 서로 부르는 고리를 끊는 깊이 */
@@ -53,11 +54,34 @@ export function dispatch(game: Game, state: State, ev: GameEvent): Outcome {
   return run.finish()
 }
 
-/** 사람이 눌렀다 — 못 만지는 것(남의 손패)은 무시하고, stack 그릇 위의 것은 그릇을 누른 것으로 친다 */
+/** 사람이 눌렀다 — 안 보이는 것은 무시하고, stack 그릇 위의 것은 그릇을 누른 것으로 친다 */
 export function playerClick(game: Game, state: State, iid: string, actor: number | null): Outcome {
   const defs = indexDefs(game)
   if (!seenBy(state.objects, defs, iid, actor).interactive) return { state, logs: [] }
   return dispatch(game, state, { type: 'click', self: clickTarget(state.objects, defs, iid), actor })
+}
+
+/**
+ * 행동 목록을 한 번 실행한다 — 단축키 명령이 내장 행동을 그대로 빌려 쓸 때.
+ * @param self $self 로 볼 오브젝트
+ */
+export function runActions(game: Game, state: State, list: readonly AnyAction[], actor: number | null, self: string): Outcome {
+  if (state.over) return { state, logs: [] }
+  const run = createRun(game, state)
+  run.run(list, actor, self)
+  return run.finish()
+}
+
+/**
+ * 차례를 넘긴다 (단축키). 자기 차례가 아니면 무시한다.
+ * @param actor 누른 플레이어
+ */
+export function endTurnBy(game: Game, state: State, actor: number): Outcome {
+  if (state.over) return { state, logs: [] }
+  if (state.turn !== actor) return { state, logs: [`P${state.turn} 차례다 — 자기 차례에만 넘길 수 있다`] }
+  const run = createRun(game, state)
+  run.run([{ do: 'endTurn' }], actor, state.objects[0]?.iid ?? '')
+  return run.finish()
 }
 
 /** 사람이 끌어서 놓았다 — 붙이고(sticky), 놓인 것에 land, 바닥에 drop 을 보낸다 */
@@ -185,6 +209,8 @@ function createRun(game: Game, initial: State) {
     defs,
     state: () => cur,
     fire,
-    finish: (): Outcome => ({ state: { ...cur, objects: applyLayouts(cur.objects, defs) }, logs }),
+    /** 행동 목록을 바로 실행한다 (단축키 명령용) */
+    run: (list: readonly AnyAction[], actor: number | null, self: string) => exec(list, freshCtx({ self, actor }), 0),
+    finish: (): Outcome => ({ state: normalize(cur, defs), logs }),
   }
 }

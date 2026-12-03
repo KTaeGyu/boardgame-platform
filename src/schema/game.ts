@@ -113,7 +113,7 @@ export const ObjectDef = z.strictObject({
     .max(10)
     .default([])
     .describe('분류. 조건의 has·select 의 class·accepts 가 본다. 자유롭게 짓는다 (예: card, token). hand 는 $hand 가 찾는 이름'),
-  count: z.int().min(1).max(1000).default(1).describe('이 정의로 테이블에 깔리는 개수 (perPlayer 면 플레이어마다). 그림은 하나만 받는다'),
+  count: z.int().min(0).max(1000).default(1).describe('이 정의로 테이블에 깔리는 개수 (perPlayer 면 플레이어마다). 0 이면 정의만 두고 나중에 spawn 으로 만든다. 그림은 하나만 받는다'),
   size: z
     .strictObject({ w: z.number().positive().max(8000), h: z.number().positive().max(8000) })
     .describe('크기 pt. 테이블 가로 1920pt 기준 — 카드는 120×168 안팎. 화면에 그려지지 않는 틀이고 보이는 것은 faces 뿐'),
@@ -214,8 +214,9 @@ export const gameShape = {
     .strictObject({
       w: z.int().min(320).max(8000).default(1920),
       h: z.int().min(180).max(8000).default(1080),
+      grid: z.number().min(1).max(200).default(10).describe('끌어 놓을 때 맞추는 격자 pt'),
     })
-    .default({ w: 1920, h: 1080 })
+    .default({ w: 1920, h: 1080, grid: 10 })
     .describe('공용 테이블 크기 pt. 모든 사람에게 같다. 가로 1920 이 기본, 판이 크면 세로를 늘린다'),
   vars: z.record(PropName, PropValue).default({}).describe('게임 변수 첫 값. $game 으로 읽고 바꾼다 (예: 점수, 단계)'),
   objects: z.array(ObjectDef).min(1).max(500).describe('오브젝트 정의 목록'),

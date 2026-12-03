@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { Id, PropName, type PropValue } from '../schema/common.ts'
 import { Expr, Select, TargetRef } from '../schema/expr.ts'
 import type { Game, ObjectDef } from '../schema/game.ts'
-import { childrenOf, isSelfOrDescendant, makeInstance, withDescendants, type GameOver, type Instance } from './state.ts'
+import { childrenOf, isSelfOrDescendant, makeInstance, sizeOf, withDescendants, type GameOver, type Instance } from './state.ts'
 
 /** 행동 하나가 실행되는 동안의 문맥 */
 export type Ctx = {
@@ -149,10 +149,10 @@ function moveTo(rt: Runtime, iid: string, host: Instance | null, at?: { x: numbe
     let x = at?.x ?? 0
     let y = at?.y ?? 0
     if (host) {
-      const hd = rt.defs.get(host.def)!
-      const md = rt.defs.get(me.def)!
-      x = (hd.size.w - md.size.w) / 2
-      y = (hd.size.h - md.size.h) / 2
+      const hs = sizeOf(host, rt.defs)
+      const ms = sizeOf(me, rt.defs)
+      x = (hs.w - ms.w) / 2
+      y = (hs.h - ms.h) / 2
     }
     return [...objs.filter((o) => o.iid !== iid), { ...me, parent: host?.iid ?? null, x, y, rot: 0 }]
   })
@@ -432,10 +432,10 @@ const spawn = defineAction({
       } else if (a.at !== undefined) {
         const host = rt.resolve(a.at as TargetRef)
         if (host) {
-          const hd = rt.defs.get(host.def)!
+          const hs = sizeOf(host, rt.defs)
           parent = host.iid
-          x = (hd.size.w - def.size.w) / 2
-          y = (hd.size.h - def.size.h) / 2
+          x = (hs.w - def.size.w) / 2
+          y = (hs.h - def.size.h) / 2
         }
       }
       const inst = { ...makeInstance(def, iid, x, y, owner), parent }

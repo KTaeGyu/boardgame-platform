@@ -61,8 +61,8 @@ export const PREFABS: Prefab[] = [
   },
   {
     id: 'card',
-    summary: '카드 — 앞·뒤 두 면. 누르면 뒤집힌다.',
-    notes: '앞면은 faces[0] 을 갈아 끼운다. 뒷면(마지막 면)은 손패에서 남에게 보이는 면이다. 덱에서 시작하려면 spawn: {on: 덱 id, face: 1}.',
+    summary: '카드 — 앞·뒤 두 면. 카드끼리 겹치면 더미가 된다 (같은 면끼리만, 다르면 옆에 비켜 놓인다).',
+    notes: '앞면은 faces[0] 을 갈아 끼운다. 뒷면(마지막 면)은 손패에서 남에게 보이는 면이다. 덱에서 시작하려면 spawn: {on: 덱 id, face: 1}. 뒤집기·돌리기·손패로 가져오기는 단축키(f·q·e·숫자).',
     uses: { id: 'fireball', extends: 'card', name: '파이어볼', count: 3, spawn: { on: 'deck', face: 1 } },
     def: {
       name: '카드',
@@ -73,26 +73,22 @@ export const PREFABS: Prefab[] = [
         cardBack,
       ],
       layer: 10,
-      on: [{ event: 'click', do: [{ do: 'flip' }] }],
     },
   },
   {
     id: 'deck',
-    summary: '덱 — 카드를 쌓아 두는 더미. 시작할 때 섞이고, 누르면 맨 위 1장을 누른 사람의 손패로 앞면으로 보낸다.',
-    notes: '쌓인 카드를 눌러도 덱을 누른 것으로 친다(stack 그릇). 맨 위 카드를 끌면 그 카드만 빠진다. 손패가 없으면 아무 일도 없다.',
+    summary: '덱 — 카드 더미. 시작할 때 섞인다. 숫자키로 맨 위 n 장을 손패로, r 로 섞기, 우클릭 → 검색.',
+    notes: '크기는 카드와 같게 둔다(기본 120×168). 비어도 자리로 남는다 — 저절로 생긴 더미(pile)와 다른 점. 덱째로 끌어 옮길 수 있고, 맨 위 카드를 끌면 그 카드만 빠진다.',
     uses: { id: 'deck', extends: 'deck', spawn: { x: 600, y: 300 } },
     def: {
       name: '덱',
       classes: ['deck', 'pile'],
-      size: { w: 150, h: 206 },
-      faces: [{ draw: [{ shape: 'rect', fill: '#00000033', stroke: '#c9a8e0', strokeWidth: 2, radius: 10 }, label('{self.name} · {self.#children}장', -28)] }],
-      lock: { move: true },
+      size: { w: 120, h: 168 },
+      faces: [{ draw: [{ shape: 'rect', fill: '#00000022', stroke: '#c9a8e0', strokeWidth: 2, radius: 8 }, label('{self.name} · {self.#children}장', -28)] }],
+      layer: 5,
       accepts: ['card'],
       layout: 'stack',
-      on: [
-        { event: 'start', do: [{ do: 'shuffle', select: { on: '$self' } }] },
-        { event: 'click', do: [{ do: 'draw', from: '$self', to: '$hand', count: 1, face: 0 }] },
-      ],
+      on: [{ event: 'start', do: [{ do: 'shuffle', select: { on: '$self' } }] }],
     },
   },
   {
@@ -103,8 +99,9 @@ export const PREFABS: Prefab[] = [
     def: {
       name: '버림더미',
       classes: ['discard', 'pile'],
-      size: { w: 150, h: 206 },
-      faces: [{ draw: [{ shape: 'rect', stroke: '#888888', strokeWidth: 2, radius: 10 }, label('{self.name} · {self.#children}장', -28)] }],
+      size: { w: 120, h: 168 },
+      faces: [{ draw: [{ shape: 'rect', fill: '#00000022', stroke: '#888888', strokeWidth: 2, radius: 8 }, label('{self.name} · {self.#children}장', -28)] }],
+      layer: 5,
       lock: { move: true },
       accepts: ['card'],
       layout: 'stack',
@@ -128,7 +125,7 @@ export const PREFABS: Prefab[] = [
   },
   {
     id: 'bag',
-    summary: '주머니 — 안이 아무에게도 안 보인다. 누르면 무작위로 1개를 누른 사람의 손패로 꺼낸다.',
+    summary: '주머니 — 안이 아무에게도 안 보인다. 숫자키로 무작위 n 개를 내 손패로 꺼낸다.',
     notes: '타일·토큰 무작위 뽑기에. 넣는 것은 끌어다 놓기 또는 move.',
     uses: { id: 'tile_bag', extends: 'bag', spawn: { x: 1700, y: 300 } },
     def: {
@@ -138,13 +135,12 @@ export const PREFABS: Prefab[] = [
       faces: [{ draw: [{ shape: 'ellipse', fill: '#7a5230', stroke: '#4a3018', strokeWidth: 4 }, { shape: 'text', text: '{self.name}\n{self.#children}개', fontSize: 15, color: '#f5e6d0' }] }],
       layout: 'stack',
       privacy: 'hidden',
-      on: [{ event: 'click', do: [{ do: 'draw', from: '$self', to: '$hand', count: 1, random: true }] }],
     },
   },
   {
     id: 'dice',
-    summary: '주사위 — 누르면 1 ~ sides 를 굴린다. 값은 props.value.',
-    notes: '면 수는 props.sides 로 바꾼다. 다른 규칙에서 {"get":"value","of":{"def":"<주사위 id>"}} 로 읽는다.',
+    summary: '주사위(정육면체 d6) — r 로 굴리고, 숫자키로 그 눈을 맞춘다. 값은 props.value.',
+    notes: '다른 규칙에서 {"get":"value","of":{"def":"<주사위 id>"}} 로 읽는다. 정사면체는 dice_d4, 정십이면체는 dice_d12.',
     uses: { id: 'd6', extends: 'dice', spawn: { x: 100, y: 100 } },
     def: {
       name: '주사위',
@@ -153,12 +149,39 @@ export const PREFABS: Prefab[] = [
       faces: [{ draw: [{ shape: 'rect', fill: '#ffffff', stroke: '#222222', strokeWidth: 3, radius: 12 }, { shape: 'text', text: '{self.value}', fontSize: 30, color: '#222222' }] }],
       layer: 20,
       props: { value: 1, sides: 6 },
-      on: [{ event: 'click', do: [{ do: 'set', prop: 'value', value: { random: { min: 1, max: { get: 'sides' } } } }, { do: 'log', text: '🎲 {self.name}: {self.value}' }] }],
+    },
+  },
+  {
+    id: 'dice_d4',
+    summary: '주사위(정사면체 d4) — 1~4. r 로 굴리고, 숫자키로 맞춘다.',
+    notes: '값은 props.value.',
+    uses: { id: 'd4', extends: 'dice_d4', spawn: { x: 100, y: 180 } },
+    def: {
+      name: 'd4',
+      classes: ['dice'],
+      size: { w: 70, h: 64 },
+      faces: [{ draw: [{ shape: 'polygon', points: [35, 2, 68, 62, 2, 62], fill: '#ffe7a8', stroke: '#7a5a00', strokeWidth: 3 }, { shape: 'text', text: '{self.value}', y: 18, h: 44, fontSize: 24, color: '#4a3800' }] }],
+      layer: 20,
+      props: { value: 1, sides: 4 },
+    },
+  },
+  {
+    id: 'dice_d12',
+    summary: '주사위(정십이면체 d12) — 1~12. r 로 굴리고, 숫자키로 맞춘다 (11·12 는 두 자리를 0.7초 안에).',
+    notes: '값은 props.value.',
+    uses: { id: 'd12', extends: 'dice_d12', spawn: { x: 100, y: 260 } },
+    def: {
+      name: 'd12',
+      classes: ['dice'],
+      size: { w: 70, h: 68 },
+      faces: [{ draw: [{ shape: 'polygon', points: [35, 2, 68, 26, 56, 66, 14, 66, 2, 26], fill: '#d9c8ff', stroke: '#4b2e8a', strokeWidth: 3 }, { shape: 'text', text: '{self.value}', y: 12, h: 50, fontSize: 24, color: '#2a1659' }] }],
+      layer: 20,
+      props: { value: 1, sides: 12 },
     },
   },
   {
     id: 'coin',
-    summary: '동전 — 누르면 앞(0)·뒤(1) 중 하나로 던진다.',
+    summary: '동전 — r 로 던져 앞(0)·뒤(1) 중 하나, f 로 뒤집기.',
     notes: '결과는 {"field":"face"} 로 읽는다.',
     uses: { id: 'coin', extends: 'coin', spawn: { x: 200, y: 100 } },
     def: {
@@ -170,7 +193,6 @@ export const PREFABS: Prefab[] = [
         { draw: [{ shape: 'ellipse', fill: '#c0c0c0', stroke: '#555555', strokeWidth: 3 }, { shape: 'text', text: '뒤', fontSize: 20, color: '#333333' }] },
       ],
       layer: 20,
-      on: [{ event: 'click', do: [{ do: 'setFace', face: { random: { min: 0, max: 1 } } }, { do: 'log', text: '🪙 {self.name}: {self.#face} (0 앞 · 1 뒤)' }] }],
     },
   },
   {
@@ -268,7 +290,25 @@ export const PREFABS: Prefab[] = [
       props: { text: '메모' },
     },
   },
+  {
+    id: 'pile',
+    summary: '더미 — 카드끼리 겹치면 엔진이 저절로 만든다. 한 장 이하가 되면 저절로 풀린다.',
+    notes: '직접 쓸 일은 없다. 모든 게임에 id "pile" 로 들어가 있으니 그 id 는 쓰지 않는다. 자리를 두고 싶으면 deck 을 쓴다.',
+    uses: { id: 'pile', extends: 'pile', count: 0 },
+    def: {
+      name: '더미',
+      classes: ['pile'],
+      size: { w: 120, h: 168 },
+      faces: [{ draw: [{ shape: 'rect', fill: '#00000001' }, label('{self.#children}장', -24, '#dddddd')] }],
+      layer: 10,
+      accepts: ['card'],
+      layout: 'stack',
+    },
+  },
 ]
+
+/** 사람이 메뉴로 만들지 않는 것 (엔진 내부용) */
+export const INTERNAL_PREFABS = new Set(['pile'])
 
 export const PREFAB_IDS = PREFABS.map((p) => p.id) as [string, ...string[]]
 const BY_ID = new Map(PREFABS.map((p) => [p.id, p]))

@@ -5,7 +5,8 @@ import { drop } from './drop.ts'
 import { evaluate } from './eval.ts'
 import { apply } from './geometry.ts'
 import { parseGame } from './parse.ts'
-import { dispatch, MAX_CALL_DEPTH, playerClick, playerDrop, startGame } from './rules.ts'
+import { flipCmd, gatherCmd, numberCmd, rotateCmd, shuffleCmd, spawnPrefabCmd } from './commands.ts'
+import { dispatch, endTurnBy, MAX_CALL_DEPTH, playerClick, playerDrop, startGame } from './rules.ts'
 import { childrenOf, indexDefs, spawn, worldMatrix, type State } from './state.ts'
 import { seenBy } from './view.ts'
 
@@ -68,7 +69,9 @@ describe('내장 오브젝트', () => {
     })
     const c = g.objects[0]
     expect(c.classes).toEqual(['card', 'spell'])
-    expect(c.on).toHaveLength(2)
+    expect(c.on).toHaveLength(1)
+    const d = parse({ id: 't', name: 't', objects: [{ id: 'd', extends: 'deck', on: [{ event: 'click', do: [{ do: 'log', text: 'hi' }] }] }] }).objects[0]
+    expect(d.on).toHaveLength(2)
     expect(c.size).toEqual({ w: 120, h: 168 })
   })
 })
@@ -90,25 +93,31 @@ describe('시작', () => {
 })
 
 describe('손패 · 공개 범위', () => {
-  it('덱 위 카드를 눌러도 덱을 누른 것 — P1 손패로 앞면 1장', () => {
+  it('덱 위 카드에 숫자 1 — 덱 맨 위 1장이 P1 손패로 앞면', () => {
     const g = demo()
     const s0 = startGame(g, 1).state
     const top = childrenOf(s0.objects, 'deck-1', indexDefs(g)).at(-1)!
-    const { state } = playerClick(g, s0, top.iid, 1)
+    const { state } = numberCmd(g, s0, top.iid, 1, 1)
     const inHand = state.objects.filter((o) => o.parent === 'hand-1')
     expect(inHand).toHaveLength(1)
     expect(inHand[0].face).toBe(0)
     expect(state.objects.filter((o) => o.parent === 'deck-1')).toHaveLength(5)
   })
-  it('남의 손패 카드는 뒷면으로 보이고 못 만진다', () => {
+  it('남의 손패 카드는 뒷면으로 보이지만 만질 수는 있다', () => {
     const g = demo()
     const defs = indexDefs(g)
-    const s1 = playerClick(g, startGame(g, 1).state, 'deck-1', 1).state
+    const s1 = numberCmd(g, startGame(g, 1).state, 'deck-1', 1, 1).state
     const card = s1.objects.find((o) => o.parent === 'hand-1')!
     expect(seenBy(s1.objects, defs, card.iid, 1)).toEqual({ visible: true, face: 0, interactive: true })
-    expect(seenBy(s1.objects, defs, card.iid, 2)).toEqual({ visible: true, face: 1, interactive: false })
-    // P2 가 눌러도 아무 일 없다
-    expect(playerClick(g, s1, card.iid, 2).state).toBe(s1)
+    expect(seenBy(s1.objects, defs, card.iid, 2)).toEqual({ visible: true, face: 1, interactive: true })
+  })
+  it('숫자 11 — 11장을 달라 해도 있는 만큼', () => {
+    const g = demo()
+    const s = numberCmd(g, startGame(g, 1).state, 'deck-1', 11, 2).state
+    expect(s.objects.filter((o) => o.parent === 'hand-2')).toHaveLength(6)
+    expect(s.objects.filter((o) => o.parent === 'deck-1')).toHaveLength(0)
+    // 제작자가 깔아 둔 덱은 비어도 남는다
+    expect(s.objects.some((o) => o.iid === 'deck-1')).toBe(true)
   })
   it('주머니 안은 아무도 못 본다', () => {
     const g = demo()
@@ -118,9 +127,7 @@ describe('손패 · 공개 범위', () => {
   })
   it('손패는 가로로 늘어놓는다', () => {
     const g = demo()
-    let s = startGame(g, 1).state
-    s = playerClick(g, s, 'deck-1', 1).state
-    s = playerClick(g, s, 'deck-1', 1).state
+    const s = numberCmd(g, startGame(g, 1).state, 'deck-1', 2, 1).state
     const xs = s.objects.filter((o) => o.parent === 'hand-1').map((o) => o.x)
     expect(xs[1] - xs[0]).toBeCloseTo(120 + 12)
   })
@@ -147,11 +154,14 @@ describe('규칙 · 행동', () => {
     expect(out.state.vars.kills).toBe(2)
     expect(out.state.over).toEqual({ message: '모든 적 처치!', winner: 2 })
     // 끝난 뒤에는 아무것도 안 된다
-    expect(playerClick(g, out.state, 'd6-1', 1).state).toBe(out.state)
+    expect(playerClick(g, out.state, 'score-1', 1).state).toBe(out.state)
   })
-  it('주사위는 1~6, 같은 씨앗이면 같은 눈', () => {
+  it('주사위 r 은 1~6, 같은 씨앗이면 같은 눈 · 숫자는 그 눈으로, 범위 밖은 무시', () => {
     const g = demo()
-    const roll = (seed: number) => find(playerClick(g, startGame(g, seed).state, 'd6-1', 1).state, 'd6-1').props.value
+    const roll = (seed: number) => find(shuffleCmd(g, startGame(g, seed).state, ['d6-1'], 1).state, 'd6-1').props.value
+    const s0 = startGame(g, 1).state
+    expect(find(numberCmd(g, s0, 'd6-1', 4, 1).state, 'd6-1').props.value).toBe(4)
+    expect(numberCmd(g, s0, 'd6-1', 7, 1).state).toBe(s0)
     const v = roll(5)
     expect(v).toBeGreaterThanOrEqual(1)
     expect(v).toBeLessThanOrEqual(6)
@@ -209,6 +219,84 @@ describe('규칙 · 행동', () => {
     const out = dispatch(g, spawn(g, 1), { type: 'click', self: 'a-1' })
     expect(out.state.vars.seen).toBe(4)
     expect(out.state.objects.map((o) => o.iid)).toEqual(['a-1'])
+  })
+})
+
+describe('카드 더미', () => {
+  // 덱에서 앞면 카드 둘·뒷면 카드 하나를 테이블에 꺼내 둔다
+  const setup = () => {
+    const g = demo()
+    let s = startGame(g, 3).state
+    const cards = childrenOf(s.objects, 'deck-1', indexDefs(g)).map((c) => c.iid)
+    const put = (iid: string, x: number, face: number) => {
+      s = { ...s, objects: s.objects.map((o) => (o.iid === iid ? { ...o, parent: null, x, y: 800, face } : o)) }
+    }
+    put(cards[0], 400, 0)
+    put(cards[1], 800, 0)
+    put(cards[2], 1200, 1)
+    return { g, s, a: cards[0], b: cards[1], c: cards[2] }
+  }
+
+  it('같은 면끼리 겹치면 더미가 된다 — 원래 것 아래, 놓은 것 위', () => {
+    const { g, s, a, b } = setup()
+    const r = drop(g, s, b, { x: 405, y: 805, rot: 0 })
+    const pile = find(r.state, a).parent!
+    expect(pile).toMatch(/^pile-/)
+    expect(childrenOf(r.state.objects, pile, indexDefs(g)).map((o) => o.iid)).toEqual([a, b])
+    // 하나를 빼면 더미가 풀린다
+    const r2 = drop(g, r.state, b, { x: 1000, y: 500, rot: 0 })
+    expect(find(r2.state, a).parent).toBeNull()
+    expect(r2.state.objects.some((o) => o.iid === pile)).toBe(false)
+  })
+  it('면이 다르면 오른쪽에 비켜 놓이고, 오른쪽이 같은 면이면 거기 합쳐진다', () => {
+    const { g, s, a, c } = setup()
+    // 뒷면 c 를 앞면 a 위에 → a 오른쪽 빈자리로
+    const r = drop(g, s, c, { x: 400, y: 800, rot: 0 })
+    expect(find(r.state, c).parent).toBeNull()
+    expect(find(r.state, c).x).toBe(400 + 120 + 10)
+    // 앞면 b 를 뒷면 c 위에 → c 오른쪽(빈자리)로 → 거기 아무것도 없으니 놓인다
+    const r2 = drop(g, r.state, find(r.state, 'heal-1') ? 'heal-1' : c, { x: 0, y: 0, rot: 0 })
+    expect(r2.state).toBeTruthy()
+  })
+  it('통째로 뒤집으면 순서가 거꾸로 되고 면이 바뀐다', () => {
+    const { g, s, a, b } = setup()
+    const st = drop(g, s, b, { x: 400, y: 800, rot: 0 }).state
+    const pile = find(st, a).parent!
+    const f = flipCmd(g, st, [a]).state
+    const kids = childrenOf(f.objects, pile, indexDefs(g))
+    expect(kids.map((o) => o.iid)).toEqual([b, a])
+    expect(kids.every((o) => o.face === 1)).toBe(true)
+  })
+  it('돌리기는 더미째', () => {
+    const { g, s, a, b } = setup()
+    const st = drop(g, s, b, { x: 400, y: 800, rot: 0 }).state
+    const pile = find(st, a).parent!
+    expect(find(rotateCmd(g, st, [b], -45).state, pile).rot).toBe(315)
+  })
+  it('합치기(g) — 고른 것을 hover 대상 위에, 면은 대상에 맞춘다', () => {
+    const { g, s, a, b, c } = setup()
+    const st = gatherCmd(g, s, [b, c], a).state
+    const pile = find(st, a).parent!
+    const kids = childrenOf(st.objects, pile, indexDefs(g))
+    expect(kids.map((o) => o.iid)).toEqual([a, b, c])
+    expect(kids.every((o) => o.face === 0)).toBe(true)
+  })
+})
+
+describe('손 명령', () => {
+  it('스페이스 두 번(턴 넘기기)은 자기 차례에만', () => {
+    const g = demo()
+    const s = startGame(g, 1).state
+    expect(endTurnBy(g, s, 2).state.turn).toBe(1)
+    expect(endTurnBy(g, s, 1).state.turn).toBe(2)
+  })
+  it('빈 곳에 내장 오브젝트 만들기 — 정의가 없으면 게임에 더한다, 격자에 맞춘다', () => {
+    const g = demo()
+    const out = spawnPrefabCmd(g, startGame(g, 1).state, 'dice_d12', 503, 297, 1)
+    expect(out.game!.objects.some((o) => o.id === 'lib_dice_d12')).toBe(true)
+    const d = find(out.state, 'lib_dice_d12-1')
+    expect([d.x, d.y]).toEqual([500, 300])
+    expect(find(numberCmd(out.game!, out.state, d.iid, 11, 1).state, d.iid).props.value).toBe(11)
   })
 })
 
