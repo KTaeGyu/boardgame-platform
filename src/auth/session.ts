@@ -56,11 +56,12 @@ export function canAuthor(role: Role): boolean {
 function say(msg: string): string {
   if (/invalid login credentials/i.test(msg)) return '이메일 또는 비밀번호가 맞지 않아요'
   if (/already registered|already exists/i.test(msg)) return '이미 가입된 이메일이에요'
-  if (/password.*(at least|short)/i.test(msg)) return '비밀번호가 너무 짧아요 (6자 이상)'
+  if (/password.*(at least|short)/i.test(msg)) return '비밀번호가 너무 짧아요 (8자 이상)'
   if (/email.*invalid|invalid.*email/i.test(msg)) return '이메일 형식이 맞지 않아요'
   if (/anonymous sign-ins are disabled/i.test(msg)) return '지금은 게스트 입장이 닫혀 있어요'
   if (/email not confirmed/i.test(msg)) return '메일함의 확인 링크를 먼저 눌러 주세요'
   if (/rate limit/i.test(msg)) return '잠시 뒤에 다시 해 주세요'
+  if (/weak|pwned|leaked/i.test(msg)) return '너무 흔한 비밀번호예요. 다른 것으로 해 주세요'
   return msg
 }
 

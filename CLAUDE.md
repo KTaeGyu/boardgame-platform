@@ -49,6 +49,13 @@
 - **테이블 좌표(pt)는 모든 사람에게 같다.** 화면 크기에 반응하는 것은 개인 영역(손패·HUD)에만 둔다
 - 엔진(`src/engine`)은 DOM·Konva 를 import 하지 않는다 — node 스크립트와 테스트가 그대로 부른다. 같은 이유로 import 경로에 `.ts` 를 붙인다
 
+## 보안 (기본)
+
+- 비밀번호는 앱이 저장·기록하지 않는다 — Supabase Auth 가 bcrypt 해시로만 둔다. 앱에 들어가는 키는 공개용(publishable/anon) 하나
+- 표는 모두 RLS. 화면이 고칠 수 있는 칸은 `profiles.nickname` 뿐(칸 단위 GRANT), 역할은 SQL Editor 로만. 게임 올린 사람(author)은 DB 가 정한다
+- 새 표를 만들면 RLS·GRANT·함수 `search_path` 를 함께 — 대시보드 Advisors → Security 가 빈 경고여야 한다
+- 공개 배포 전에: 가입 CAPTCHA(Turnstile) · 보안 헤더(CSP 등, 배포 사이트 `_headers`)
+
 ## 조작 (사람)
 
 | 키 | 하는 일 |

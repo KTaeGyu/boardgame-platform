@@ -5,7 +5,7 @@ body,
   height: 100%;
   background: #141414;
   color: #eee;
-  font-family: system-ui, 'Malgun Gothic', sans-serif;
+  font-family: 'Jua', system-ui, 'Malgun Gothic', sans-serif;
 }
 body {
   overflow: hidden;
@@ -275,4 +275,18 @@ button.ghost {
   color: #fbbf24;
   font-size: 14px;
   margin: 0;
+}
+
+.login {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 360px;
+}
+.login h1 {
+  text-align: center;
+  margin-bottom: 24px;
 }

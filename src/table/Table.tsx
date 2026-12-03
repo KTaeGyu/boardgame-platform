@@ -41,7 +41,7 @@ import { seenBy } from '../engine/view.ts'
 import type { Game } from '../schema/game.ts'
 import { useKeyMap, type Command } from './keys.ts'
 import { ContextMenu, GameMenu, SearchDrawer, type MenuItem } from './Overlays.tsx'
-import { HitNode, ShapeNode } from './shapes.tsx'
+import { FONT, FONT_NAME, HitNode, ShapeNode } from './shapes.tsx'
 
 Konva.hitOnDragEnabled = true
 /** 이만큼 움직여야 끌기로 친다 — 이보다 적으면 누르기(click) */
@@ -108,6 +108,17 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
   // 타이머·창 이벤트에서 최신 값을 읽으려고
   const live = useRef({ game, state, selected })
   live.current = { game, state, selected }
+
+  // 글꼴은 글자 범위별로 나뉘어 늦게 온다 — 게임에 쓰인 글자를 먼저 불러오고, 오면 캔버스 글자를 다시 잰다
+  useEffect(() => {
+    const chars = [...new Set(JSON.stringify(game) + '0123456789숨김장차례')].join('')
+    void document.fonts.load(`16px ${FONT_NAME}`, chars).then(() => {
+      const st = stageRef.current
+      if (!st) return
+      st.find('Text').forEach((t) => (t as unknown as { _setTextData(): void })._setTextData())
+      st.batchDraw()
+    })
+  }, [game])
 
   const base = coarse ? vp.w / game.table.w : Math.min(vp.w / game.table.w, vp.h / game.table.h)
   const [cam, setCam] = useState<Cam>(() => clampCam({ x: 0, y: 0, s: base }, vp, game.table))
@@ -461,7 +472,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
       return (
         <Group key={inst.iid} id={inst.iid} x={inst.x} y={inst.y} rotation={inst.rot} onClick={onObjClick(inst)} onTap={onObjClick(inst)}>
           <Rect width={sz.w} height={sz.h} stroke={sel ? '#3b82f6' : '#ffffff55'} dash={[8, 6]} strokeWidth={2} strokeScaleEnabled={false} fill="#00000001" />
-          <Text width={sz.w} height={sz.h} text="숨김" align="center" verticalAlign="middle" fill="#ffffff66" fontSize={16} />
+          <Text width={sz.w} height={sz.h} text="숨김" fontFamily={FONT} align="center" verticalAlign="middle" fill="#ffffff66" fontSize={16} />
         </Group>
       )
     }

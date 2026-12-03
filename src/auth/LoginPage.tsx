@@ -18,7 +18,7 @@ export function LoginPage() {
   }
 
   return (
-    <main className="page">
+    <main className="page login">
       <h1>보드게임 플랫폼</h1>
       <form
         className="col"
@@ -39,8 +39,8 @@ export function LoginPage() {
         <input
           type="password"
           autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-          placeholder="비밀번호 (6자 이상)"
-          minLength={6}
+          placeholder="비밀번호 (8자 이상)"
+          minLength={8}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
