@@ -1,5 +1,6 @@
 /**
  * 놓기 — 끌어서 놓은 오브젝트가 어디에 붙는지 정한다.
+ * 어디에 놓였는지는 «손을 뗀 지점» 한 점으로 잰다 (모르면 오브젝트 중심). 받는 쪽은 판정 모양(`hit.ts`)으로 잰다.
  * - 카드·더미를 카드·더미 위에 놓으면 합치거나(같은 면) 옆에 비켜 놓는다(`piles.ts`)
  * - 그 밖에는 sticky 면 아래 오브젝트에 붙는다
  * - 놓인 자리가 자유 배치면 격자(table.grid)에 맞춘다
@@ -8,6 +9,7 @@
  */
 import type { Game } from '../schema/game.ts'
 import { apply, invert, placement, rotationOf } from './geometry.ts'
+import { hitRegion, inHit } from './hit.ts'
 import { isCardLike, normalize, placeCard, rootOf } from './piles.ts'
 import { indexDefs, isSelfOrDescendant, paintOrder, sizeOf, worldMatrix, type State } from './state.ts'
 import { seenBy } from './view.ts'
@@ -27,11 +29,11 @@ const round = (v: number) => Math.round(v * 100) / 100
 const normDeg = (d: number) => round(((((d + 180) % 360) + 360) % 360) - 180)
 
 /**
- * 놓은 오브젝트 중심 바로 아래에서 가장 위에 그려진 오브젝트를 찾는다.
+ * 한 점 바로 아래에서 가장 위에 그려진 오브젝트를 찾는다 — 판정 모양 안에 그 점이 든 것.
  * 건너뛰는 것: 자기 자신과 자기에게 붙은 것 · 안 보이는 것 · `lock.pick` · `accepts` 가 안 맞는 것.
- * @param center 놓인 오브젝트의 중심(테이블 좌표)
+ * @param point 손을 뗀 지점(테이블 좌표)
  */
-export function findDropTarget(game: Game, state: State, iid: string, center: [number, number]): string | null {
+export function findDropTarget(game: Game, state: State, iid: string, point: [number, number]): string | null {
   const defs = indexDefs(game)
   const objs = state.objects
   const me = objs.find((i) => i.iid === iid)
@@ -43,27 +45,27 @@ export function findDropTarget(game: Game, state: State, iid: string, center: [n
     const def = defs.get(inst.def)!
     if (def.lock.pick || !seenBy(objs, defs, cand, null).visible) continue
     if (def.accepts && !def.accepts.some((c) => myClasses.includes(c))) continue
-    const s = sizeOf(inst, defs)
-    const [lx, ly] = apply(invert(worldMatrix(objs, cand)), center[0], center[1])
-    if (lx >= 0 && ly >= 0 && lx <= s.w && ly <= s.h) return cand
+    const [lx, ly] = apply(invert(worldMatrix(objs, cand)), point[0], point[1])
+    if (inHit(hitRegion(def, inst.face, sizeOf(inst, defs)), lx, ly)) return cand
   }
   return null
 }
 
 /**
  * 오브젝트를 놓는다.
+ * @param point 손을 뗀 지점(테이블 좌표). 없으면 놓인 오브젝트의 중심
  * 카드끼리는 합치거나 비켜 놓고(손패처럼 row 그릇 안의 카드 위면 그릇에 넣는다),
  * 그 밖에는 sticky 면 아래에 붙고 아니면 테이블에 놓인다. 붙어 있던 것은 함께 따라온다.
  */
-export function drop(game: Game, state: State, iid: string, pose: WorldPose): DropResult {
+export function drop(game: Game, state: State, iid: string, pose: WorldPose, point?: [number, number]): DropResult {
   const defs = indexDefs(game)
   const objs = state.objects
   const me = objs.find((i) => i.iid === iid)
   if (!me) return { state, target: null }
   const def = defs.get(me.def)!
   const ms = sizeOf(me, defs)
-  const center = apply(placement(pose.x, pose.y, pose.rot), ms.w / 2, ms.h / 2)
-  let target = findDropTarget(game, state, iid, center)
+  const at = point ?? apply(placement(pose.x, pose.y, pose.rot), ms.w / 2, ms.h / 2)
+  let target = findDropTarget(game, state, iid, at)
 
   if (target) {
     // row 그릇(손패) 안의 것 위에 놓으면 그릇에 넣는다 — 손패 안에서 더미를 만들지 않는다

@@ -10,7 +10,7 @@ import { drop } from './drop.ts'
 import { expandPrefabs, INTERNAL_PREFABS, PREFABS } from './prefabs.ts'
 import { flipStack, isCardLike, isPile, normalize, rootOf, stackOnto } from './piles.ts'
 import { runActions, type Outcome } from './rules.ts'
-import { childrenOf, indexDefs, makeInstance, withDescendants, type Instance, type State } from './state.ts'
+import { childrenOf, indexDefs, makeInstance, sizeOf, withDescendants, type Instance, type State } from './state.ts'
 
 /** 명령 결과 — 오브젝트를 새로 만들면 게임 정의도 늘어난다 */
 export type CmdResult = Outcome & { game?: Game }
@@ -143,12 +143,17 @@ export function gatherCmd(game: Game, state: State, selected: readonly string[],
   return done(s)
 }
 
-/** 더미에서 카드 하나를 꺼내 테이블 좌표에 놓는다 (검색 드로어에서 끌어냄). 놓인 곳에서 합치기·비켜 놓기가 그대로 일어난다 */
-export function extractCmd(game: Game, state: State, iid: string, x: number, y: number): CmdResult {
+/**
+ * 더미에서 카드 하나를 꺼내 손을 뗀 지점에 놓는다 (검색 드로어에서 끌어냄). 카드 중심이 그 점에 온다.
+ * 놓인 곳에서 합치기·비켜 놓기가 그대로 일어난다
+ */
+export function extractCmd(game: Game, state: State, iid: string, px: number, py: number): CmdResult {
   const me = find(state, iid)
   if (!me) return done(state)
+  const sz = sizeOf(me, indexDefs(game))
+  const [x, y] = [px - sz.w / 2, py - sz.h / 2]
   const lifted = { ...state, objects: [...state.objects.filter((o) => o.iid !== iid), { ...me, parent: null, x, y, rot: 0 }] }
-  return done(drop(game, normalize(lifted, indexDefs(game)), iid, { x, y, rot: 0 }).state)
+  return done(drop(game, normalize(lifted, indexDefs(game)), iid, { x, y, rot: 0 }, [px, py]).state)
 }
 
 /** 만들 수 있는 내장 오브젝트 목록 (빈 곳 우클릭 → 새 오브젝트) */

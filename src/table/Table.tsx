@@ -32,6 +32,7 @@ import {
   type CmdResult,
 } from '../engine/commands.ts'
 import { fillTemplate } from '../engine/eval.ts'
+import { hitRegion } from '../engine/hit.ts'
 import { apply as applyMat } from '../engine/geometry.ts'
 import { isPile, rootOf } from '../engine/piles.ts'
 import { endTurnBy, playerClick, playerDrop, startGame, type Outcome } from '../engine/rules.ts'
@@ -40,7 +41,7 @@ import { seenBy } from '../engine/view.ts'
 import type { Game } from '../schema/game.ts'
 import { useKeyMap, type Command } from './keys.ts'
 import { ContextMenu, GameMenu, SearchDrawer, type MenuItem } from './Overlays.tsx'
-import { ShapeNode } from './shapes.tsx'
+import { HitNode, ShapeNode } from './shapes.tsx'
 
 Konva.hitOnDragEnabled = true
 /** 이만큼 움직여야 끌기로 친다 — 이보다 적으면 누르기(click) */
@@ -395,14 +396,22 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
       const pt = inv.point(n.getAbsolutePosition())
       return { x: pt.x, y: pt.y, rot: n.getAbsoluteRotation() }
     }
-    const moves = [{ iid: inst.iid, pose: pose(node) }]
+    // 손을 뗀 지점 — 함께 끈 것들은 잡은 것과 같은 만큼 비킨 점으로 잰다
+    const ptr = st.getPointerPosition()
+    const at = ptr ? inv.point(ptr) : null
+    const lead = pose(node)
+    const moves = [{ iid: inst.iid, pose: lead, point: at ? ([at.x, at.y] as [number, number]) : undefined }]
     const g = group.current
-    if (g && g.lead === inst.iid) for (const o of g.others) moves.push({ iid: o.node.id(), pose: pose(o.node) })
+    if (g && g.lead === inst.iid)
+      for (const o of g.others) {
+        const op = pose(o.node)
+        moves.push({ iid: o.node.id(), pose: op, point: at ? [at.x + op.x - lead.x, at.y + op.y - lead.y] : undefined })
+      }
     group.current = null
     let s = state
     const out: string[] = []
     for (const m of moves) {
-      const r = playerDrop(game, s, m.iid, m.pose, viewer)
+      const r = playerDrop(game, s, m.iid, m.pose, viewer, m.point)
       s = r.state
       out.push(...r.logs)
     }
@@ -416,8 +425,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     if (!inst) return
     const box = stageRef.current!.container().getBoundingClientRect()
     const w = toWorld({ x: x - box.left, y: y - box.top })
-    const sz = sizeOf(inst, indexDefs(g))
-    apply(extractCmd(g, s, iid, w.x - sz.w / 2, w.y - sz.h / 2))
+    apply(extractCmd(g, s, iid, w.x, w.y))
   }
 
   // 두 손가락 확대 — 직전 두 점 사이 거리와 가운데를 들고 있는다
@@ -478,9 +486,12 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
         onClick={onObjClick(inst)}
         onTap={onObjClick(inst)}
       >
-        {face.draw.map((sh, i) => (
-          <ShapeNode key={i} shape={sh} w={sz.w} h={sz.h} text={(t) => textFor(inst.iid, t)} />
-        ))}
+        <Group listening={false}>
+          {face.draw.map((sh, i) => (
+            <ShapeNode key={i} shape={sh} w={sz.w} h={sz.h} text={(t) => textFor(inst.iid, t)} />
+          ))}
+        </Group>
+        <HitNode region={hitRegion(def, seen.face, sz)} />
         {kids.map((k) => renderObj(k, kids))}
         {sel && <Rect x={-4} y={-4} width={sz.w + 8} height={sz.h + 8} stroke="#3b82f6" strokeWidth={3} strokeScaleEnabled={false} cornerRadius={6} listening={false} />}
         {inst.lockMove && <Text x={sz.w - 18} y={-20} text="🔒" fontSize={16} listening={false} />}

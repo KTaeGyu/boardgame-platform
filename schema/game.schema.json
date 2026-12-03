@@ -483,7 +483,7 @@
           "properties": {
             "move": {
               "default": false,
-              "description": "끌어 옮길 수 없다 (보드·슬롯). 이걸 끌면 화면이 스크롤된다",
+              "description": "끌어 옮길 수 없다 (보드·슬롯). 이 위에서 끌면 PC 는 상자 고르기, 폰은 스크롤",
               "type": "boolean"
             },
             "pick": {
@@ -493,6 +493,15 @@
             }
           },
           "additionalProperties": false
+        },
+        "hit": {
+          "default": "auto",
+          "description": "누르기·놓기가 걸리는 범위. auto: 지금 면의 첫 그리기 단위 모양대로 — ellipse 는 타원, polygon 은 다각형, pixel 은 칠한 칸만(투명 칸은 아래로 통과), rect·text·image 는 오브젝트 네모. box: 늘 오브젝트 네모. 모양이 작거나 가늘어 누르기 힘들면 box",
+          "type": "string",
+          "enum": [
+            "auto",
+            "box"
+          ]
         },
         "sticky": {
           "default": true,

@@ -1,6 +1,7 @@
 /** 그리기 단위(Shape) 하나를 Konva 로 — 테이블과 검색 드로어 미리보기가 함께 쓴다 */
 import { useMemo } from 'react'
-import { Ellipse, Group, Image as KImage, Line, Rect, Text } from 'react-konva'
+import { Ellipse, Group, Image as KImage, Line, Rect, Shape as KShape, Text } from 'react-konva'
+import type { HitRegion } from '../engine/hit.ts'
 import type { Shape } from '../schema/game.ts'
 import { pixelCanvas } from './pixel.ts'
 
@@ -33,6 +34,35 @@ export function ShapeNode({ shape: sh, w, h, text }: { shape: Shape; w: number; 
     case 'pixel':
       return <PixelNode rows={sh.rows} palette={sh.palette} x={x} y={y} w={bw} h={bh} />
   }
+}
+
+/**
+ * 판정 모양 — 그리지는 않고 누르기만 받는다. 엔진의 놓기 판정과 같은 `HitRegion` 을 쓴다.
+ * 이걸 쓰는 오브젝트는 그리기 단위들을 listening=false 로 둔다
+ */
+export function HitNode({ region: r }: { region: HitRegion }) {
+  return (
+    <KShape
+      fill="#000"
+      sceneFunc={() => {}}
+      hitFunc={(ctx, shape) => {
+        ctx.beginPath()
+        if (r.kind === 'box') ctx.rect(0, 0, r.w, r.h)
+        else if (r.kind === 'ellipse') ctx.ellipse(r.cx, r.cy, Math.max(0, r.rx), Math.max(0, r.ry), 0, 0, Math.PI * 2)
+        else if (r.kind === 'polygon') {
+          ctx.moveTo(r.points[0], r.points[1])
+          for (let i = 2; i < r.points.length; i += 2) ctx.lineTo(r.points[i], r.points[i + 1])
+          ctx.closePath()
+        } else
+          r.cells.forEach((row, y) =>
+            row.forEach((on, x) => {
+              if (on) ctx.rect(r.x + x * r.cw, r.y + y * r.ch, r.cw, r.ch)
+            }),
+          )
+        ctx.fillStrokeShape(shape)
+      }}
+    />
+  )
 }
 
 function PixelNode(p: { rows: string[]; palette: string[]; x: number; y: number; w: number; h: number }) {

@@ -84,10 +84,13 @@ export function endTurnBy(game: Game, state: State, actor: number): Outcome {
   return run.finish()
 }
 
-/** 사람이 끌어서 놓았다 — 붙이고(sticky), 놓인 것에 land, 바닥에 drop 을 보낸다 */
-export function playerDrop(game: Game, state: State, iid: string, pose: WorldPose, actor: number | null): Outcome {
+/**
+ * 사람이 끌어서 놓았다 — 붙이고(sticky), 놓인 것에 land, 바닥에 drop 을 보낸다
+ * @param point 손을 뗀 지점(테이블 좌표). 없으면 오브젝트 중심
+ */
+export function playerDrop(game: Game, state: State, iid: string, pose: WorldPose, actor: number | null, point?: [number, number]): Outcome {
   if (state.over) return { state, logs: [] }
-  const r = drop(game, state, iid, pose)
+  const r = drop(game, state, iid, pose, point)
   const run = createRun(game, r.state)
   run.fire({ type: 'land', self: iid, target: r.target, actor }, 0)
   if (r.target) run.fire({ type: 'drop', self: r.target, dropped: iid, actor }, 0)

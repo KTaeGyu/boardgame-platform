@@ -126,7 +126,7 @@ export const ObjectDef = z.strictObject({
     .describe('클수록 위에 그린다. 권장: 배경 -100 · 보드 -50 · 그릇·슬롯 0 · 카드 10 · 토큰 20 · 버튼 30'),
   lock: z
     .strictObject({
-      move: z.boolean().default(false).describe('끌어 옮길 수 없다 (보드·슬롯). 이걸 끌면 화면이 스크롤된다'),
+      move: z.boolean().default(false).describe('끌어 옮길 수 없다 (보드·슬롯). 이 위에서 끌면 PC 는 상자 고르기, 폰은 스크롤'),
       pick: z
         .boolean()
         .default(false)
@@ -134,6 +134,14 @@ export const ObjectDef = z.strictObject({
     })
     .default({ move: false, pick: false })
     .describe('고정. 정의에 둔 값이 모든 배치의 기본이다 (배치 하나만은 lock 행동으로)'),
+  hit: z
+    .enum(['auto', 'box'])
+    .default('auto')
+    .describe(
+      '누르기·놓기가 걸리는 범위. auto: 지금 면의 첫 그리기 단위 모양대로 — ellipse 는 타원, polygon 은 다각형, ' +
+        'pixel 은 칠한 칸만(투명 칸은 아래로 통과), rect·text·image 는 오브젝트 네모. box: 늘 오브젝트 네모. ' +
+        '모양이 작거나 가늘어 누르기 힘들면 box',
+    ),
   sticky: z
     .boolean()
     .default(true)

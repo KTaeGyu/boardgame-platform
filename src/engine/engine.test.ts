@@ -5,6 +5,7 @@ import { drop } from './drop.ts'
 import { evaluate } from './eval.ts'
 import { apply } from './geometry.ts'
 import { parseGame } from './parse.ts'
+import { hitRegion, inHit } from './hit.ts'
 import { flipCmd, gatherCmd, numberCmd, rotateCmd, shuffleCmd, spawnPrefabCmd } from './commands.ts'
 import { dispatch, endTurnBy, MAX_CALL_DEPTH, playerClick, playerDrop, startGame } from './rules.ts'
 import { childrenOf, indexDefs, spawn, worldMatrix, type State } from './state.ts'
@@ -280,6 +281,34 @@ describe('카드 더미', () => {
     const kids = childrenOf(st.objects, pile, indexDefs(g))
     expect(kids.map((o) => o.iid)).toEqual([a, b, c])
     expect(kids.every((o) => o.face === 0)).toBe(true)
+  })
+})
+
+describe('판정 모양 · 손 뗀 지점', () => {
+  it('auto 는 첫 그리기 단위 모양대로 — 타원 귀퉁이·투명 칸은 빗나간다', () => {
+    const g = demo()
+    const d = indexDefs(g)
+    const coin = d.get('coin')!
+    const r = hitRegion(coin, 0, coin.size)
+    expect(r.kind).toBe('ellipse')
+    expect(inHit(r, coin.size.w / 2, coin.size.h / 2)).toBe(true)
+    expect(inHit(r, 1, 1)).toBe(false)
+    expect(hitRegion({ ...coin, hit: 'box' }, 0, coin.size).kind).toBe('box')
+    const cells = hitRegion({ ...coin, faces: [{ draw: [{ shape: 'pixel', palette: ['#000000'], rows: ['0.', '.0'] }] }] }, 0, { w: 20, h: 20 })
+    expect([inHit(cells, 5, 5), inHit(cells, 15, 5), inHit(cells, 15, 15)]).toEqual([true, false, true])
+    const tri = hitRegion({ ...coin, faces: [{ draw: [{ shape: 'polygon', points: [0, 0, 10, 0, 0, 10] }] }] }, 0, { w: 10, h: 10 })
+    expect([inHit(tri, 2, 2), inHit(tri, 9, 9)]).toEqual([true, false])
+  })
+  it('놓을 자리는 손 뗀 지점으로 잰다 — 중심이 밖이어도 손이 덱 위면 덱으로', () => {
+    const g = demo()
+    let s = startGame(g, 3).state
+    const deck = find(s, 'deck-1')
+    const card = childrenOf(s.objects, 'deck-1', indexDefs(g))[0].iid
+    s = { ...s, objects: s.objects.map((o) => (o.iid === card ? { ...o, parent: null, x: 1500, y: 900, face: 1 } : o)) }
+    // 카드 중심은 덱 밖 (오른쪽으로 카드 하나만큼), 손은 덱 왼쪽 위 귀퉁이 안
+    const pose = { x: deck.x + 130, y: deck.y, rot: 0 }
+    expect(drop(g, s, card, pose).target).not.toBe('deck-1')
+    expect(drop(g, s, card, pose, [deck.x + 5, deck.y + 5]).target).toBe('deck-1')
   })
 })
 
