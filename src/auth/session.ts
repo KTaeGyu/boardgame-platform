@@ -1,51 +1,50 @@
 /**
- * 로그인 — 지금은 더미다. 버튼만 누르면 들어간다.
+ * 로그인 — Supabase Auth (이메일 + 비밀번호 · 게스트는 익명 로그인).
+ * 화면은 `useSession`·`signIn`·`signUp`·`loginGuest`·`logout`·`canAuthor` 만 본다.
  *
- * 진짜 로그인(Supabase Auth)으로 바꿀 때 이 파일만 갈아 끼운다. 화면은 `useSession`·`login*`·`logout` 만 본다.
- * 그때 더 갱 계정(이메일 + scrypt 해시)을 첫 로그인 때 옮겨 오면 기존 id/pw 를 그대로 쓸 수 있다.
- *
- * 표는 sessionStorage 에 둔다 — 새로고침은 넘기되 새 창은 따라가지 않는다.
- * 창마다 다른 사람으로 붙어 멀티플레이를 한 PC 에서 시험할 수 있다.
+ * - 역할(role)은 DB `profiles.role` 에서 읽는다. 바꾸는 것은 SQL Editor 에서만 (`supabase/snippets/make_owner.sql`)
+ * - 로그인은 탭(창)마다 따로다 — 한 PC 에서 창 둘로 두 사람을 시험할 수 있다 (`lib/supabase.ts` 의 sessionStorage)
+ * - `.env.local` 이 없으면(Supabase 없음) 예전 더미로 돈다: 아무 값으로나 owner 로 들어간다
+ * - 나중에: 더 갱 계정(id + scrypt 해시)을 첫 로그인 때 대조해 새 계정으로 옮긴다
  */
+import type { User } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase.ts'
 
 /**
  * 역할.
- * - `owner`: 오브젝트·게임 등록 가능 (지금은 나)
- * - `dev`: 개발권한을 받은 사람 — 등록 가능 (나중)
- * - `player`: 로그인한 플레이어
- * - `guest`: 로그인 없이 입장 — 기록이 남지 않는다
+ * - `owner`: 오브젝트·게임 등록 가능 (나)
+ * - `dev`: 개발권한을 받은 사람 — 등록 가능
+ * - `player`: 가입한 플레이어
+ * - `guest`: 가입 없이 입장
  */
 export type Role = 'owner' | 'dev' | 'player' | 'guest'
 
 /** 지금 창의 로그인 */
 export type Session = { id: string; nickname: string; role: Role }
 
-const KEY = 'bgp:session'
-
-let current: Session | null = read()
-const watchers = new Set<(s: Session | null) => void>()
-
-function read(): Session | null {
-  try {
-    const raw = sessionStorage.getItem(KEY)
-    if (!raw) return null
-    const s = JSON.parse(raw) as Partial<Session>
-    return typeof s.id === 'string' && typeof s.nickname === 'string' && typeof s.role === 'string' ? (s as Session) : null
-  } catch {
-    return null
-  }
-}
+/** 아직 모름(불러오는 중)이면 undefined */
+let current: Session | null | undefined = undefined
+const watchers = new Set<(s: Session | null | undefined) => void>()
 
 function put(s: Session | null): void {
   current = s
-  try {
-    if (s) sessionStorage.setItem(KEY, JSON.stringify(s))
-    else sessionStorage.removeItem(KEY)
-  } catch {
-    /* 기억하지 못할 뿐이다 */
-  }
   for (const w of watchers) w(s)
+}
+
+/** Supabase 사용자 → 화면의 Session (역할·별명은 profiles 에서) */
+async function sync(user: User | null): Promise<void> {
+  if (!user) return put(null)
+  if (user.is_anonymous) return put({ id: user.id, nickname: `손님${user.id.slice(0, 4)}`, role: 'guest' })
+  const { data } = await supabase!.from('profiles').select('nickname, role').eq('id', user.id).maybeSingle()
+  put({ id: user.id, nickname: data?.nickname || (user.email ?? '').split('@')[0], role: (data?.role as Role) ?? 'player' })
+}
+
+if (supabase) {
+  // 콜백 안에서 바로 Supabase 를 부르면 막힐 수 있어 한 박자 미룬다 (공식 문서 권고)
+  supabase.auth.onAuthStateChange((_e, s) => void setTimeout(() => void sync(s?.user ?? null)))
+} else {
+  current = null
 }
 
 /** 등록(오브젝트·게임 만들기)을 할 수 있는 역할인가 */
@@ -53,27 +52,55 @@ export function canAuthor(role: Role): boolean {
   return role === 'owner' || role === 'dev'
 }
 
-/** 더미 로그인 — id/pw 없이 owner 로 들어간다 */
-export function loginDummy(): void {
-  put({ id: 'owner', nickname: '나', role: 'owner' })
+/** Supabase 오류 글 → 사람이 읽는 글 */
+function say(msg: string): string {
+  if (/invalid login credentials/i.test(msg)) return '이메일 또는 비밀번호가 맞지 않아요'
+  if (/already registered|already exists/i.test(msg)) return '이미 가입된 이메일이에요'
+  if (/password.*(at least|short)/i.test(msg)) return '비밀번호가 너무 짧아요 (6자 이상)'
+  if (/email.*invalid|invalid.*email/i.test(msg)) return '이메일 형식이 맞지 않아요'
+  if (/anonymous sign-ins are disabled/i.test(msg)) return '지금은 게스트 입장이 닫혀 있어요'
+  if (/email not confirmed/i.test(msg)) return '메일함의 확인 링크를 먼저 눌러 주세요'
+  if (/rate limit/i.test(msg)) return '잠시 뒤에 다시 해 주세요'
+  return msg
 }
 
-/** 게스트 입장 — 창마다 다른 사람이 되도록 번호를 붙인다 */
-export function loginGuest(): void {
-  const n = Math.floor(1000 + Math.random() * 9000)
-  put({ id: `guest-${n}`, nickname: `손님${n}`, role: 'guest' })
+/** 로그인. 실패하면 사람이 읽는 글을 돌려준다 */
+export async function signIn(email: string, password: string): Promise<string | null> {
+  if (!supabase) return put({ id: 'owner', nickname: '나', role: 'owner' }), null
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+  return error ? say(error.message) : null
+}
+
+/** 가입 — 확인 메일을 끈 프로젝트면 바로 로그인된다. 실패하거나 안내할 것이 있으면 글을 돌려준다 */
+export async function signUp(email: string, password: string, nickname: string): Promise<string | null> {
+  if (!supabase) return put({ id: 'owner', nickname: nickname || '나', role: 'owner' }), null
+  const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { nickname: nickname.trim() } } })
+  if (error) return say(error.message)
+  return data.session ? null : '메일함의 확인 링크를 누른 뒤 로그인해 주세요'
+}
+
+/** 게스트 입장 (익명 로그인) */
+export async function loginGuest(): Promise<string | null> {
+  if (!supabase) {
+    const n = Math.floor(1000 + Math.random() * 9000)
+    return put({ id: `guest-${n}`, nickname: `손님${n}`, role: 'guest' }), null
+  }
+  const { error } = await supabase.auth.signInAnonymously()
+  return error ? say(error.message) : null
 }
 
 /** 로그아웃 */
-export function logout(): void {
+export async function logout(): Promise<void> {
+  if (supabase) await supabase.auth.signOut()
   put(null)
 }
 
-/** 화면이 로그인 상태를 따라가게 한다 */
-export function useSession(): Session | null {
+/** 화면이 로그인 상태를 따라가게 한다. 불러오는 중이면 undefined */
+export function useSession(): Session | null | undefined {
   const [s, set] = useState(current)
   useEffect(() => {
     watchers.add(set)
+    set(current)
     return () => {
       watchers.delete(set)
     }

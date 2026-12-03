@@ -3,7 +3,8 @@
  * 게임은 `games/*.json` 을 빌드 때 읽어 스키마로 검사한다. 틀린 게임은 목록에 오류와 함께 뜬다.
  */
 import { useEffect, useState } from 'react'
-import { canAuthor, loginDummy, loginGuest, logout, useSession } from './auth/session.ts'
+import { LoginPage } from './auth/LoginPage.tsx'
+import { canAuthor, logout, useSession } from './auth/session.ts'
 import { parseGame } from './engine/parse.ts'
 import { checkDb, type DbStatus } from './lib/supabase.ts'
 import type { Game } from './schema/game.ts'
@@ -30,19 +31,8 @@ export default function App() {
   const [db, setDb] = useState<DbStatus | null>(null)
   useEffect(() => void checkDb().then(setDb), [])
 
-  if (!session) {
-    return (
-      <main className="page">
-        <h1>보드게임 플랫폼</h1>
-        <div className="col">
-          <button onClick={loginDummy}>로그인</button>
-          <button className="ghost" onClick={loginGuest}>
-            게스트로 입장
-          </button>
-        </div>
-      </main>
-    )
-  }
+  if (session === undefined) return <main className="page">불러오는 중…</main>
+  if (!session) return <LoginPage />
 
   if (playing) {
     return (
@@ -59,7 +49,7 @@ export default function App() {
           onLeave={() => setPlaying(null)}
           onLogout={() => {
             setPlaying(null)
-            logout()
+            void logout()
           }}
         />
         <div className="topbar">
@@ -83,7 +73,7 @@ export default function App() {
           {session.nickname} · {session.role}
           {canAuthor(session.role) ? ' · 등록 가능' : ''}
         </span>
-        <button className="ghost" onClick={logout}>
+        <button className="ghost" onClick={() => void logout()}>
           로그아웃
         </button>
       </header>

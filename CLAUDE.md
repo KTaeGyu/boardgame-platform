@@ -35,7 +35,7 @@
 | `src/engine/drop.ts` · `state.ts` · `geometry.ts` | 놓기·sticky·layout·난수·좌표 — 순수 계산 |
 | `src/engine/hit.ts` | 판정 모양 — 화면의 누르기와 엔진의 놓기가 같은 모양으로 잰다 |
 | `src/table/` | Konva 테이블 화면 — `Table.tsx` 카메라·고르기·끌기·단축키 · `Overlays.tsx` 우클릭 메뉴·검색 드로어·Esc 메뉴 · `keys.ts` 단축키 표 |
-| `src/auth/session.ts` | 로그인 — **지금은 더미**. 진짜로 바꿀 때 이 파일만 |
+| `src/auth/` | 로그인 — Supabase Auth(이메일+비밀번호 · 게스트=익명). 역할은 `profiles.role`, 바꾸는 것은 `supabase/snippets/make_owner.sql` 로만. 탭마다 따로 로그인. `.env.local` 이 없으면 더미 |
 | `src/lib/supabase.ts` | Supabase 연결 하나 (`.env.local` 의 공개 키). 게임 목록 화면 위에 연결 상태 |
 | `supabase/migrations/` | DB SQL — 번호 순서로 **사용자가** 대시보드 SQL Editor 에서 실행한다. 이미 돌린 파일은 고치지 않고 새 번호로 더한다. 새 표는 GRANT 를 함께 (이 프로젝트는 저절로 안 열린다) |
 | `games/` | 게임 정의 JSON |
@@ -75,7 +75,7 @@
 정한 것: 2D 평면 · 테이블 고정 크기(기본 1920×1080) · PC 전체 맞춤 / 폰 너비 맞춤 + 세로 스크롤 · 폰 세로는 안내만 · sticky 기본 켬(AI 가 판단해 끔) · 이미지 해시 이름·WebP·게임당 총량 상한
 
 아직(순서 무관):
-- Supabase **클라우드** — 연결됨(2026-12-03, `0001`·`0002` 실행). 남은 것: 로그인(Auth) · 게임 정의 올리기 · 이미지 저장소 · Realtime 멀티플레이 (`.env*` 는 AI 가 읽지 않는다)
+- Supabase **클라우드** — 연결됨(2026-12-03, `0001`·`0002` 실행). 로그인 붙임. 남은 것: 게임 정의 올리기 · 이미지 저장소 · Realtime 멀티플레이 (`.env*` 는 AI 가 읽지 않는다)
 - 화면 올리기(배포) — Supabase 는 화면을 올리지 않는다. Cloudflare Pages·Vercel·Netlify 중 고른다
 - 더 갱 계정 옮겨 오기 (첫 로그인 때 scrypt 해시 대조 → 새 계정)
 - 개인 영역(손패를 화면 아래에 고정) · `layout` 의 wrap/grid/fan · 놓은 자리 순서대로 손패 끼워 넣기 · 끌 때 가장자리 자동 스크롤 · 길게 눌러 미리보기

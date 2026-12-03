@@ -255,3 +255,24 @@ button.ghost {
   font-size: 12px;
   color: #aaa;
 }
+
+.page input {
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #555;
+  background: #111;
+  color: #eee;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+.tabs button {
+  flex: 1;
+}
+.msg {
+  color: #fbbf24;
+  font-size: 14px;
+  margin: 0;
+}

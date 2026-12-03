@@ -8,7 +8,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-export const supabase: SupabaseClient | null = url && key ? createClient(url, key) : null
+/** 로그인은 탭마다 따로 기억한다(sessionStorage) — 창 둘로 두 사람을 시험할 수 있다. 브라우저를 닫으면 다시 로그인 */
+export const supabase: SupabaseClient | null = url && key ? createClient(url, key, { auth: { storage: sessionStorage, persistSession: true } }) : null
 
 /** 연결 상태 */
 export type DbStatus = { ok: true; tables: boolean } | { ok: false; reason: string }
