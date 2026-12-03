@@ -41,7 +41,7 @@ export default function App() {
       <ConsentDialog
         keys={['terms', 'privacy']}
         title="약관이 바뀌었어요"
-        lead="계속 이용하려면 바뀐 이용약관과 개인정보 처리방침에 다시 동의해 주세요. 동의하지 않으면 로그아웃됩니다."
+        lead={'이용약관과 개인정보 처리방침이 바뀌었어요.\n계속 이용하려면 다시 동의해 주세요.\n동의하지 않으면 로그아웃돼요.'}
         confirm="동의하고 계속"
         cancel="동의하지 않고 로그아웃"
         onConfirm={() => void acceptLegal()}

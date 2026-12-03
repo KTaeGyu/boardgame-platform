@@ -603,7 +603,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
       {menu && <ContextMenu {...menu} onClose={() => setMenu(null)} />}
       {drawer && (
         <SearchDrawer
-          title={drawerPile ? (defs.get(drawerPile.def)!.name ?? drawerPile.def) : '더미가 없어졌다'}
+          title={drawerPile ? (defs.get(drawerPile.def)!.name ?? drawerPile.def) : '더미가 없어졌어요'}
           cards={drawerPile ? searchPile(game, state, drawer.pile, drawer.query) : []}
           defs={defs}
           query={drawer.query}

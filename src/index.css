@@ -486,3 +486,71 @@ button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* 한국어 줄바꿈: 낱말 중간에서 끊지 않는다 */
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.hint {
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+/* (?) 도움말 */
+.help {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  vertical-align: middle;
+  border: 1px solid #666;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: normal;
+  color: #aaa;
+  cursor: help;
+  user-select: none;
+}
+.help:hover,
+.help:focus {
+  border-color: #aaa;
+  color: #eee;
+  outline: none;
+}
+.help-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  width: max-content;
+  max-width: 280px;
+  padding: 10px 12px;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px #0008;
+  color: #ddd;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+  white-space: pre-line;
+}
+.help.left .help-tip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.help.right .help-tip {
+  left: 0;
+  transform: none;
+}
+.help:hover .help-tip,
+.help:focus .help-tip {
+  display: block;
+}

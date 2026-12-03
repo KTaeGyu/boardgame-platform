@@ -6,6 +6,7 @@
 import { useState } from 'react'
 import { loginGuest, signIn, signUp } from './session.ts'
 import { Showcase } from './Showcase.tsx'
+import { Help } from '../ui/Help.tsx'
 import { ConsentDialog, DocModal } from '../legal/Consent.tsx'
 import { PRIVACY, TERMS, type LegalDoc } from '../legal/texts.ts'
 
@@ -27,7 +28,14 @@ export function LoginPage() {
   return (
     <div className="split">
       <main className="page login">
-        <h1>보드게임 플랫폼</h1>
+        <h1>
+          보드게임 플랫폼
+          <Help
+            text={
+              '처음 오셨다면 이메일과 비밀번호를 입력하고\n가입을 눌러 주세요.\n\n별명은 로그인한 뒤에 바꿀 수 있어요.\n게스트는 게임만 할 수 있고, 만들 수는 없어요.'
+            }
+          />
+        </h1>
         <form
           className="col"
           onSubmit={(e) => {
@@ -58,7 +66,6 @@ export function LoginPage() {
           <button type="button" className="ghost" disabled={busy} onClick={() => void run(loginGuest)}>
             게스트로 입장
           </button>
-          <p className="hint">처음이면 이메일과 비밀번호를 정하고 «가입» — 별명은 들어가서 바꿀 수 있어요</p>
           {msg && <p className="msg">{msg}</p>}
           <p className="legal-links">
             <button type="button" className="link" onClick={() => setDoc(TERMS)}>
