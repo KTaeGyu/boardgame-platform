@@ -1,6 +1,6 @@
 /**
  * 로그인 — Supabase Auth (이메일 + 비밀번호 · 게스트는 익명 로그인).
- * 화면은 `useSession`·`signIn`·`signUp`·`loginGuest`·`logout`·`canAuthor` 만 본다.
+ * 화면은 `useSession`·`signIn`·`signUp`·`loginGuest`·`logout`·`setNickname`·`canAuthor` 만 본다.
  *
  * - 역할(role)은 DB `profiles.role` 에서 읽는다. 바꾸는 것은 SQL Editor 에서만 (`supabase/snippets/make_owner.sql`)
  * - 로그인은 탭(창)마다 따로다 — 한 PC 에서 창 둘로 두 사람을 시험할 수 있다 (`lib/supabase.ts` 의 sessionStorage)
@@ -72,10 +72,11 @@ export async function signIn(email: string, password: string): Promise<string | 
   return error ? say(error.message) : null
 }
 
-/** 가입 — 확인 메일을 끈 프로젝트면 바로 로그인된다. 실패하거나 안내할 것이 있으면 글을 돌려준다 */
+/** 가입 — 확인 메일을 끈 프로젝트면 바로 로그인된다. 별명이 비면 메일 앞부분. 실패하거나 안내할 것이 있으면 글을 돌려준다 */
 export async function signUp(email: string, password: string, nickname: string): Promise<string | null> {
   if (!supabase) return put({ id: 'owner', nickname: nickname || '나', role: 'owner' }), null
-  const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { nickname: nickname.trim() } } })
+  const meta = nickname.trim() ? { nickname: nickname.trim() } : {}
+  const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: meta } })
   if (error) return say(error.message)
   return data.session ? null : '메일함의 확인 링크를 누른 뒤 로그인해 주세요'
 }
@@ -88,6 +89,20 @@ export async function loginGuest(): Promise<string | null> {
   }
   const { error } = await supabase.auth.signInAnonymously()
   return error ? say(error.message) : null
+}
+
+/** 별명 바꾸기 (1~20자). 게스트는 못 바꾼다. 실패하면 글을 돌려준다 */
+export async function setNickname(nickname: string): Promise<string | null> {
+  const name = nickname.trim()
+  const me = current
+  if (!me || me.role === 'guest') return '게스트는 별명을 바꿀 수 없어요'
+  if (!name || name.length > 20) return '별명은 1~20자로 해 주세요'
+  if (supabase) {
+    const { error } = await supabase.from('profiles').update({ nickname: name }).eq('id', me.id)
+    if (error) return say(error.message)
+  }
+  put({ ...me, nickname: name })
+  return null
 }
 
 /** 로그아웃 */

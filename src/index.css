@@ -290,3 +290,107 @@ button.ghost {
   text-align: center;
   margin-bottom: 24px;
 }
+
+button.link {
+  background: none;
+  padding: 0 4px;
+  color: #aaa;
+}
+.nick {
+  display: inline-flex;
+  gap: 4px;
+}
+.nick input {
+  width: 140px;
+  padding: 6px 8px;
+}
+.nick button {
+  padding: 6px 10px;
+}
+
+/* 로그인 — 넓은 화면은 왼쪽 로그인 2 : 오른쪽 캐러셀 3 */
+.split {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+}
+.showcase {
+  display: none;
+}
+@media (min-width: 900px) {
+  .split {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    justify-items: center;
+  }
+  .showcase {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 30% 20%, #4a3870, #241a3a 70%);
+  }
+}
+.showcase .slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  color: #f5e6c8;
+}
+.showcase .slide.on {
+  opacity: 1;
+  transform: none;
+}
+.showcase .art {
+  width: min(85%, 680px);
+  filter: drop-shadow(0 12px 24px #0006);
+}
+.showcase .art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.showcase h2 {
+  margin: 16px 0 0;
+  font-size: 32px;
+  font-weight: normal;
+}
+.showcase p {
+  margin: 0;
+  color: #c9b8e6;
+}
+.showcase .dots {
+  position: absolute;
+  bottom: 28px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.showcase .dots button {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  background: #ffffff44;
+}
+.showcase .dots button.on {
+  background: #f5e6c8;
+  width: 28px;
+  border-radius: 5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase .slide {
+    transition: none;
+  }
+}

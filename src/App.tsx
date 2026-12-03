@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react'
 import { LoginPage } from './auth/LoginPage.tsx'
-import { canAuthor, logout, useSession } from './auth/session.ts'
+import { canAuthor, logout, setNickname, useSession } from './auth/session.ts'
 import { parseGame } from './engine/parse.ts'
 import { checkDb, type DbStatus } from './lib/supabase.ts'
 import type { Game } from './schema/game.ts'
@@ -29,6 +29,8 @@ export default function App() {
   // 멀티플레이 전까지는 한 화면에서 보는 사람을 바꿔 가며 시험한다
   const [viewer, setViewer] = useState(1)
   const [db, setDb] = useState<DbStatus | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
+  const [nickMsg, setNickMsg] = useState<string | null>(null)
   useEffect(() => void checkDb().then(setDb), [])
 
   if (session === undefined) return <main className="page">불러오는 중…</main>
@@ -70,8 +72,33 @@ export default function App() {
     <main className="page">
       <header className="row">
         <span>
-          {session.nickname} · {session.role}
-          {canAuthor(session.role) ? ' · 등록 가능' : ''}
+          {editing !== null ? (
+            <form
+              className="nick"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void setNickname(editing).then((m) => (m ? setNickMsg(m) : (setEditing(null), setNickMsg(null))))
+              }}
+            >
+              <input autoFocus maxLength={20} value={editing} onChange={(e) => setEditing(e.target.value)} />
+              <button type="submit">저장</button>
+              <button type="button" className="ghost" onClick={() => (setEditing(null), setNickMsg(null))}>
+                취소
+              </button>
+            </form>
+          ) : (
+            <>
+              {session.nickname}
+              {session.role !== 'guest' && (
+                <button className="link" title="별명 바꾸기" onClick={() => setEditing(session.nickname)}>
+                  ✎
+                </button>
+              )}{' '}
+              · {session.role}
+              {canAuthor(session.role) ? ' · 등록 가능' : ''}
+            </>
+          )}
+          {nickMsg && <span className="msg"> {nickMsg}</span>}
         </span>
         <button className="ghost" onClick={() => void logout()}>
           로그아웃
