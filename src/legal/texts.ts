@@ -10,7 +10,7 @@ export const TERMS_VERSION = '2026-12-03'
 export const PRIVACY_VERSION = '2026-12-03'
 
 /** 문의처 — 운영자가 정한다 */
-export const CONTACT = 'https://github.com/KTaeGyu/boardgame-platform/issues'
+export const CONTACT = 'xorb269@gmail.com'
 
 /** 문서 한 편 — 제목 + 조항들 */
 export type LegalDoc = { title: string; version: string; sections: { h: string; p: string[] }[] }
