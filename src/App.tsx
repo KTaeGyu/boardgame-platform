@@ -3,9 +3,9 @@
  * 게임은 `games/*.json` 을 빌드 때 읽어 스키마로 검사한다. 틀린 게임은 목록에 오류와 함께 뜬다.
  */
 import { useState } from 'react'
-import { z } from 'zod'
 import { canAuthor, loginDummy, loginGuest, logout, useSession } from './auth/session.ts'
-import { GameDef, type Game } from './schema/game.ts'
+import { parseGame } from './engine/parse.ts'
+import type { Game } from './schema/game.ts'
 import { Table } from './table/Table.tsx'
 
 type Entry = { file: string; game: Game | null; error: string | null }
@@ -13,13 +13,15 @@ type Entry = { file: string; game: Game | null; error: string | null }
 const files = import.meta.glob('../games/*.json', { eager: true, import: 'default' })
 const entries: Entry[] = Object.entries(files).map(([path, raw]) => {
   const file = path.split('/').pop()!
-  const r = GameDef.safeParse(raw)
-  return r.success ? { file, game: r.data, error: null } : { file, game: null, error: z.prettifyError(r.error) }
+  const r = parseGame(raw)
+  return r.ok ? { file, game: r.game, error: null } : { file, game: null, error: r.error }
 })
 
 export default function App() {
   const session = useSession()
   const [playing, setPlaying] = useState<Game | null>(null)
+  // 멀티플레이 전까지는 한 화면에서 보는 사람을 바꿔 가며 시험한다
+  const [viewer, setViewer] = useState(1)
 
   if (!session) {
     return (
@@ -38,10 +40,16 @@ export default function App() {
   if (playing) {
     return (
       <>
-        <Table game={playing} />
-        <button className="back" onClick={() => setPlaying(null)}>
-          ← 목록
-        </button>
+        <Table key={playing.id} game={playing} viewer={viewer} />
+        <div className="topbar">
+          <button onClick={() => setPlaying(null)}>← 목록</button>
+          {playing.players > 1 &&
+            Array.from({ length: playing.players }, (_, i) => i + 1).map((p) => (
+              <button key={p} className={p === viewer ? '' : 'ghost'} onClick={() => setViewer(p)}>
+                P{p} 시점
+              </button>
+            ))}
+        </div>
       </>
     )
   }

@@ -1,59 +1,40 @@
 {
   "$schema": "../schema/game.schema.json",
   "id": "demo",
-  "name": "데모 — 카드 사용 슬롯",
-  "table": { "w": 1920, "h": 1080 },
+  "name": "데모 — 슬라임 잡기 (2인)",
+  "players": 2,
+  "vars": { "kills": 0 },
   "objects": [
+    { "id": "main_board", "extends": "board", "spawn": { "x": 160, "y": 80 } },
+    { "id": "turn_info", "extends": "turn_indicator", "faces": [{ "draw": [{ "shape": "rect", "fill": "#000000aa", "radius": 8 }, { "shape": "text", "text": "라운드 {game.#round} · P{game.#turn} 차례 · 처치 {game.kills}", "fontSize": 16, "color": "#ffffff" }] }], "size": { "w": 340, "h": 44 } },
+    { "id": "end_turn", "extends": "end_turn_button" },
+    { "id": "deck", "extends": "deck", "spawn": { "x": 300, "y": 300 } },
+    { "id": "discard", "extends": "discard", "spawn": { "x": 1450, "y": 300 } },
     {
-      "id": "board_bg",
-      "name": "배경",
-      "size": { "w": 1920, "h": 1080 },
-      "faces": [{ "draw": [{ "shape": "rect", "fill": "#24402f" }] }],
-      "layer": -100,
-      "lock": { "move": true, "pick": true },
-      "spawn": { "x": 0, "y": 0 }
-    },
-    {
-      "id": "card_slot",
-      "name": "카드 사용 슬롯",
-      "classes": ["slot"],
-      "size": { "w": 140, "h": 196 },
-      "faces": [
-        {
-          "draw": [
-            { "shape": "rect", "stroke": "#f5f5f5", "strokeWidth": 3, "radius": 10 },
-            { "shape": "text", "text": "카드 사용", "y": -28, "h": 24, "fontSize": 18, "color": "#f5f5f5" }
-          ]
-        }
-      ],
-      "lock": { "move": true },
-      "accepts": ["card", "token"],
+      "id": "play_slot",
+      "extends": "zone",
+      "name": "카드 사용",
+      "accepts": ["card"],
       "spawn": { "x": 890, "y": 300 },
       "on": [
-        { "event": "drop", "if": { "class": "card" }, "do": [{ "do": "call", "target": "$dropped", "action": "active" }] }
-      ]
-    },
-    {
-      "id": "tray",
-      "name": "쟁반",
-      "classes": ["tray"],
-      "size": { "w": 420, "h": 220 },
-      "faces": [
         {
-          "draw": [
-            { "shape": "rect", "fill": "#5a4632", "stroke": "#8a6e4f", "strokeWidth": 4, "radius": 14 },
-            { "shape": "text", "text": "쟁반 — 올린 것을 데리고 다닌다", "y": 190, "h": 26, "fontSize": 14, "color": "#e8d9c3" }
+          "event": "drop",
+          "if": { "has": "card", "of": "$dropped" },
+          "do": [
+            { "do": "call", "target": "$dropped", "action": "active" },
+            { "do": "move", "target": "$dropped", "to": { "def": "discard" } }
           ]
         }
-      ],
-      "spawn": { "x": 1340, "y": 640 }
+      ]
     },
+    { "id": "hand", "extends": "hand" },
     {
       "id": "fireball",
+      "extends": "card",
       "name": "파이어볼",
-      "classes": ["card"],
-      "count": 3,
-      "size": { "w": 120, "h": 168 },
+      "count": 4,
+      "spawn": { "on": "deck", "face": 1 },
+      "props": { "damage": 3 },
       "faces": [
         {
           "draw": [
@@ -65,71 +46,112 @@
               "palette": ["#ff8a00", "#ffd84a", "#c81e1e"],
               "rows": ["...2....", "...22...", "..2002..", ".200102.", ".201102.", ".201102.", "..2112..", "...22..."]
             },
-            { "shape": "text", "text": "피해 {self.damage}", "y": 120, "h": 30, "fontSize": 15, "color": "#7a2e12" }
+            { "shape": "text", "text": "모든 적 피해 {self.damage}", "y": 120, "h": 30, "fontSize": 13, "color": "#7a2e12" }
           ]
         },
         { "draw": [{ "shape": "rect", "fill": "#3a1d4a", "stroke": "#c9a8e0", "strokeWidth": 3, "radius": 8 }, { "shape": "text", "text": "?", "fontSize": 48, "color": "#c9a8e0" }] }
       ],
-      "layer": 10,
-      "spawn": { "x": 300, "y": 700, "arrange": "row" },
-      "props": { "damage": 3, "uses": 0 },
-      "on": [{ "event": "click", "do": [{ "do": "flip" }] }],
       "actions": {
         "active": [
-          { "do": "add", "prop": "uses", "amount": 1 },
-          { "do": "log", "text": "🔥 {self.name}! 피해 {self.damage} (사용 {self.uses}회)" }
+          { "do": "log", "text": "🔥 P{game.#actor} {self.name}! 모든 적에게 {self.damage}" },
+          {
+            "do": "forEach",
+            "select": { "class": "enemy" },
+            "each": [
+              { "do": "add", "target": "$it", "prop": "hp", "amount": { "op": "-", "args": [{ "get": "damage" }] } },
+              { "do": "emit", "event": "hit", "target": "$it" }
+            ]
+          }
         ]
       }
     },
     {
       "id": "heal",
+      "extends": "card",
       "name": "회복",
-      "classes": ["card"],
       "count": 2,
-      "size": { "w": 120, "h": 168 },
+      "spawn": { "on": "deck", "face": 1 },
+      "props": { "amount": 2 },
       "faces": [
         {
           "draw": [
             { "shape": "rect", "fill": "#effff3", "stroke": "#1f7a3a", "strokeWidth": 3, "radius": 8 },
             { "shape": "text", "text": "{self.name}", "y": 8, "h": 24, "fontSize": 16 },
             { "shape": "polygon", "points": [50, 50, 70, 50, 70, 70, 90, 70, 90, 90, 70, 90, 70, 110, 50, 110, 50, 90, 30, 90, 30, 70, 50, 70], "fill": "#2fa85a" },
-            { "shape": "text", "text": "회복 {self.amount}", "y": 120, "h": 30, "fontSize": 15, "color": "#1f7a3a" }
+            { "shape": "text", "text": "점수 +{self.amount}", "y": 120, "h": 30, "fontSize": 15, "color": "#1f7a3a" }
           ]
         },
         { "draw": [{ "shape": "rect", "fill": "#3a1d4a", "stroke": "#c9a8e0", "strokeWidth": 3, "radius": 8 }, { "shape": "text", "text": "?", "fontSize": 48, "color": "#c9a8e0" }] }
       ],
-      "layer": 10,
-      "spawn": { "x": 720, "y": 700, "arrange": "row" },
-      "props": { "amount": 2 },
-      "on": [{ "event": "click", "do": [{ "do": "flip" }] }],
-      "actions": { "active": [{ "do": "log", "text": "💚 {self.name} — {self.amount} 회복" }] }
+      "actions": {
+        "active": [
+          { "do": "add", "target": { "def": "score" }, "prop": "value", "amount": { "get": "amount" } },
+          { "do": "log", "text": "💚 {self.name} — 점수 +{self.amount}" }
+        ]
+      }
     },
     {
-      "id": "token",
-      "name": "토큰",
-      "classes": ["token"],
-      "count": 4,
-      "size": { "w": 44, "h": 44 },
-      "faces": [{ "draw": [{ "shape": "ellipse", "fill": "#e6b422", "stroke": "#6b5210", "strokeWidth": 3 }] }],
-      "layer": 20,
-      "spawn": { "x": 300, "y": 600, "arrange": "row" }
-    },
-    {
-      "id": "memo",
-      "name": "메모",
-      "count": 1,
-      "size": { "w": 150, "h": 80 },
+      "id": "slime",
+      "name": "슬라임",
+      "classes": ["enemy"],
+      "count": 2,
+      "size": { "w": 140, "h": 110 },
       "faces": [
         {
           "draw": [
-            { "shape": "rect", "fill": "#fff59d" },
-            { "shape": "text", "text": "메모 — sticky 꺼짐\n위에 놓아도 안 따라감", "fontSize": 13, "color": "#5d4f00" }
+            { "shape": "ellipse", "y": 20, "h": 90, "fill": "#59c96b", "stroke": "#2c6e37", "strokeWidth": 4 },
+            { "shape": "text", "text": "{self.name} HP {self.hp}", "y": 0, "h": 20, "fontSize": 15, "color": "#ffffff" }
           ]
         }
       ],
-      "layer": 30,
-      "sticky": false,
-      "spawn": { "x": 1500, "y": 300 }
-    }
+      "layer": 15,
+      "props": { "hp": 5 },
+      "spawn": { "x": 700, "y": 580, "arrange": "row" },
+      "on": [
+        {
+          "event": "hit",
+          "if": { "op": "<=", "args": [{ "get": "hp" }, 0] },
+          "do": [
+            { "do": "log", "text": "💀 {self.name} 쓰러짐" },
+            { "do": "add", "target": "$game", "prop": "kills", "amount": 1 },
+            { "do": "destroy" },
+            {
+              "do": "if",
+              "cond": { "op": "==", "args": [{ "count": { "class": "enemy" } }, 0] },
+              "then": [{ "do": "endGame", "message": "모든 적 처치!", "winner": { "field": "actor", "of": "$game" } }]
+            }
+          ]
+        }
+      ]
+    },
+    { "id": "pawn", "extends": "token", "count": 3, "spawn": { "x": 300, "y": 620, "arrange": "row" } },
+    { "id": "tile_bag", "extends": "bag", "spawn": { "x": 1620, "y": 330 } },
+    {
+      "id": "gem",
+      "extends": "token",
+      "name": "보석",
+      "count": 5,
+      "spawn": { "on": "tile_bag" },
+      "faces": [{ "draw": [{ "shape": "polygon", "points": [22, 0, 44, 16, 34, 44, 10, 44, 0, 16], "fill": "#4aa3ff", "stroke": "#14457a", "strokeWidth": 3 }] }]
+    },
+    { "id": "d6", "extends": "dice", "spawn": { "x": 1500, "y": 600 } },
+    { "id": "coin", "extends": "coin", "spawn": { "x": 1600, "y": 604 } },
+    { "id": "score", "extends": "counter", "name": "점수", "spawn": { "x": 1620, "y": 110 } },
+    {
+      "id": "tray",
+      "name": "쟁반",
+      "classes": ["tray"],
+      "size": { "w": 300, "h": 170 },
+      "faces": [
+        {
+          "draw": [
+            { "shape": "rect", "fill": "#5a4632", "stroke": "#8a6e4f", "strokeWidth": 4, "radius": 14 },
+            { "shape": "text", "text": "쟁반 — 올린 것을 데리고 다닌다", "y": 142, "h": 24, "fontSize": 13, "color": "#e8d9c3" }
+          ]
+        }
+      ],
+      "spawn": { "x": 1150, "y": 560 }
+    },
+    { "id": "memo", "extends": "note", "props": { "text": "덱을 누르면 1장 뽑기\n카드를 '카드 사용'에 놓으면 발동" }, "size": { "w": 220, "h": 70 }, "spawn": { "x": 1180, "y": 110 } }
   ]
 }

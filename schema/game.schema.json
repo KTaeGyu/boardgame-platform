@@ -17,6 +17,13 @@
       "maxLength": 60,
       "description": "사람이 읽는 게임 이름"
     },
+    "players": {
+      "default": 1,
+      "description": "플레이어 수",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
     "table": {
       "default": {
         "w": 1920,
@@ -40,854 +47,36 @@
       },
       "additionalProperties": false
     },
+    "vars": {
+      "default": {},
+      "description": "게임 변수 첫 값. $game 으로 읽고 바꾼다 (예: 점수, 단계)",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
+        "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 200
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      }
+    },
     "objects": {
       "minItems": 1,
       "maxItems": 500,
       "type": "array",
       "items": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{0,39}$",
-            "description": "게임 안에서 유일한 이름"
-          },
-          "name": {
-            "description": "사람이 읽는 이름. {self.name} 으로 쓴다",
-            "type": "string",
-            "maxLength": 40
-          },
-          "classes": {
-            "default": [],
-            "description": "분류. 규칙의 if.class 와 accepts 가 본다. 자유롭게 짓는다 (예: card, token, slot)",
-            "maxItems": 10,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9_]{0,39}$"
-            }
-          },
-          "count": {
-            "default": 1,
-            "description": "이 정의로 테이블에 깔리는 개수. 그림은 하나만 받는다",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1000
-          },
-          "size": {
-            "type": "object",
-            "properties": {
-              "w": {
-                "type": "number",
-                "exclusiveMinimum": 0,
-                "maximum": 8000
-              },
-              "h": {
-                "type": "number",
-                "exclusiveMinimum": 0,
-                "maximum": 8000
-              }
-            },
-            "required": [
-              "w",
-              "h"
-            ],
-            "additionalProperties": false,
-            "description": "크기 pt. 테이블 가로 1920pt 기준 — 카드는 120×168 안팎"
-          },
-          "faces": {
-            "minItems": 1,
-            "maxItems": 2,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "draw": {
-                  "minItems": 1,
-                  "maxItems": 30,
-                  "type": "array",
-                  "items": {
-                    "oneOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "shape": {
-                            "type": "string",
-                            "const": "rect"
-                          },
-                          "x": {
-                            "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
-                            "type": "number"
-                          },
-                          "y": {
-                            "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
-                            "type": "number"
-                          },
-                          "w": {
-                            "description": "너비 pt. 생략하면 오브젝트 너비",
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "h": {
-                            "description": "높이 pt. 생략하면 오브젝트 높이",
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "fill": {
-                            "description": "채우기 색. 생략하면 비움",
-                            "type": "string",
-                            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-                          },
-                          "stroke": {
-                            "description": "테두리 색. 생략하면 테두리 없음",
-                            "type": "string",
-                            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-                          },
-                          "strokeWidth": {
-                            "description": "테두리 두께 pt",
-                            "type": "number",
-                            "minimum": 0,
-                            "maximum": 50
-                          },
-                          "radius": {
-                            "description": "모서리 둥글기 pt",
-                            "type": "number",
-                            "minimum": 0
-                          }
-                        },
-                        "required": [
-                          "shape"
-                        ],
-                        "additionalProperties": false,
-                        "description": "사각형"
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "shape": {
-                            "type": "string",
-                            "const": "ellipse"
-                          },
-                          "x": {
-                            "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
-                            "type": "number"
-                          },
-                          "y": {
-                            "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
-                            "type": "number"
-                          },
-                          "w": {
-                            "description": "너비 pt. 생략하면 오브젝트 너비",
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "h": {
-                            "description": "높이 pt. 생략하면 오브젝트 높이",
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "fill": {
-                            "description": "채우기 색. 생략하면 비움",
-                            "type": "string",
-                            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-                          },
-                          "stroke": {
-                            "description": "테두리 색. 생략하면 테두리 없음",
-                            "type": "string",
-                            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-                          },
-                          "strokeWidth": {
-                            "description": "테두리 두께 pt",
-                            "type": "number",
-                            "minimum": 0,
-                            "maximum": 50
-                          }
-                        },
-                        "required": [
-                          "shape"
-                        ],
-                        "additionalProperties": false,
-                        "description": "타원 (상자에 꽉 차게)"
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "shape": {
-                            "type": "string",
-                            "const": "polygon"
-                          },
-                          "fill": {
-                            "description": "채우기 색. 생략하면 비움",
-                            "type": "string",
-                            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-                          },
-                          "stroke": {
-                            "description": "테두리 색. 생략하면 테두리 없음",
-                            "type": "string",
-                            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-                          },
-                          "strokeWidth": {
-                            "description": "테두리 두께 pt",
-                            "type": "number",
-                            "minimum": 0,
-                            "maximum": 50
-                          },
-                          "points": {
-                            "minItems": 6,
-                            "maxItems": 200,
-                            "type": "array",
-                            "items": {
-                              "type": "number"
-                            },
-                            "description": "[x1,y1, x2,y2, …] 오브젝트 왼쪽 위 기준 pt. 마지막 점은 첫 점과 자동으로 이어진다"
-                          }
-                        },
-                        "required": [
-                          "shape",
-                          "points"
-                        ],
-                        "additionalProperties": false,
-                        "description": "다각형"
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "shape": {
-                            "type": "string",
-                            "const": "text"
-                          },
-                          "x": {
-                            "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
-                            "type": "number"
-                          },
-                          "y": {
-                            "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
-                            "type": "number"
-                          },
-                          "w": {
-                            "description": "너비 pt. 생략하면 오브젝트 너비",
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "h": {
-                            "description": "높이 pt. 생략하면 오브젝트 높이",
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "text": {
-                            "type": "string",
-                            "maxLength": 200,
-                            "description": "보일 글. {self.특성} 은 값으로 바뀐다"
-                          },
-                          "fontSize": {
-                            "default": 16,
-                            "description": "글자 크기 pt",
-                            "type": "number",
-                            "minimum": 6,
-                            "maximum": 200
-                          },
-                          "color": {
-                            "default": "#000000",
-                            "type": "string",
-                            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                            "description": "색. #RGB · #RRGGBB · #RRGGBBAA"
-                          },
-                          "align": {
-                            "default": "center",
-                            "type": "string",
-                            "enum": [
-                              "left",
-                              "center",
-                              "right"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "shape",
-                          "text"
-                        ],
-                        "additionalProperties": false,
-                        "description": "글자 (상자 안 세로 가운데)"
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "shape": {
-                            "type": "string",
-                            "const": "image"
-                          },
-                          "x": {
-                            "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
-                            "type": "number"
-                          },
-                          "y": {
-                            "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
-                            "type": "number"
-                          },
-                          "w": {
-                            "description": "너비 pt. 생략하면 오브젝트 너비",
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "h": {
-                            "description": "높이 pt. 생략하면 오브젝트 높이",
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "asset": {
-                            "type": "string",
-                            "pattern": "^sha256:[0-9a-f]{64}$",
-                            "description": "올린 이미지의 해시 이름"
-                          }
-                        },
-                        "required": [
-                          "shape",
-                          "asset"
-                        ],
-                        "additionalProperties": false,
-                        "description": "이미지 (저장소 연결 전에는 회색 자리표시로 보인다)"
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "shape": {
-                            "type": "string",
-                            "const": "pixel"
-                          },
-                          "x": {
-                            "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
-                            "type": "number"
-                          },
-                          "y": {
-                            "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
-                            "type": "number"
-                          },
-                          "w": {
-                            "description": "너비 pt. 생략하면 오브젝트 너비",
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "h": {
-                            "description": "높이 pt. 생략하면 오브젝트 높이",
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          },
-                          "palette": {
-                            "minItems": 1,
-                            "maxItems": 16,
-                            "type": "array",
-                            "items": {
-                              "type": "string",
-                              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                              "description": "색. #RGB · #RRGGBB · #RRGGBBAA"
-                            },
-                            "description": "팔레트. rows 의 글자 0-9a-f 가 이 배열의 번호다"
-                          },
-                          "rows": {
-                            "minItems": 1,
-                            "maxItems": 64,
-                            "type": "array",
-                            "items": {
-                              "type": "string",
-                              "pattern": "^[0-9a-f.]+$"
-                            },
-                            "description": "도트를 한 줄씩. 글자 하나가 한 칸: 0-9a-f 는 palette 번호, \".\" 은 투명. 모든 줄 길이가 같아야 하고 64칸까지"
-                          }
-                        },
-                        "required": [
-                          "shape",
-                          "palette",
-                          "rows"
-                        ],
-                        "additionalProperties": false,
-                        "description": "픽셀아트 (확대해도 번지지 않는다)"
-                      }
-                    ]
-                  },
-                  "description": "아래부터 위로 그린다"
-                }
-              },
-              "required": [
-                "draw"
-              ],
-              "additionalProperties": false
-            },
-            "description": "면. 0번이 처음 보이는 면. 카드는 [앞, 뒤]"
-          },
-          "layer": {
-            "default": 0,
-            "description": "클수록 위에 그린다. 권장: 배경 -100 · 보드·슬롯 0 · 카드 10 · 토큰 20",
-            "type": "integer",
-            "minimum": -1000,
-            "maximum": 1000
-          },
-          "lock": {
-            "default": {
-              "move": false,
-              "pick": false
-            },
-            "description": "고정. 정의에 둔 값이 모든 배치의 기본이다",
-            "type": "object",
-            "properties": {
-              "move": {
-                "default": false,
-                "description": "끌어 옮길 수 없다 (보드·슬롯). 이걸 끌면 화면이 스크롤된다",
-                "type": "boolean"
-              },
-              "pick": {
-                "default": false,
-                "description": "누를 수 없고 아래로 통과한다 (배경). 놓을 자리로도 잡히지 않는다",
-                "type": "boolean"
-              }
-            },
-            "additionalProperties": false
-          },
-          "sticky": {
-            "default": true,
-            "description": "true: 다른 오브젝트 위에 놓이면 거기 붙어 함께 움직이고 함께 돈다 (카드·토큰·마커). false: 겹쳐 보이기만 하고 아래가 움직여도 제자리 (테이블에 따로 노는 메모 등). 대부분 true",
-            "type": "boolean"
-          },
-          "accepts": {
-            "description": "이 위에 놓일 수 있는 클래스. 생략하면 전부. 안 맞는 것은 이 아래 오브젝트에 놓인다",
-            "maxItems": 10,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9_]{0,39}$"
-            }
-          },
-          "spawn": {
-            "description": "처음 놓이는 자리. 생략하면 테이블 가운데",
-            "type": "object",
-            "properties": {
-              "x": {
-                "type": "number",
-                "description": "왼쪽 위 x pt"
-              },
-              "y": {
-                "type": "number",
-                "description": "왼쪽 위 y pt"
-              },
-              "rot": {
-                "default": 0,
-                "description": "회전(도, 시계방향)",
-                "type": "number"
-              },
-              "arrange": {
-                "default": "stack",
-                "description": "count>1 일 때 stack: 2pt 씩 겹쳐 쌓기 · row: 가로로 늘어놓기",
-                "type": "string",
-                "enum": [
-                  "stack",
-                  "row"
-                ]
-              }
-            },
-            "required": [
-              "x",
-              "y"
-            ],
-            "additionalProperties": false
-          },
-          "props": {
-            "default": {},
-            "description": "사용자 특성. 이름·값 자유 (예: hp, cost, element). 배치마다 복사되고 set·add 행동으로 바뀐다",
-            "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
-              "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
-            },
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 200
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                }
-              ]
-            }
-          },
-          "on": {
-            "default": [],
-            "description": "이벤트 규칙",
-            "maxItems": 20,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "event": {
-                  "type": "string",
-                  "enum": [
-                    "drop",
-                    "click"
-                  ],
-                  "description": "drop: 다른 오브젝트가 이 위에 놓였다 · click: 이 오브젝트를 눌렀다(끌기는 아님)"
-                },
-                "if": {
-                  "description": "조건. 생략하면 늘 실행",
-                  "type": "object",
-                  "properties": {
-                    "class": {
-                      "description": "drop 에서, 놓인 오브젝트가 이 클래스를 가질 때만",
-                      "type": "string",
-                      "pattern": "^[a-z][a-z0-9_]{0,39}$"
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                "do": {
-                  "minItems": 1,
-                  "maxItems": 20,
-                  "type": "array",
-                  "items": {
-                    "oneOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "do": {
-                            "type": "string",
-                            "const": "log"
-                          },
-                          "text": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200,
-                            "description": "남길 글"
-                          }
-                        },
-                        "required": [
-                          "do",
-                          "text"
-                        ],
-                        "additionalProperties": false,
-                        "description": "기록 창에 한 줄 남긴다."
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "do": {
-                            "type": "string",
-                            "const": "flip"
-                          },
-                          "target": {
-                            "default": "$self",
-                            "type": "string",
-                            "enum": [
-                              "$self",
-                              "$dropped"
-                            ],
-                            "description": "$self: 이 규칙·행동을 가진 오브젝트 · $dropped: drop 규칙에서 이 위에 놓인 오브젝트 (drop 규칙 안에서만)"
-                          }
-                        },
-                        "required": [
-                          "do"
-                        ],
-                        "additionalProperties": false,
-                        "description": "대상의 면을 다음 면으로 넘긴다 (앞 ↔ 뒤)."
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "do": {
-                            "type": "string",
-                            "const": "call"
-                          },
-                          "target": {
-                            "type": "string",
-                            "enum": [
-                              "$self",
-                              "$dropped"
-                            ],
-                            "description": "$self: 이 규칙·행동을 가진 오브젝트 · $dropped: drop 규칙에서 이 위에 놓인 오브젝트 (drop 규칙 안에서만)"
-                          },
-                          "action": {
-                            "type": "string",
-                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
-                            "description": "대상 오브젝트 정의의 actions 이름"
-                          }
-                        },
-                        "required": [
-                          "do",
-                          "target",
-                          "action"
-                        ],
-                        "additionalProperties": false,
-                        "description": "대상 오브젝트의 이름 붙은 행동(actions)을 실행한다."
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "do": {
-                            "type": "string",
-                            "const": "set"
-                          },
-                          "target": {
-                            "default": "$self",
-                            "type": "string",
-                            "enum": [
-                              "$self",
-                              "$dropped"
-                            ],
-                            "description": "$self: 이 규칙·행동을 가진 오브젝트 · $dropped: drop 규칙에서 이 위에 놓인 오브젝트 (drop 규칙 안에서만)"
-                          },
-                          "prop": {
-                            "type": "string",
-                            "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
-                            "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
-                          },
-                          "value": {
-                            "anyOf": [
-                              {
-                                "type": "string",
-                                "maxLength": 200
-                              },
-                              {
-                                "type": "number"
-                              },
-                              {
-                                "type": "boolean"
-                              }
-                            ],
-                            "description": "새 값 (글자·숫자·참거짓)"
-                          }
-                        },
-                        "required": [
-                          "do",
-                          "prop",
-                          "value"
-                        ],
-                        "additionalProperties": false,
-                        "description": "대상의 사용자 특성 하나를 값으로 정한다."
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "do": {
-                            "type": "string",
-                            "const": "add"
-                          },
-                          "target": {
-                            "default": "$self",
-                            "type": "string",
-                            "enum": [
-                              "$self",
-                              "$dropped"
-                            ],
-                            "description": "$self: 이 규칙·행동을 가진 오브젝트 · $dropped: drop 규칙에서 이 위에 놓인 오브젝트 (drop 규칙 안에서만)"
-                          },
-                          "prop": {
-                            "type": "string",
-                            "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
-                            "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
-                          },
-                          "amount": {
-                            "type": "number",
-                            "description": "더할 값"
-                          }
-                        },
-                        "required": [
-                          "do",
-                          "prop",
-                          "amount"
-                        ],
-                        "additionalProperties": false,
-                        "description": "대상의 숫자 특성에 값을 더한다 (빼려면 음수)."
-                      }
-                    ]
-                  },
-                  "description": "차례로 실행할 행동"
-                }
-              },
-              "required": [
-                "event",
-                "do"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "actions": {
-            "default": {},
-            "description": "이름 붙은 행동 = 사용자가 만드는 새 기능. 다른 오브젝트가 call 로 부른다 (예: active)",
-            "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9_]{0,39}$"
-            },
-            "additionalProperties": {
-              "minItems": 1,
-              "maxItems": 20,
-              "type": "array",
-              "items": {
-                "oneOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "do": {
-                        "type": "string",
-                        "const": "log"
-                      },
-                      "text": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 200,
-                        "description": "남길 글"
-                      }
-                    },
-                    "required": [
-                      "do",
-                      "text"
-                    ],
-                    "additionalProperties": false,
-                    "description": "기록 창에 한 줄 남긴다."
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "do": {
-                        "type": "string",
-                        "const": "flip"
-                      },
-                      "target": {
-                        "default": "$self",
-                        "type": "string",
-                        "enum": [
-                          "$self",
-                          "$dropped"
-                        ],
-                        "description": "$self: 이 규칙·행동을 가진 오브젝트 · $dropped: drop 규칙에서 이 위에 놓인 오브젝트 (drop 규칙 안에서만)"
-                      }
-                    },
-                    "required": [
-                      "do"
-                    ],
-                    "additionalProperties": false,
-                    "description": "대상의 면을 다음 면으로 넘긴다 (앞 ↔ 뒤)."
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "do": {
-                        "type": "string",
-                        "const": "call"
-                      },
-                      "target": {
-                        "type": "string",
-                        "enum": [
-                          "$self",
-                          "$dropped"
-                        ],
-                        "description": "$self: 이 규칙·행동을 가진 오브젝트 · $dropped: drop 규칙에서 이 위에 놓인 오브젝트 (drop 규칙 안에서만)"
-                      },
-                      "action": {
-                        "type": "string",
-                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
-                        "description": "대상 오브젝트 정의의 actions 이름"
-                      }
-                    },
-                    "required": [
-                      "do",
-                      "target",
-                      "action"
-                    ],
-                    "additionalProperties": false,
-                    "description": "대상 오브젝트의 이름 붙은 행동(actions)을 실행한다."
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "do": {
-                        "type": "string",
-                        "const": "set"
-                      },
-                      "target": {
-                        "default": "$self",
-                        "type": "string",
-                        "enum": [
-                          "$self",
-                          "$dropped"
-                        ],
-                        "description": "$self: 이 규칙·행동을 가진 오브젝트 · $dropped: drop 규칙에서 이 위에 놓인 오브젝트 (drop 규칙 안에서만)"
-                      },
-                      "prop": {
-                        "type": "string",
-                        "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
-                        "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
-                      },
-                      "value": {
-                        "anyOf": [
-                          {
-                            "type": "string",
-                            "maxLength": 200
-                          },
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "boolean"
-                          }
-                        ],
-                        "description": "새 값 (글자·숫자·참거짓)"
-                      }
-                    },
-                    "required": [
-                      "do",
-                      "prop",
-                      "value"
-                    ],
-                    "additionalProperties": false,
-                    "description": "대상의 사용자 특성 하나를 값으로 정한다."
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "do": {
-                        "type": "string",
-                        "const": "add"
-                      },
-                      "target": {
-                        "default": "$self",
-                        "type": "string",
-                        "enum": [
-                          "$self",
-                          "$dropped"
-                        ],
-                        "description": "$self: 이 규칙·행동을 가진 오브젝트 · $dropped: drop 규칙에서 이 위에 놓인 오브젝트 (drop 규칙 안에서만)"
-                      },
-                      "prop": {
-                        "type": "string",
-                        "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
-                        "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
-                      },
-                      "amount": {
-                        "type": "number",
-                        "description": "더할 값"
-                      }
-                    },
-                    "required": [
-                      "do",
-                      "prop",
-                      "amount"
-                    ],
-                    "additionalProperties": false,
-                    "description": "대상의 숫자 특성에 값을 더한다 (빼려면 음수)."
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "required": [
-          "id",
-          "size",
-          "faces"
-        ],
-        "additionalProperties": false
+        "$ref": "#/$defs/ObjectInput"
       },
       "description": "오브젝트 정의 목록"
     }
@@ -897,5 +86,1668 @@
     "name",
     "objects"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "ObjectInput": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "description": "게임 안에서 유일한 이름"
+        },
+        "name": {
+          "description": "사람이 읽는 이름. {self.name} 으로 쓴다",
+          "type": "string",
+          "maxLength": 40
+        },
+        "classes": {
+          "default": [],
+          "description": "분류. 조건의 has·select 의 class·accepts 가 본다. 자유롭게 짓는다 (예: card, token). hand 는 $hand 가 찾는 이름",
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+          }
+        },
+        "count": {
+          "default": 1,
+          "description": "이 정의로 테이블에 깔리는 개수 (perPlayer 면 플레이어마다). 그림은 하나만 받는다",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "size": {
+          "type": "object",
+          "properties": {
+            "w": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 8000
+            },
+            "h": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 8000
+            }
+          },
+          "required": [
+            "w",
+            "h"
+          ],
+          "additionalProperties": false,
+          "description": "크기 pt. 테이블 가로 1920pt 기준 — 카드는 120×168 안팎. 화면에 그려지지 않는 틀이고 보이는 것은 faces 뿐"
+        },
+        "faces": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "draw": {
+                "minItems": 1,
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "const": "rect"
+                        },
+                        "x": {
+                          "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
+                          "type": "number"
+                        },
+                        "y": {
+                          "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
+                          "type": "number"
+                        },
+                        "w": {
+                          "description": "너비 pt. 생략하면 오브젝트 너비",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "h": {
+                          "description": "높이 pt. 생략하면 오브젝트 높이",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "fill": {
+                          "description": "채우기 색. 생략하면 비움",
+                          "type": "string",
+                          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                        },
+                        "stroke": {
+                          "description": "테두리 색. 생략하면 테두리 없음",
+                          "type": "string",
+                          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                        },
+                        "strokeWidth": {
+                          "description": "테두리 두께 pt",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 50
+                        },
+                        "radius": {
+                          "description": "모서리 둥글기 pt",
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "shape"
+                      ],
+                      "additionalProperties": false,
+                      "description": "사각형"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "const": "ellipse"
+                        },
+                        "x": {
+                          "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
+                          "type": "number"
+                        },
+                        "y": {
+                          "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
+                          "type": "number"
+                        },
+                        "w": {
+                          "description": "너비 pt. 생략하면 오브젝트 너비",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "h": {
+                          "description": "높이 pt. 생략하면 오브젝트 높이",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "fill": {
+                          "description": "채우기 색. 생략하면 비움",
+                          "type": "string",
+                          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                        },
+                        "stroke": {
+                          "description": "테두리 색. 생략하면 테두리 없음",
+                          "type": "string",
+                          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                        },
+                        "strokeWidth": {
+                          "description": "테두리 두께 pt",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 50
+                        }
+                      },
+                      "required": [
+                        "shape"
+                      ],
+                      "additionalProperties": false,
+                      "description": "타원 (상자에 꽉 차게)"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "const": "polygon"
+                        },
+                        "fill": {
+                          "description": "채우기 색. 생략하면 비움",
+                          "type": "string",
+                          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                        },
+                        "stroke": {
+                          "description": "테두리 색. 생략하면 테두리 없음",
+                          "type": "string",
+                          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+                        },
+                        "strokeWidth": {
+                          "description": "테두리 두께 pt",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 50
+                        },
+                        "points": {
+                          "minItems": 6,
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "description": "[x1,y1, x2,y2, …] 오브젝트 왼쪽 위 기준 pt. 마지막 점은 첫 점과 자동으로 이어진다"
+                        }
+                      },
+                      "required": [
+                        "shape",
+                        "points"
+                      ],
+                      "additionalProperties": false,
+                      "description": "다각형"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "const": "text"
+                        },
+                        "x": {
+                          "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
+                          "type": "number"
+                        },
+                        "y": {
+                          "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
+                          "type": "number"
+                        },
+                        "w": {
+                          "description": "너비 pt. 생략하면 오브젝트 너비",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "h": {
+                          "description": "높이 pt. 생략하면 오브젝트 높이",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "text": {
+                          "type": "string",
+                          "maxLength": 200,
+                          "description": "보일 글. {self.특성} 은 값으로 바뀐다"
+                        },
+                        "fontSize": {
+                          "default": 16,
+                          "description": "글자 크기 pt",
+                          "type": "number",
+                          "minimum": 6,
+                          "maximum": 200
+                        },
+                        "color": {
+                          "default": "#000000",
+                          "type": "string",
+                          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                          "description": "색. #RGB · #RRGGBB · #RRGGBBAA"
+                        },
+                        "align": {
+                          "default": "center",
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "shape",
+                        "text"
+                      ],
+                      "additionalProperties": false,
+                      "description": "글자 (상자 안 세로 가운데)"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "const": "image"
+                        },
+                        "x": {
+                          "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
+                          "type": "number"
+                        },
+                        "y": {
+                          "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
+                          "type": "number"
+                        },
+                        "w": {
+                          "description": "너비 pt. 생략하면 오브젝트 너비",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "h": {
+                          "description": "높이 pt. 생략하면 오브젝트 높이",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "asset": {
+                          "type": "string",
+                          "pattern": "^sha256:[0-9a-f]{64}$",
+                          "description": "올린 이미지의 해시 이름"
+                        }
+                      },
+                      "required": [
+                        "shape",
+                        "asset"
+                      ],
+                      "additionalProperties": false,
+                      "description": "이미지 (저장소 연결 전에는 회색 자리표시로 보인다)"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "const": "pixel"
+                        },
+                        "x": {
+                          "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
+                          "type": "number"
+                        },
+                        "y": {
+                          "description": "오브젝트 왼쪽 위 기준 pt. 생략하면 0",
+                          "type": "number"
+                        },
+                        "w": {
+                          "description": "너비 pt. 생략하면 오브젝트 너비",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "h": {
+                          "description": "높이 pt. 생략하면 오브젝트 높이",
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "palette": {
+                          "minItems": 1,
+                          "maxItems": 16,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "색. #RGB · #RRGGBB · #RRGGBBAA"
+                          },
+                          "description": "팔레트. rows 의 글자 0-9a-f 가 이 배열의 번호다"
+                        },
+                        "rows": {
+                          "minItems": 1,
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f.]+$"
+                          },
+                          "description": "도트를 한 줄씩. 글자 하나가 한 칸: 0-9a-f 는 palette 번호, \".\" 은 투명. 모든 줄 길이가 같아야 하고 64칸까지"
+                        }
+                      },
+                      "required": [
+                        "shape",
+                        "palette",
+                        "rows"
+                      ],
+                      "additionalProperties": false,
+                      "description": "픽셀아트 (확대해도 번지지 않는다)"
+                    }
+                  ]
+                },
+                "description": "아래부터 위로 그린다"
+              }
+            },
+            "required": [
+              "draw"
+            ],
+            "additionalProperties": false
+          },
+          "description": "면. 0번이 처음 보이는 면. 카드는 [앞, 뒤] — 남에게 숨길 때는 «마지막 면»을 보인다"
+        },
+        "layer": {
+          "default": 0,
+          "description": "클수록 위에 그린다. 권장: 배경 -100 · 보드 -50 · 그릇·슬롯 0 · 카드 10 · 토큰 20 · 버튼 30",
+          "type": "integer",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "lock": {
+          "default": {
+            "move": false,
+            "pick": false
+          },
+          "description": "고정. 정의에 둔 값이 모든 배치의 기본이다 (배치 하나만은 lock 행동으로)",
+          "type": "object",
+          "properties": {
+            "move": {
+              "default": false,
+              "description": "끌어 옮길 수 없다 (보드·슬롯). 이걸 끌면 화면이 스크롤된다",
+              "type": "boolean"
+            },
+            "pick": {
+              "default": false,
+              "description": "누를 수 없고 아래로 통과한다 (배경). 놓을 자리로도 잡히지 않는다",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "sticky": {
+          "default": true,
+          "description": "true: 다른 오브젝트 위에 놓이면 거기 붙어 함께 움직이고 함께 돈다 (카드·토큰·마커). false: 겹쳐 보이기만 하고 아래가 움직여도 제자리 (테이블에 따로 노는 메모 등). 대부분 true",
+          "type": "boolean"
+        },
+        "accepts": {
+          "description": "이 위에 놓일 수 있는 클래스. 생략하면 전부. 안 맞는 것은 이 아래 오브젝트에 놓인다",
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+          }
+        },
+        "layout": {
+          "default": "free",
+          "description": "그릇일 때 위에 붙은 것의 자리: free 놓인 그대로 · stack 가운데에 쌓기(덱) · row 가로로 늘어놓기(손패)",
+          "type": "string",
+          "enum": [
+            "free",
+            "stack",
+            "row"
+          ]
+        },
+        "privacy": {
+          "default": "public",
+          "description": "그릇일 때 위에 붙은 것을 누가 보나: public 모두 · owner 주인만 앞면, 남은 마지막 면(뒷면)만 보고 못 만짐(손패) · hidden 아무도 못 봄(주머니)",
+          "type": "string",
+          "enum": [
+            "public",
+            "owner",
+            "hidden"
+          ]
+        },
+        "spawn": {
+          "description": "처음 놓이는 자리. 생략하면 테이블 가운데",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "왼쪽 위 x pt (on 이면 생략)",
+              "type": "number"
+            },
+            "y": {
+              "description": "왼쪽 위 y pt (on 이면 생략)",
+              "type": "number"
+            },
+            "rot": {
+              "default": 0,
+              "description": "회전(도, 시계방향)",
+              "type": "number"
+            },
+            "face": {
+              "default": 0,
+              "description": "처음 면 (덱의 카드는 뒷면 = 1)",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "arrange": {
+              "default": "stack",
+              "description": "여럿일 때 stack: 2pt 씩 겹쳐 쌓기 · row: 가로로 늘어놓기",
+              "type": "string",
+              "enum": [
+                "stack",
+                "row"
+              ]
+            },
+            "on": {
+              "description": "이 정의의 배치 위에 붙여 시작 (카드를 덱 위에). 둘 다 perPlayer 면 같은 주인끼리",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$"
+            },
+            "perPlayer": {
+              "default": false,
+              "description": "플레이어마다 count 개씩 만들고 주인을 정한다 (손패·개인판)",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "props": {
+          "default": {},
+          "description": "사용자 특성. 이름·값 자유 (예: hp, cost, 속성). 배치마다 복사되고 set·add 행동으로 바뀐다",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
+            "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        "on": {
+          "default": [],
+          "description": "이벤트 규칙",
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                "description": "이벤트 이름 — 내장(click·drop·land·start·spawn·turn_start·turn_end) 또는 emit 으로 보내는 사용자 정의 이름"
+              },
+              "if": {
+                "description": "조건. 생략하면 늘 실행. 예: {\"has\": \"card\", \"of\": \"$dropped\"}",
+                "$ref": "#/$defs/Expr"
+              },
+              "do": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Action"
+                },
+                "description": "차례로 실행할 행동"
+              }
+            },
+            "required": [
+              "event",
+              "do"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "actions": {
+          "default": {},
+          "description": "이름 붙은 행동 = 사용자가 만드는 새 기능. call 로 부른다 (예: active)",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+          },
+          "additionalProperties": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Action"
+            }
+          }
+        },
+        "extends": {
+          "description": "가져올 내장 오브젝트. 준 필드만 덮어쓴다 (classes 는 합치고 on 은 덧붙인다)",
+          "type": "string",
+          "enum": [
+            "board",
+            "zone",
+            "card",
+            "deck",
+            "discard",
+            "hand",
+            "bag",
+            "dice",
+            "coin",
+            "token",
+            "counter",
+            "end_turn_button",
+            "turn_indicator",
+            "player_mat",
+            "note"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "오브젝트 정의 (extends 가 없으면 size·faces 필수)"
+    },
+    "Expr": {
+      "description": "값. 그냥 값(숫자·글·참거짓)이거나 계산식 객체",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "maxLength": 200
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "get": {
+              "type": "string",
+              "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
+              "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
+            },
+            "of": {
+              "$ref": "#/$defs/Target"
+            }
+          },
+          "required": [
+            "get"
+          ],
+          "additionalProperties": false,
+          "description": "대상의 사용자 특성 (of 생략 = $self). 없으면 0"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "face",
+                "owner",
+                "x",
+                "y",
+                "rot",
+                "def",
+                "iid",
+                "name",
+                "children",
+                "parent",
+                "hidden",
+                "turn",
+                "round",
+                "players",
+                "actor"
+              ]
+            },
+            "of": {
+              "$ref": "#/$defs/Target"
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "additionalProperties": false,
+          "description": "대상의 내장 칸 (of 생략 = $self)"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "var": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$"
+            }
+          },
+          "required": [
+            "var"
+          ],
+          "additionalProperties": false,
+          "description": "let 으로 만든 지역 변수"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "+",
+                "-",
+                "*",
+                "/",
+                "%",
+                "min",
+                "max",
+                "abs",
+                "floor",
+                "ceil",
+                "round",
+                "==",
+                "!=",
+                "<",
+                "<=",
+                ">",
+                ">=",
+                "and",
+                "or",
+                "not",
+                "if",
+                "concat"
+              ]
+            },
+            "args": {
+              "minItems": 1,
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Expr"
+              }
+            }
+          },
+          "required": [
+            "op",
+            "args"
+          ],
+          "additionalProperties": false,
+          "description": "계산"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "count": {
+              "$ref": "#/$defs/Select"
+            }
+          },
+          "required": [
+            "count"
+          ],
+          "additionalProperties": false,
+          "description": "고르기 결과의 개수"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sum": {
+              "type": "string",
+              "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
+              "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
+            },
+            "over": {
+              "$ref": "#/$defs/Select"
+            }
+          },
+          "required": [
+            "sum",
+            "over"
+          ],
+          "additionalProperties": false,
+          "description": "고르기 결과들의 특성 합"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "random": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "$ref": "#/$defs/Expr"
+                },
+                "max": {
+                  "$ref": "#/$defs/Expr"
+                }
+              },
+              "required": [
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "random"
+          ],
+          "additionalProperties": false,
+          "description": "min 이상 max 이하 정수 하나 (모든 화면에서 같은 값)"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "has": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$"
+            },
+            "of": {
+              "$ref": "#/$defs/Target"
+            }
+          },
+          "required": [
+            "has"
+          ],
+          "additionalProperties": false,
+          "description": "대상이 이 클래스를 가졌나"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "exists": {
+              "$ref": "#/$defs/Target"
+            }
+          },
+          "required": [
+            "exists"
+          ],
+          "additionalProperties": false,
+          "description": "대상이 있나"
+        }
+      ]
+    },
+    "Target": {
+      "description": "대상 하나. 기호($self 등) · {def} · {iid} · {first: 고르기}",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "$self",
+            "$dropped",
+            "$target",
+            "$source",
+            "$parent",
+            "$it",
+            "$spawned",
+            "$hand",
+            "$game"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "def": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "description": "정의 id"
+            }
+          },
+          "required": [
+            "def"
+          ],
+          "additionalProperties": false,
+          "description": "그 정의의 첫 배치 (버림더미처럼 하나뿐인 것)"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "iid": {
+              "type": "string",
+              "description": "배치 이름 {정의 id}-{번호}"
+            }
+          },
+          "required": [
+            "iid"
+          ],
+          "additionalProperties": false,
+          "description": "배치 하나를 이름으로"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "first": {
+              "$ref": "#/$defs/Select"
+            }
+          },
+          "required": [
+            "first"
+          ],
+          "additionalProperties": false,
+          "description": "고르기 결과의 첫 오브젝트"
+        }
+      ]
+    },
+    "Select": {
+      "description": "오브젝트 여럿 고르기. 조건을 모두 만족하는 것만",
+      "type": "object",
+      "properties": {
+        "def": {
+          "description": "이 정의의 배치만",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "class": {
+          "description": "이 클래스를 가진 것만",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "on": {
+          "description": "이 대상 바로 위에 붙은 것만",
+          "$ref": "#/$defs/Target"
+        },
+        "owner": {
+          "description": "주인이 이 번호인 것만",
+          "$ref": "#/$defs/Expr"
+        },
+        "where": {
+          "description": "이 조건이 참인 것만 ($it 이 검사 중인 오브젝트)",
+          "$ref": "#/$defs/Expr"
+        },
+        "order": {
+          "description": "순서: bottom(아래부터, 기본) · top(위부터) · random(섞어서)",
+          "type": "string",
+          "enum": [
+            "bottom",
+            "top",
+            "random"
+          ]
+        },
+        "limit": {
+          "description": "최대 개수",
+          "$ref": "#/$defs/Expr"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Action": {
+      "description": "행동 하나. do 값이 내장 행동 이름",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "if"
+            },
+            "cond": {
+              "description": "조건",
+              "$ref": "#/$defs/Expr"
+            },
+            "then": {
+              "minItems": 1,
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Action"
+              },
+              "description": "참일 때"
+            },
+            "else": {
+              "description": "거짓일 때",
+              "minItems": 1,
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Action"
+              }
+            }
+          },
+          "required": [
+            "do",
+            "cond",
+            "then"
+          ],
+          "additionalProperties": false,
+          "description": "조건이 참이면 then, 아니면 else 를 실행한다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "forEach"
+            },
+            "select": {
+              "description": "고르기",
+              "$ref": "#/$defs/Select"
+            },
+            "each": {
+              "minItems": 1,
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Action"
+              },
+              "description": "하나마다 실행할 행동"
+            }
+          },
+          "required": [
+            "do",
+            "select",
+            "each"
+          ],
+          "additionalProperties": false,
+          "description": "고른 오브젝트마다 each 를 실행한다. 그 안에서 $it 이 지금 오브젝트다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "repeat"
+            },
+            "times": {
+              "description": "횟수",
+              "$ref": "#/$defs/Expr"
+            },
+            "as": {
+              "default": "i",
+              "description": "번호를 담을 지역 변수 이름",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$"
+            },
+            "body": {
+              "minItems": 1,
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Action"
+              },
+              "description": "반복할 행동"
+            }
+          },
+          "required": [
+            "do",
+            "times",
+            "body"
+          ],
+          "additionalProperties": false,
+          "description": "body 를 times 번 실행한다. 몇 번째인지(0부터)는 지역 변수 as 에 담긴다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "let"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$"
+            },
+            "value": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do",
+            "name",
+            "value"
+          ],
+          "additionalProperties": false,
+          "description": "지역 변수를 만든다. 같은 규칙(또는 같은 call) 안에서 {var: 이름} 으로 읽는다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "stop"
+            }
+          },
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "description": "이 규칙(또는 이 call)의 남은 행동을 건너뛴다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "call"
+            },
+            "target": {
+              "$ref": "#/$defs/Target"
+            },
+            "action": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "description": "대상 정의의 actions 이름"
+            }
+          },
+          "required": [
+            "do",
+            "target",
+            "action"
+          ],
+          "additionalProperties": false,
+          "description": "대상 오브젝트의 이름 붙은 행동(actions)을 실행한다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "emit"
+            },
+            "event": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "description": "이벤트 이름 (내장 이벤트 이름은 피한다)"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            }
+          },
+          "required": [
+            "do",
+            "event"
+          ],
+          "additionalProperties": false,
+          "description": "대상에 사용자 정의 이벤트를 보낸다. 대상의 on 규칙 중 event 가 같은 것이 실행된다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "log"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "남길 글"
+            }
+          },
+          "required": [
+            "do",
+            "text"
+          ],
+          "additionalProperties": false,
+          "description": "기록 창에 한 줄 남긴다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "set"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "prop": {
+              "type": "string",
+              "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
+              "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
+            },
+            "value": {
+              "description": "새 값",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do",
+            "prop",
+            "value"
+          ],
+          "additionalProperties": false,
+          "description": "대상의 사용자 특성 하나를 값으로 정한다. 대상이 $game 이면 게임 변수."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "add"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "prop": {
+              "type": "string",
+              "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
+              "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
+            },
+            "amount": {
+              "description": "더할 값",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do",
+            "prop",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "description": "대상의 숫자 특성에 값을 더한다 (빼려면 음수)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "toggle"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "prop": {
+              "type": "string",
+              "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
+              "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
+            }
+          },
+          "required": [
+            "do",
+            "prop"
+          ],
+          "additionalProperties": false,
+          "description": "대상의 참거짓 특성을 뒤집는다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "unset"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "prop": {
+              "type": "string",
+              "pattern": "^[\\p{L}_][\\p{L}\\p{N}_]{0,39}$",
+              "description": "사용자 특성 이름. 정의에 없던 이름이면 새로 생긴다"
+            }
+          },
+          "required": [
+            "do",
+            "prop"
+          ],
+          "additionalProperties": false,
+          "description": "대상의 특성 하나를 지운다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "flip"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            }
+          },
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "description": "대상의 면을 다음 면으로 넘긴다 (앞 ↔ 뒤)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "setFace"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "face": {
+              "description": "면 번호",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do",
+            "face"
+          ],
+          "additionalProperties": false,
+          "description": "대상의 면을 정한다 (0 = 앞면)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "rotate"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "by": {
+              "default": 90,
+              "description": "돌릴 각도",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "description": "대상을 돌린다 (시계방향 +, 도)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "setRotation"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "to": {
+              "description": "각도",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do",
+            "to"
+          ],
+          "additionalProperties": false,
+          "description": "대상의 회전을 정한다 (도)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "move"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "to": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Target"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "description": "테이블 x pt",
+                      "$ref": "#/$defs/Expr"
+                    },
+                    "y": {
+                      "description": "테이블 y pt",
+                      "$ref": "#/$defs/Expr"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false,
+                  "description": "테이블 좌표"
+                }
+              ],
+              "description": "목적지: 대상 하나 또는 {x, y}"
+            }
+          },
+          "required": [
+            "do",
+            "to"
+          ],
+          "additionalProperties": false,
+          "description": "대상을 다른 오브젝트 위로(붙는다) 또는 테이블 좌표로 옮긴다. 붙은 것은 함께 간다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "moveBy"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "dx": {
+              "default": 0,
+              "$ref": "#/$defs/Expr"
+            },
+            "dy": {
+              "default": 0,
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "description": "대상을 지금 자리에서 dx, dy 만큼 옮긴다 (부모 기준 pt)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "spawn"
+            },
+            "def": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "description": "만들 정의 id"
+            },
+            "at": {
+              "description": "놓을 곳: 대상 하나(그 위에 붙는다) 또는 {x, y}",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Target"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "description": "테이블 x pt",
+                      "$ref": "#/$defs/Expr"
+                    },
+                    "y": {
+                      "description": "테이블 y pt",
+                      "$ref": "#/$defs/Expr"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false,
+                  "description": "테이블 좌표"
+                }
+              ]
+            },
+            "count": {
+              "default": 1,
+              "description": "개수 (100까지)",
+              "$ref": "#/$defs/Expr"
+            },
+            "owner": {
+              "description": "주인 번호 (0 = 없음)",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do",
+            "def"
+          ],
+          "additionalProperties": false,
+          "description": "정의로 새 오브젝트를 만든다. 만든 것은 $spawned 로 가리킨다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "destroy"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            }
+          },
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "description": "대상을 없앤다. 그 위에 붙은 것도 함께 없어진다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "bringToFront"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            }
+          },
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "description": "대상을 같은 층 맨 위로 올린다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "lock"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "move": {
+              "description": "true 고정 · false 풀기 · null 정의대로",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "do",
+            "move"
+          ],
+          "additionalProperties": false,
+          "description": "대상 하나만 끌기 고정을 켜거나 끈다. null 이면 정의의 lock.move 로 돌아간다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "setVisible"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "visible": {
+              "description": "참이면 보임",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do",
+            "visible"
+          ],
+          "additionalProperties": false,
+          "description": "대상을 숨기거나 보인다. 숨긴 것은 그리지도 누르지도 않는다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "setOwner"
+            },
+            "target": {
+              "default": "$self",
+              "$ref": "#/$defs/Target"
+            },
+            "player": {
+              "description": "플레이어 번호",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do",
+            "player"
+          ],
+          "additionalProperties": false,
+          "description": "대상의 주인을 정한다 (플레이어 번호, 0 = 없음)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "shuffle"
+            },
+            "select": {
+              "description": "섞을 것",
+              "$ref": "#/$defs/Select"
+            }
+          },
+          "required": [
+            "do",
+            "select"
+          ],
+          "additionalProperties": false,
+          "description": "고른 오브젝트들의 자리와 쌓인 순서를 무작위로 섞는다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "draw"
+            },
+            "from": {
+              "default": "$self",
+              "description": "가져올 곳",
+              "$ref": "#/$defs/Target"
+            },
+            "to": {
+              "description": "보낼 곳",
+              "$ref": "#/$defs/Target"
+            },
+            "count": {
+              "default": 1,
+              "$ref": "#/$defs/Expr"
+            },
+            "face": {
+              "description": "옮긴 뒤 면 번호",
+              "$ref": "#/$defs/Expr"
+            },
+            "random": {
+              "default": false,
+              "description": "맨 위 대신 무작위로 (주머니)",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "do",
+            "to"
+          ],
+          "additionalProperties": false,
+          "description": "from 위에 쌓인 것 중 맨 위 count 개를 to 위로 옮긴다 (덱에서 뽑기)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "gather"
+            },
+            "select": {
+              "$ref": "#/$defs/Select"
+            },
+            "to": {
+              "$ref": "#/$defs/Target"
+            },
+            "face": {
+              "description": "모은 뒤 면 번호",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do",
+            "select",
+            "to"
+          ],
+          "additionalProperties": false,
+          "description": "고른 오브젝트들을 모두 to 위로 모은다 (버림더미를 덱으로 되돌리기 등)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "endTurn"
+            }
+          },
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "description": "차례를 다음 플레이어에게 넘긴다. 모두 한 번씩 하면 라운드 +1."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "endGame"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "끝 문구 ({...} 채움)"
+            },
+            "winner": {
+              "description": "이긴 플레이어 번호",
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "do",
+            "message"
+          ],
+          "additionalProperties": false,
+          "description": "게임을 끝낸다. 이후 이벤트는 처리하지 않는다."
+        }
+      ]
+    }
+  }
 }

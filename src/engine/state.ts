@@ -1,8 +1,9 @@
 /**
- * 게임 진행 상태 — 테이블 위 배치(Instance)들.
+ * 게임 진행 상태.
  *
- * 정의(ObjectDef)는 틀이고 배치는 실물이다. 「개수 3」인 카드는 정의 1개 · 배치 3개.
- * 상태는 바꾸지 않고 새 배열로 갈아 끼운다(멀티플레이 동기화·되돌리기 대비).
+ * 정의(ObjectDef)는 틀이고 배치(Instance)는 실물이다. 「개수 3」인 카드는 정의 1개 · 배치 3개.
+ * 상태는 고치지 않고 새로 만들어 갈아 끼운다(멀티플레이 동기화·되돌리기 대비).
+ * 난수 씨앗도 상태에 있다 — 같은 상태에 같은 이벤트를 주면 어느 화면에서나 같은 결과가 나온다.
  */
 import type { PropValue } from '../schema/common.ts'
 import type { Game, ObjectDef } from '../schema/game.ts'
@@ -25,10 +26,34 @@ export type Instance = {
   parent: string | null
   /** 사용자 특성 — 정의의 props 를 복사해 시작한다 */
   props: Record<string, PropValue>
+  /** 주인 플레이어 번호(1부터). 없으면 null */
+  owner: number | null
+  /** 숨김 — 그리지도 누르지도 않는다 */
+  hidden: boolean
+  /** 끌기 고정을 배치만 따로 바꾼 값. null 이면 정의의 lock.move */
+  lockMove: boolean | null
 }
 
-/** 배치 목록. 같은 부모·같은 layer 안에서는 배열 뒤쪽이 위에 그려진다. */
-export type State = readonly Instance[]
+/** 게임 끝 */
+export type GameOver = { message: string; winner: number | null }
+
+/** 한 판의 상태 전부 */
+export type State = {
+  /** 배치 목록. 같은 부모·같은 layer 안에서는 배열 뒤쪽이 위에 그려진다 */
+  objects: readonly Instance[]
+  /** 게임 변수 ($game 의 사용자 특성) */
+  vars: Record<string, PropValue>
+  /** 난수 씨앗 (32비트) */
+  seed: number
+  /** 지금 차례 플레이어 (1부터) */
+  turn: number
+  /** 라운드 (1부터) */
+  round: number
+  /** 끝났으면 그 내용 */
+  over: GameOver | null
+  /** 정의별 다음 배치 번호 — spawn 이 이름을 겹치지 않게 */
+  counters: Record<string, number>
+}
 
 /** 정의 id → 정의 */
 export function indexDefs(game: Game): Map<string, ObjectDef> {
@@ -37,51 +62,95 @@ export function indexDefs(game: Game): Map<string, ObjectDef> {
 
 /** stack 으로 쌓을 때 한 장마다 비키는 거리 pt */
 export const STACK_OFFSET = 2
+/** stack 이 아무리 높아도 이 높이(pt) 안에 쌓는다 */
+export const STACK_MAX_SPREAD = 20
 /** row 로 늘어놓을 때 사이 간격 pt */
 export const ROW_GAP = 12
+/** row 그릇 안쪽 여백 pt */
+export const ROW_PAD = 8
 
-/** 게임 정의로 첫 상태를 만든다. 각 정의의 count 만큼 spawn 자리에 깐다. */
-export function spawn(game: Game): State {
-  const out: Instance[] = []
-  for (const def of game.objects) {
-    const sp = def.spawn ?? {
-      x: (game.table.w - def.size.w) / 2,
-      y: (game.table.h - def.size.h) / 2,
-      rot: 0,
-      arrange: 'stack' as const,
-    }
-    for (let k = 0; k < def.count; k++) {
-      const dx = sp.arrange === 'row' ? k * (def.size.w + ROW_GAP) : k * STACK_OFFSET
-      const dy = sp.arrange === 'row' ? 0 : k * STACK_OFFSET
-      out.push({
-        iid: `${def.id}-${k + 1}`,
-        def: def.id,
-        x: sp.x + dx,
-        y: sp.y + dy,
-        rot: sp.rot,
-        face: 0,
-        parent: null,
-        props: { ...def.props },
-      })
-    }
+/** 새 배치 하나 */
+export function makeInstance(def: ObjectDef, iid: string, x: number, y: number, owner: number | null): Instance {
+  return {
+    iid,
+    def: def.id,
+    x,
+    y,
+    rot: def.spawn?.rot ?? 0,
+    face: def.spawn?.face ?? 0,
+    parent: null,
+    props: { ...def.props },
+    owner,
+    hidden: false,
+    lockMove: null,
   }
-  return out
+}
+
+/**
+ * 게임 정의로 첫 상태를 만든다.
+ * - 각 정의를 count 개 (perPlayer 면 플레이어마다 count 개) 깐다
+ * - spawn.on 이 있으면 그 정의의 배치 위에 붙인다 (perPlayer 끼리는 같은 주인에게)
+ * - 그릇의 layout 을 적용한다
+ * start 이벤트는 여기서 돌리지 않는다 — `rules.ts` 의 `startGame` 이 한다.
+ */
+export function spawn(game: Game, seed: number): State {
+  const defs = indexDefs(game)
+  const objects: Instance[] = []
+  const counters: Record<string, number> = {}
+  const pending: { inst: Instance; on: string }[] = []
+
+  for (const def of game.objects) {
+    const sp = def.spawn
+    const owners: (number | null)[] = sp?.perPlayer ? range(1, game.players) : [null]
+    owners.forEach((owner, oi) => {
+      for (let k = 0; k < def.count; k++) {
+        const n = (counters[def.id] = (counters[def.id] ?? 0) + 1)
+        const g = oi * def.count + k
+        const arrange = sp?.arrange ?? 'stack'
+        const dx = arrange === 'row' ? g * (def.size.w + ROW_GAP) : g * STACK_OFFSET
+        const dy = arrange === 'row' ? 0 : g * STACK_OFFSET
+        const bx = sp?.x ?? (sp?.on ? 0 : (game.table.w - def.size.w) / 2)
+        const by = sp?.y ?? (sp?.on ? 0 : (game.table.h - def.size.h) / 2)
+        const inst = makeInstance(def, `${def.id}-${n}`, bx + (sp?.on ? 0 : dx), by + (sp?.on ? 0 : dy), owner)
+        objects.push(inst)
+        if (sp?.on) pending.push({ inst, on: sp.on })
+      }
+    })
+  }
+  for (const { inst, on } of pending) {
+    const host =
+      objects.find((o) => o.def === on && inst.owner !== null && o.owner === inst.owner) ?? objects.find((o) => o.def === on)
+    if (host) inst.parent = host.iid
+  }
+  return {
+    objects: applyLayouts(objects, defs),
+    vars: { ...game.vars },
+    seed: seed >>> 0,
+    turn: 1,
+    round: 1,
+    over: null,
+    counters,
+  }
+}
+
+function range(from: number, to: number): number[] {
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i)
 }
 
 /** 한 부모에 붙은 배치들을 그리는 순서(아래 → 위)로. 부모 null 이면 테이블 바로 위. */
-export function childrenOf(state: State, parent: string | null, defs: ReadonlyMap<string, ObjectDef>): Instance[] {
-  return state
+export function childrenOf(objects: readonly Instance[], parent: string | null, defs: ReadonlyMap<string, ObjectDef>): Instance[] {
+  return objects
     .map((inst, idx) => ({ inst, idx }))
     .filter(({ inst }) => inst.parent === parent)
-    .sort((a, b) => (defs.get(a.inst.def)!.layer - defs.get(b.inst.def)!.layer) || a.idx - b.idx)
+    .sort((a, b) => defs.get(a.inst.def)!.layer - defs.get(b.inst.def)!.layer || a.idx - b.idx)
     .map(({ inst }) => inst)
 }
 
 /** 전체를 그리는 순서(아래 → 위)로 늘어놓은 iid. 자식은 부모 바로 위에 온다. */
-export function paintOrder(state: State, defs: ReadonlyMap<string, ObjectDef>): string[] {
+export function paintOrder(objects: readonly Instance[], defs: ReadonlyMap<string, ObjectDef>): string[] {
   const out: string[] = []
   const walk = (parent: string | null) => {
-    for (const c of childrenOf(state, parent, defs)) {
+    for (const c of childrenOf(objects, parent, defs)) {
       out.push(c.iid)
       walk(c.iid)
     }
@@ -91,25 +160,77 @@ export function paintOrder(state: State, defs: ReadonlyMap<string, ObjectDef>): 
 }
 
 /** 배치의 자기 좌표 → 테이블 좌표 변환 (부모를 따라 올라가며 곱한다) */
-export function worldMatrix(state: State, iid: string): Mat {
-  const byId = new Map(state.map((i) => [i.iid, i]))
+export function worldMatrix(objects: readonly Instance[], iid: string): Mat {
+  const byId = new Map(objects.map((i) => [i.iid, i]))
   const chain: Instance[] = []
   let cur = byId.get(iid)
-  while (cur && chain.length <= state.length) {
+  while (cur && chain.length <= objects.length) {
     chain.push(cur)
     cur = cur.parent ? byId.get(cur.parent) : undefined
   }
   return chain.reduceRight<Mat>((m, i) => multiply(m, placement(i.x, i.y, i.rot)), IDENTITY)
 }
 
-/** `ancestor` 가 `iid` 의 부모·조부모… 중 하나인가 (자기 자신 포함) */
-export function isSelfOrDescendant(state: State, iid: string, ancestor: string): boolean {
-  const byId = new Map(state.map((i) => [i.iid, i]))
+/** `ancestor` 가 `iid` 자신이거나 그 부모·조부모… 중 하나인가 */
+export function isSelfOrDescendant(objects: readonly Instance[], iid: string, ancestor: string): boolean {
+  const byId = new Map(objects.map((i) => [i.iid, i]))
   let cur = byId.get(iid)
   let guard = 0
-  while (cur && guard++ <= state.length) {
+  while (cur && guard++ <= objects.length) {
     if (cur.iid === ancestor) return true
     cur = cur.parent ? byId.get(cur.parent) : undefined
   }
   return false
+}
+
+/** `iid` 와 거기 붙은 것 전부의 iid */
+export function withDescendants(objects: readonly Instance[], iid: string): Set<string> {
+  return new Set(objects.filter((o) => isSelfOrDescendant(objects, o.iid, iid)).map((o) => o.iid))
+}
+
+/**
+ * 그릇의 layout 에 따라 자식 자리를 다시 잡는다. 바뀐 배치만 새 객체가 된다.
+ * - stack: 가운데에 조금씩 비켜 쌓는다 (덱·버림더미)
+ * - row: 왼쪽부터 늘어놓는다. 넘치면 겹쳐서 너비 안에 맞춘다 (손패)
+ * - free: 놓인 자리 그대로
+ */
+export function applyLayouts(objects: readonly Instance[], defs: ReadonlyMap<string, ObjectDef>): Instance[] {
+  const next = new Map<string, Instance>()
+  for (const host of objects) {
+    const hd = defs.get(host.def)!
+    if (hd.layout === 'free') continue
+    const kids = childrenOf(objects, host.iid, defs)
+    if (!kids.length) continue
+    if (hd.layout === 'stack') {
+      const step = kids.length > 1 ? Math.min(STACK_OFFSET, STACK_MAX_SPREAD / (kids.length - 1)) : 0
+      kids.forEach((k, i) => {
+        const kd = defs.get(k.def)!
+        next.set(k.iid, { ...k, x: (hd.size.w - kd.size.w) / 2 + i * step, y: (hd.size.h - kd.size.h) / 2 + i * step, rot: 0 })
+      })
+    } else {
+      const widths = kids.map((k) => defs.get(k.def)!.size.w)
+      const total = widths.reduce((a, b) => a + b, 0) + ROW_GAP * (kids.length - 1)
+      const room = hd.size.w - ROW_PAD * 2
+      let x = total <= room ? (hd.size.w - total) / 2 : ROW_PAD
+      const squeeze = total <= room || kids.length < 2 ? 0 : (total - room) / (kids.length - 1)
+      kids.forEach((k, i) => {
+        const kd = defs.get(k.def)!
+        next.set(k.iid, { ...k, x, y: (hd.size.h - kd.size.h) / 2, rot: 0 })
+        x += widths[i] + ROW_GAP - squeeze
+      })
+    }
+  }
+  return objects.map((o) => {
+    const n = next.get(o.iid)
+    return n && (n.x !== o.x || n.y !== o.y || n.rot !== o.rot) ? n : o
+  })
+}
+
+/** 32비트 씨앗 하나로 [0,1) 난수와 다음 씨앗을 낸다 (mulberry32) */
+export function nextRandom(seed: number): [number, number] {
+  const s = (seed + 0x6d2b79f5) >>> 0
+  let t = s
+  t = Math.imul(t ^ (t >>> 15), t | 1)
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+  return [((t ^ (t >>> 14)) >>> 0) / 4294967296, s]
 }

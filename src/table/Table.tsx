@@ -10,10 +10,11 @@ import Konva from 'konva'
 import type { KonvaEventObject } from 'konva/lib/Node'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Ellipse, Group, Image as KImage, Layer, Line, Rect, Stage, Text } from 'react-konva'
-import { drop } from '../engine/drop.ts'
-import { dispatch, type GameEvent } from '../engine/rules.ts'
-import { childrenOf, indexDefs, spawn, type Instance, type State } from '../engine/state.ts'
-import type { Game, ObjectDef, Shape } from '../schema/game.ts'
+import { fillTemplate } from '../engine/eval.ts'
+import { playerClick, playerDrop, startGame, type Outcome } from '../engine/rules.ts'
+import { childrenOf, indexDefs, type Instance, type State } from '../engine/state.ts'
+import { seenBy } from '../engine/view.ts'
+import type { Game, Shape } from '../schema/game.ts'
 import { pixelCanvas } from './pixel.ts'
 
 Konva.hitOnDragEnabled = true
@@ -48,18 +49,15 @@ function clampCam(c: Cam, vp: Size, table: Size): Cam {
   return { s: c.s, x: fit(vp.w, table.w * c.s, c.x), y: fit(vp.h, table.h * c.s, c.y) }
 }
 
-/** 글 속 {self.name}·{self.특성} 을 배치 값으로 */
-function fillText(text: string, inst: Instance, def: ObjectDef): string {
-  return text.replace(/\{self\.([\p{L}_][\p{L}\p{N}_]*)\}/gu, (_, k: string) =>
-    k === 'name' ? (def.name ?? def.id) : String(inst.props[k] ?? ''),
-  )
-}
-
-export function Table({ game }: { game: Game }) {
+/**
+ * @param viewer 이 화면을 보는 플레이어 번호(1부터) — 손패 앞면·뒷면과 「행동한 사람」이 이것으로 정해진다
+ */
+export function Table({ game, viewer }: { game: Game; viewer: number }) {
   const vp = useViewport()
   const defs = useMemo(() => indexDefs(game), [game])
-  const [state, setState] = useState<State>(() => spawn(game))
-  const [logs, setLogs] = useState<string[]>([])
+  const [first] = useState<Outcome>(() => startGame(game, Math.floor(Math.random() * 2 ** 32)))
+  const [state, setState] = useState<State>(first.state)
+  const [logs, setLogs] = useState<string[]>(first.logs.slice(-LOG_LINES))
   const stageRef = useRef<Konva.Stage>(null)
 
   const base = coarse ? vp.w / game.table.w : Math.min(vp.w / game.table.w, vp.h / game.table.h)
@@ -77,9 +75,7 @@ export function Table({ game }: { game: Game }) {
     })
   }
 
-  const emit = (next: State, ev: GameEvent | null) => {
-    if (!ev) return setState(next)
-    const out = dispatch(game, next, ev)
+  const apply = (out: Outcome) => {
     setState(out.state)
     if (out.logs.length) setLogs((l) => [...l, ...out.logs].slice(-LOG_LINES))
   }
@@ -90,13 +86,12 @@ export function Table({ game }: { game: Game }) {
     e.cancelBubble = true
     const st = node.getStage()!
     const p = st.getAbsoluteTransform().copy().invert().point(node.getAbsolutePosition())
-    const r = drop(game, state, inst.iid, { x: p.x, y: p.y, rot: node.getAbsoluteRotation() })
-    emit(r.state, r.target ? { type: 'drop', self: r.target, dropped: inst.iid } : null)
+    apply(playerDrop(game, state, inst.iid, { x: p.x, y: p.y, rot: node.getAbsoluteRotation() }, viewer))
   }
 
   const onObjClick = (inst: Instance) => (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     e.cancelBubble = true
-    emit(state, { type: 'click', self: inst.iid })
+    apply(playerClick(game, state, inst.iid, viewer))
   }
 
   // 두 손가락 확대 — 직전 두 점 사이 거리와 가운데를 들고 있는다
@@ -119,7 +114,10 @@ export function Table({ game }: { game: Game }) {
 
   const renderObj = (inst: Instance): React.ReactNode => {
     const def = defs.get(inst.def)!
-    const face = def.faces[inst.face] ?? def.faces[0]
+    const seen = seenBy(state.objects, defs, inst.iid, viewer)
+    if (!seen.visible) return null
+    const face = def.faces[seen.face] ?? def.faces[0]
+    const text = (t: string) => fillTemplate({ game, defs, state, ctx: { self: inst.iid, actor: viewer, vars: {} } }, t)
     return (
       <Group
         key={inst.iid}
@@ -127,16 +125,16 @@ export function Table({ game }: { game: Game }) {
         x={inst.x}
         y={inst.y}
         rotation={inst.rot}
-        draggable={!def.lock.move}
+        draggable={seen.interactive && !(inst.lockMove ?? def.lock.move)}
         listening={!def.lock.pick}
         onDragEnd={onObjDragEnd(inst)}
         onClick={onObjClick(inst)}
         onTap={onObjClick(inst)}
       >
         {face.draw.map((sh, i) => (
-          <ShapeNode key={i} shape={sh} w={def.size.w} h={def.size.h} text={(t) => fillText(t, inst, def)} />
+          <ShapeNode key={i} shape={sh} w={def.size.w} h={def.size.h} text={text} />
         ))}
-        {childrenOf(state, inst.iid, defs).map(renderObj)}
+        {childrenOf(state.objects, inst.iid, defs).map(renderObj)}
       </Group>
     )
   }
@@ -174,9 +172,15 @@ export function Table({ game }: { game: Game }) {
       >
         <Layer imageSmoothingEnabled={false}>
           <Rect width={game.table.w} height={game.table.h} fill="#1f2a24" listening={false} />
-          {childrenOf(state, null, defs).map(renderObj)}
+          {childrenOf(state.objects, null, defs).map(renderObj)}
         </Layer>
       </Stage>
+      {state.over && (
+        <div className="over">
+          🏁 {state.over.message}
+          {state.over.winner ? ` — P${state.over.winner} 승리` : ''}
+        </div>
+      )}
       <div className="log">
         {logs.map((l, i) => (
           <div key={i}>{l}</div>

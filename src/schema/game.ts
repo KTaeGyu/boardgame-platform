@@ -6,8 +6,9 @@
  * - 각 필드의 `.describe()` 는 설명서(`npm run docs`)로 그대로 나간다. 판단 기준까지 적는다.
  */
 import { z } from 'zod'
-import { Action } from '../engine/actions.ts'
+import { ActionRef } from '../engine/actions.ts'
 import { Color, Id, PropName, PropValue } from './common.ts'
+import { Expr } from './expr.ts'
 
 const box = {
   x: z.number().optional().describe('오브젝트 왼쪽 위 기준 pt. 생략하면 0'),
@@ -84,18 +85,22 @@ export const Face = z.strictObject({
   draw: z.array(Shape).min(1).max(30).describe('아래부터 위로 그린다'),
 })
 
+/** 엔진이 일으키는 이벤트. 이 밖의 이름은 사용자 정의 이벤트(emit 으로 보낸다) */
+export const BUILTIN_EVENTS = {
+  click: '이 오브젝트를 눌렀다 (끌기는 아님)',
+  drop: '다른 오브젝트가 이 위에 놓였다 ($dropped)',
+  land: '이 오브젝트가 어딘가에 놓였다 ($target = 바닥, 테이블이면 없음)',
+  start: '게임이 시작됐다 (모든 오브젝트에 한 번)',
+  spawn: 'spawn 행동으로 이 오브젝트가 막 만들어졌다',
+  turn_start: '누군가의 차례가 시작됐다 (모든 오브젝트에)',
+  turn_end: '누군가의 차례가 끝났다 (모든 오브젝트에)',
+} as const
+
 /** 규칙: 이벤트가 나면 조건을 보고 행동을 차례로 실행한다. */
 export const Rule = z.strictObject({
-  event: z
-    .enum(['drop', 'click'])
-    .describe('drop: 다른 오브젝트가 이 위에 놓였다 · click: 이 오브젝트를 눌렀다(끌기는 아님)'),
-  if: z
-    .strictObject({
-      class: Id.optional().describe('drop 에서, 놓인 오브젝트가 이 클래스를 가질 때만'),
-    })
-    .optional()
-    .describe('조건. 생략하면 늘 실행'),
-  do: z.array(Action).min(1).max(20).describe('차례로 실행할 행동'),
+  event: Id.describe('이벤트 이름 — 내장(click·drop·land·start·spawn·turn_start·turn_end) 또는 emit 으로 보내는 사용자 정의 이름'),
+  if: Expr.optional().describe('조건. 생략하면 늘 실행. 예: {"has": "card", "of": "$dropped"}'),
+  do: z.array(ActionRef).min(1).max(50).describe('차례로 실행할 행동'),
 })
 export type Rule = z.output<typeof Rule>
 
@@ -107,18 +112,18 @@ export const ObjectDef = z.strictObject({
     .array(Id)
     .max(10)
     .default([])
-    .describe('분류. 규칙의 if.class 와 accepts 가 본다. 자유롭게 짓는다 (예: card, token, slot)'),
-  count: z.int().min(1).max(1000).default(1).describe('이 정의로 테이블에 깔리는 개수. 그림은 하나만 받는다'),
+    .describe('분류. 조건의 has·select 의 class·accepts 가 본다. 자유롭게 짓는다 (예: card, token). hand 는 $hand 가 찾는 이름'),
+  count: z.int().min(1).max(1000).default(1).describe('이 정의로 테이블에 깔리는 개수 (perPlayer 면 플레이어마다). 그림은 하나만 받는다'),
   size: z
     .strictObject({ w: z.number().positive().max(8000), h: z.number().positive().max(8000) })
-    .describe('크기 pt. 테이블 가로 1920pt 기준 — 카드는 120×168 안팎'),
-  faces: z.array(Face).min(1).max(2).describe('면. 0번이 처음 보이는 면. 카드는 [앞, 뒤]'),
+    .describe('크기 pt. 테이블 가로 1920pt 기준 — 카드는 120×168 안팎. 화면에 그려지지 않는 틀이고 보이는 것은 faces 뿐'),
+  faces: z.array(Face).min(1).max(8).describe('면. 0번이 처음 보이는 면. 카드는 [앞, 뒤] — 남에게 숨길 때는 «마지막 면»을 보인다'),
   layer: z
     .int()
     .min(-1000)
     .max(1000)
     .default(0)
-    .describe('클수록 위에 그린다. 권장: 배경 -100 · 보드·슬롯 0 · 카드 10 · 토큰 20'),
+    .describe('클수록 위에 그린다. 권장: 배경 -100 · 보드 -50 · 그릇·슬롯 0 · 카드 10 · 토큰 20 · 버튼 30'),
   lock: z
     .strictObject({
       move: z.boolean().default(false).describe('끌어 옮길 수 없다 (보드·슬롯). 이걸 끌면 화면이 스크롤된다'),
@@ -128,7 +133,7 @@ export const ObjectDef = z.strictObject({
         .describe('누를 수 없고 아래로 통과한다 (배경). 놓을 자리로도 잡히지 않는다'),
     })
     .default({ move: false, pick: false })
-    .describe('고정. 정의에 둔 값이 모든 배치의 기본이다'),
+    .describe('고정. 정의에 둔 값이 모든 배치의 기본이다 (배치 하나만은 lock 행동으로)'),
   sticky: z
     .boolean()
     .default(true)
@@ -141,84 +146,147 @@ export const ObjectDef = z.strictObject({
     .max(10)
     .optional()
     .describe('이 위에 놓일 수 있는 클래스. 생략하면 전부. 안 맞는 것은 이 아래 오브젝트에 놓인다'),
+  layout: z
+    .enum(['free', 'stack', 'row'])
+    .default('free')
+    .describe('그릇일 때 위에 붙은 것의 자리: free 놓인 그대로 · stack 가운데에 쌓기(덱) · row 가로로 늘어놓기(손패)'),
+  privacy: z
+    .enum(['public', 'owner', 'hidden'])
+    .default('public')
+    .describe('그릇일 때 위에 붙은 것을 누가 보나: public 모두 · owner 주인만 앞면, 남은 마지막 면(뒷면)만 보고 못 만짐(손패) · hidden 아무도 못 봄(주머니)'),
   spawn: z
     .strictObject({
-      x: z.number().describe('왼쪽 위 x pt'),
-      y: z.number().describe('왼쪽 위 y pt'),
+      x: z.number().optional().describe('왼쪽 위 x pt (on 이면 생략)'),
+      y: z.number().optional().describe('왼쪽 위 y pt (on 이면 생략)'),
       rot: z.number().default(0).describe('회전(도, 시계방향)'),
+      face: z.int().min(0).default(0).describe('처음 면 (덱의 카드는 뒷면 = 1)'),
       arrange: z
         .enum(['stack', 'row'])
         .default('stack')
-        .describe('count>1 일 때 stack: 2pt 씩 겹쳐 쌓기 · row: 가로로 늘어놓기'),
+        .describe('여럿일 때 stack: 2pt 씩 겹쳐 쌓기 · row: 가로로 늘어놓기'),
+      on: Id.optional().describe('이 정의의 배치 위에 붙여 시작 (카드를 덱 위에). 둘 다 perPlayer 면 같은 주인끼리'),
+      perPlayer: z.boolean().default(false).describe('플레이어마다 count 개씩 만들고 주인을 정한다 (손패·개인판)'),
     })
     .optional()
     .describe('처음 놓이는 자리. 생략하면 테이블 가운데'),
   props: z
     .record(PropName, PropValue)
     .default({})
-    .describe('사용자 특성. 이름·값 자유 (예: hp, cost, element). 배치마다 복사되고 set·add 행동으로 바뀐다'),
-  on: z.array(Rule).max(20).default([]).describe('이벤트 규칙'),
+    .describe('사용자 특성. 이름·값 자유 (예: hp, cost, 속성). 배치마다 복사되고 set·add 행동으로 바뀐다'),
+  on: z.array(Rule).max(30).default([]).describe('이벤트 규칙'),
   actions: z
-    .record(Id, z.array(Action).min(1).max(20))
+    .record(Id, z.array(ActionRef).min(1).max(50))
     .default({})
-    .describe('이름 붙은 행동 = 사용자가 만드는 새 기능. 다른 오브젝트가 call 로 부른다 (예: active)'),
+    .describe('이름 붙은 행동 = 사용자가 만드는 새 기능. call 로 부른다 (예: active)'),
 })
 export type ObjectDef = z.output<typeof ObjectDef>
 
 /** 배치 수 합계 상한 — 한 판에 이보다 많으면 폰에서 버벅인다. */
 export const MAX_INSTANCES = 2000
 
-/** 게임 정의 하나 = `games/*.json` 파일 하나. */
+/** JSON 의 모든 객체를 돈다 */
+function walk(node: unknown, visit: (o: Record<string, unknown>) => void): void {
+  if (Array.isArray(node)) node.forEach((n) => walk(n, visit))
+  else if (node && typeof node === 'object') {
+    visit(node as Record<string, unknown>)
+    Object.values(node).forEach((n) => walk(n, visit))
+  }
+}
+/** JSON 안의 글 값 전부 */
+function strings(node: unknown): Set<string> {
+  const out = new Set<string>()
+  const go = (n: unknown) => {
+    if (typeof n === 'string') out.add(n)
+    else if (Array.isArray(n)) n.forEach(go)
+    else if (n && typeof n === 'object') Object.values(n).forEach(go)
+  }
+  go(node)
+  return out
+}
+
+/** 게임 맨 바깥 필드 — 검사용(GameDef)과 입력용(GameInput)이 같이 쓴다 */
+export const gameShape = {
+  $schema: z.string().optional().describe('편집기 자동완성용 스키마 경로. 무시된다'),
+  id: Id.describe('게임 이름 (파일 이름과 같게)'),
+  name: z.string().min(1).max(60).describe('사람이 읽는 게임 이름'),
+  players: z.int().min(1).max(8).default(1).describe('플레이어 수'),
+  table: z
+    .strictObject({
+      w: z.int().min(320).max(8000).default(1920),
+      h: z.int().min(180).max(8000).default(1080),
+    })
+    .default({ w: 1920, h: 1080 })
+    .describe('공용 테이블 크기 pt. 모든 사람에게 같다. 가로 1920 이 기본, 판이 크면 세로를 늘린다'),
+  vars: z.record(PropName, PropValue).default({}).describe('게임 변수 첫 값. $game 으로 읽고 바꾼다 (예: 점수, 단계)'),
+  objects: z.array(ObjectDef).min(1).max(500).describe('오브젝트 정의 목록'),
+}
+
+/** 게임 정의 하나 = `games/*.json` 파일 하나 (내장 오브젝트를 펼친 뒤). */
 export const GameDef = z
-  .strictObject({
-    $schema: z.string().optional().describe('편집기 자동완성용 스키마 경로. 무시된다'),
-    id: Id.describe('게임 이름 (파일 이름과 같게)'),
-    name: z.string().min(1).max(60).describe('사람이 읽는 게임 이름'),
-    table: z
-      .strictObject({
-        w: z.int().min(320).max(8000).default(1920),
-        h: z.int().min(180).max(8000).default(1080),
-      })
-      .default({ w: 1920, h: 1080 })
-      .describe('공용 테이블 크기 pt. 모든 사람에게 같다. 가로 1920 이 기본, 판이 크면 세로를 늘린다'),
-    objects: z.array(ObjectDef).min(1).max(500).describe('오브젝트 정의 목록'),
-  })
+  .strictObject(gameShape)
   .superRefine((g, ctx) => {
     const defs = new Map<string, ObjectDef>()
     let total = 0
     g.objects.forEach((o, i) => {
       if (defs.has(o.id)) ctx.addIssue({ code: 'custom', path: ['objects', i, 'id'], message: `id "${o.id}" 가 겹친다` })
       defs.set(o.id, o)
-      total += o.count
+      total += o.count * (o.spawn?.perPlayer ? g.players : 1)
     })
     if (total > MAX_INSTANCES) {
       ctx.addIssue({ code: 'custom', path: ['objects'], message: `배치 합계 ${total} — ${MAX_INSTANCES}개까지` })
     }
 
-    // 행동이 가리키는 대상·이름이 실제로 있는지 — 실행해 보기 전에 잡는다
+    const emitted = new Set<string>()
+    walk(g.objects, (o) => {
+      if (o.do === 'emit' && typeof o.event === 'string') emitted.add(o.event)
+    })
+
+    // 이벤트에 묶인 기호를 그 이벤트 밖에서 쓰면 늘 «없음»이 된다
+    const scoped: Record<string, (event: string | null) => boolean> = {
+      $dropped: (e) => e === 'drop',
+      $target: (e) => e === 'land',
+      $source: (e) => e !== null && !(e in BUILTIN_EVENTS),
+    }
+
     g.objects.forEach((o, i) => {
-      const check = (acts: Action[], path: (string | number)[], dropClass: string | undefined, inDrop: boolean) => {
-        acts.forEach((a, j) => {
-          const p = [...path, j]
-          const target = 'target' in a ? a.target : undefined
-          if (target === '$dropped' && !inDrop) {
-            ctx.addIssue({ code: 'custom', path: p, message: '$dropped 는 drop 규칙 안에서만 쓴다' })
+      if (o.spawn?.on && !defs.has(o.spawn.on)) {
+        ctx.addIssue({ code: 'custom', path: ['objects', i, 'spawn', 'on'], message: `정의 "${o.spawn.on}" 가 없다` })
+      }
+      const check = (node: unknown, path: (string | number)[], event: string | null, dropClass?: string) => {
+        const used = strings(node)
+        for (const [sym, ok] of Object.entries(scoped)) {
+          if (used.has(sym) && !ok(event)) {
+            ctx.addIssue({ code: 'custom', path, message: `${sym} 는 ${sym === '$dropped' ? 'drop' : sym === '$target' ? 'land' : '사용자 정의 이벤트'} 규칙 안에서만 쓴다` })
           }
-          if (a.do !== 'call') return
-          if (a.target === '$self' && !(a.action in o.actions)) {
-            ctx.addIssue({ code: 'custom', path: p, message: `"${o.id}" 에 행동 "${a.action}" 이 없다` })
+        }
+        walk(node, (n) => {
+          if (typeof n.def === 'string' && !defs.has(n.def)) {
+            ctx.addIssue({ code: 'custom', path, message: `정의 "${n.def}" 가 없다` })
           }
-          if (a.target === '$dropped' && dropClass) {
-            for (const d of defs.values()) {
-              if (d.classes.includes(dropClass) && !(a.action in d.actions)) {
-                ctx.addIssue({ code: 'custom', path: p, message: `클래스 ${dropClass} 인 "${d.id}" 에 행동 "${a.action}" 이 없다` })
-              }
+          if (n.do !== 'call' || typeof n.action !== 'string') return
+          const t = n.target
+          const want = (d: ObjectDef) => {
+            if (!(n.action as string in d.actions)) {
+              ctx.addIssue({ code: 'custom', path, message: `"${d.id}" 에 행동 "${n.action}" 이 없다` })
             }
+          }
+          if (t === '$self') want(o)
+          else if (t && typeof t === 'object' && 'def' in t && defs.has((t as { def: string }).def)) want(defs.get((t as { def: string }).def)!)
+          else if (t === '$dropped' && dropClass) {
+            for (const d of defs.values()) if (d.classes.includes(dropClass)) want(d)
           }
         })
       }
-      o.on.forEach((r, k) => check(r.do, ['objects', i, 'on', k, 'do'], r.if?.class, r.event === 'drop'))
-      for (const [name, acts] of Object.entries(o.actions)) check(acts, ['objects', i, 'actions', name], undefined, false)
+      o.on.forEach((r, k) => {
+        const path = ['objects', i, 'on', k]
+        if (!(r.event in BUILTIN_EVENTS) && !emitted.has(r.event)) {
+          ctx.addIssue({ code: 'custom', path: [...path, 'event'], message: `이벤트 "${r.event}" 는 내장이 아니고 emit 하는 곳도 없다` })
+        }
+        const cond = r.if as { has?: string; of?: unknown } | undefined
+        const dropClass = cond && typeof cond === 'object' && cond.of === '$dropped' ? cond.has : undefined
+        check(r, path, r.event, dropClass)
+      })
+      for (const [name, acts] of Object.entries(o.actions)) check(acts, ['objects', i, 'actions', name], null)
     })
   })
 export type Game = z.output<typeof GameDef>

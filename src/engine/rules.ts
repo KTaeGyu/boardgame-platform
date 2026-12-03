@@ -1,73 +1,190 @@
 /**
- * 규칙 실행기 — 이벤트를 받아 그 오브젝트의 규칙(on)과 행동(actions)을 돌린다.
- * 내장 행동 자체는 `actions.ts` 등록부에 있다. 여기는 순서·조건·깊이 제한만 맡는다.
+ * 규칙 실행기 — 이벤트를 받아 규칙(on)과 행동을 돌린다.
+ * 내장 행동 자체는 `actions.ts` 등록부에 있다. 여기는 순서·조건·문맥·깊이 제한·차례만 맡는다.
+ *
+ * 들어오는 길:
+ * - `startGame` 첫 상태 + 모든 오브젝트에 start
+ * - `playerClick` · `playerDrop` 사람이 한 일
+ * - `dispatch` 이벤트 하나를 직접
  */
 import type { Game } from '../schema/game.ts'
-import { runAction, type Action, type Ctx, type Runtime } from './actions.ts'
-import { indexDefs, type Instance, type State } from './state.ts'
+import { runAction, type AnyAction, type Ctx, type Runtime } from './actions.ts'
+import { drop, type WorldPose } from './drop.ts'
+import { evaluate, fillTemplate, resolve, select, toBool, toNum, type View } from './eval.ts'
+import { applyLayouts, indexDefs, nextRandom, paintOrder, spawn, type State } from './state.ts'
+import { clickTarget, seenBy } from './view.ts'
 
-/** call 이 서로 부르는 고리를 끊는 깊이. AI 가 만든 규칙은 고리를 만들 수 있다. */
+/** call·emit·이벤트가 서로 부르는 고리를 끊는 깊이 */
 export const MAX_CALL_DEPTH = 16
+/** 이벤트 하나가 실행할 수 있는 행동 수 — 끝나지 않는 반복을 끊는다 */
+export const MAX_STEPS = 10_000
 
 /** 실행기가 받는 이벤트 */
-export type GameEvent =
-  /** `dropped` 가 `self` 위에 놓였다 */
-  | { type: 'drop'; self: string; dropped: string }
-  /** `self` 를 눌렀다 */
-  | { type: 'click'; self: string }
+export type GameEvent = {
+  /** 이벤트 이름 (내장 또는 사용자 정의) */
+  type: string
+  /** 받는 오브젝트 */
+  self: string
+  /** 일으킨 플레이어 */
+  actor?: number | null
+  /** drop: 놓인 오브젝트 */
+  dropped?: string
+  /** land: 놓인 바닥 */
+  target?: string | null
+  /** 사용자 정의 이벤트: 보낸 오브젝트 */
+  source?: string
+}
 
 /** 실행 결과 — 바뀐 상태와 기록 창에 남길 줄들 */
 export type Outcome = { state: State; logs: string[] }
 
-/**
- * 이벤트 하나를 처리한다. `self` 정의의 규칙 중 이벤트·조건이 맞는 것을 위에서부터 실행한다.
- * 상태는 바꾸지 않고 새 상태를 돌려준다.
- */
-export function dispatch(game: Game, state: State, ev: GameEvent): Outcome {
-  const defs = indexDefs(game)
-  let cur: State = state
-  const logs: string[] = []
-  let overflowed = false
-  const byId = (iid: string | undefined): Instance | undefined => (iid ? cur.find((i) => i.iid === iid) : undefined)
+/** 게임을 시작한다: 첫 상태를 깔고 모든 오브젝트에 start 를 보낸다 */
+export function startGame(game: Game, seed: number): Outcome {
+  const run = createRun(game, spawn(game, seed))
+  for (const iid of paintOrder(run.state().objects, run.defs)) run.fire({ type: 'start', self: iid, actor: null }, 0)
+  return run.finish()
+}
 
-  const exec = (actions: readonly Action[], ctx: Ctx, depth: number) => {
-    if (depth > MAX_CALL_DEPTH) {
-      if (!overflowed) logs.push(`⚠ 행동 호출이 ${MAX_CALL_DEPTH}단을 넘어 멈췄다 — call 이 서로 부르는 고리인지 확인`)
-      overflowed = true
-      return
+/** 이벤트 하나를 처리한다. 게임이 끝났으면 아무것도 하지 않는다 */
+export function dispatch(game: Game, state: State, ev: GameEvent): Outcome {
+  if (state.over) return { state, logs: [] }
+  const run = createRun(game, state)
+  run.fire(ev, 0)
+  return run.finish()
+}
+
+/** 사람이 눌렀다 — 못 만지는 것(남의 손패)은 무시하고, stack 그릇 위의 것은 그릇을 누른 것으로 친다 */
+export function playerClick(game: Game, state: State, iid: string, actor: number | null): Outcome {
+  const defs = indexDefs(game)
+  if (!seenBy(state.objects, defs, iid, actor).interactive) return { state, logs: [] }
+  return dispatch(game, state, { type: 'click', self: clickTarget(state.objects, defs, iid), actor })
+}
+
+/** 사람이 끌어서 놓았다 — 붙이고(sticky), 놓인 것에 land, 바닥에 drop 을 보낸다 */
+export function playerDrop(game: Game, state: State, iid: string, pose: WorldPose, actor: number | null): Outcome {
+  if (state.over) return { state, logs: [] }
+  const r = drop(game, state, iid, pose)
+  const run = createRun(game, r.state)
+  run.fire({ type: 'land', self: iid, target: r.target, actor }, 0)
+  if (r.target) run.fire({ type: 'drop', self: r.target, dropped: iid, actor }, 0)
+  return run.finish()
+}
+
+function createRun(game: Game, initial: State) {
+  const defs = indexDefs(game)
+  let cur: State = initial
+  const logs: string[] = []
+  let steps = 0
+  let halted = false
+  const halt = (msg: string) => {
+    if (!halted) logs.push(msg)
+    halted = true
+  }
+
+  const random = () => {
+    const [r, seed] = nextRandom(cur.seed)
+    cur = { ...cur, seed }
+    return r
+  }
+  const view = (ctx: Ctx): View => ({ game, defs, state: cur, ctx, random })
+  const freshCtx = (patch: Partial<Ctx> & { self: string }): Ctx => ({ actor: null, vars: {}, frame: { stopped: false }, ...patch })
+
+  function exec(list: readonly AnyAction[], ctx: Ctx, depth: number) {
+    for (const a of list) {
+      if (halted || ctx.frame.stopped || cur.over) return
+      if (++steps > MAX_STEPS) return halt(`⚠ 행동이 ${MAX_STEPS}번을 넘어 멈췄다 — 끝나지 않는 반복인지 확인`)
+      runAction(a, runtime(ctx, depth))
     }
-    const rt: Runtime = {
+  }
+
+  function runtime(ctx: Ctx, depth: number): Runtime {
+    return {
+      game,
       defs,
       ctx,
-      resolve: (t) => byId(t === '$self' ? ctx.self : ctx.dropped),
+      objects: () => cur.objects,
+      resolve: (r) => resolve(view(ctx), r),
+      select: (s) => select(view(ctx), s),
+      eval: (e) => evaluate(view(ctx), e),
+      num: (e) => toNum(evaluate(view(ctx), e)),
+      bool: (e) => toBool(evaluate(view(ctx), e)),
+      text: (t) => fillTemplate(view(ctx), t),
       update: (iid, fn) => {
-        cur = cur.map((i) => (i.iid === iid ? fn(i) : i))
+        cur = { ...cur, objects: cur.objects.map((o) => (o.iid === iid ? fn(o) : o)) }
       },
-      log: (text) => logs.push(text),
-      call: (target, name) => {
-        const acts = defs.get(target.def)?.actions[name]
+      setObjects: (fn) => {
+        cur = { ...cur, objects: fn(cur.objects) }
+      },
+      setGameVar: (name, v) => {
+        const vars = { ...cur.vars }
+        if (v === undefined) delete vars[name]
+        else vars[name] = v
+        cur = { ...cur, vars }
+      },
+      gameVar: (name) => cur.vars[name],
+      setLocal: (name, v) => {
+        ctx.vars[name] = v
+      },
+      exec: (list, patch) => exec(list, patch ? { ...ctx, ...patch } : ctx, depth),
+      call: (t, name) => {
+        const acts = defs.get(t.def)?.actions[name]
         if (!acts) {
-          logs.push(`⚠ "${target.def}" 에 행동 "${name}" 이 없다`)
+          logs.push(`⚠ "${t.def}" 에 행동 "${name}" 이 없다`)
           return
         }
-        exec(acts, { self: target.iid }, depth + 1)
+        if (depth + 1 > MAX_CALL_DEPTH) return halt(`⚠ 행동 호출이 ${MAX_CALL_DEPTH}단을 넘어 멈췄다 — call·emit 이 서로 부르는 고리인지 확인`)
+        exec(acts, freshCtx({ self: t.iid, actor: ctx.actor }), depth + 1)
       },
-    }
-    for (const a of actions) {
-      if (overflowed) return
-      runAction(a, rt)
+      emit: (event, t) => fire({ type: event, self: t.iid, actor: ctx.actor, source: ctx.self }, depth + 1),
+      fire: (event, t) => fire({ type: event, self: t.iid, actor: ctx.actor }, depth + 1),
+      endTurn: () => {
+        broadcast('turn_end', ctx.actor, depth + 1)
+        const turn = (cur.turn % game.players) + 1
+        cur = { ...cur, turn, round: turn === 1 ? cur.round + 1 : cur.round }
+        broadcast('turn_start', ctx.actor, depth + 1)
+      },
+      endGame: (over) => {
+        cur = { ...cur, over }
+        logs.push(`🏁 ${over.message}`)
+      },
+      random,
+      newIid: (def) => {
+        const n = (cur.counters[def] ?? 0) + 1
+        cur = { ...cur, counters: { ...cur.counters, [def]: n } }
+        return `${def}-${n}`
+      },
+      log: (t) => logs.push(t),
     }
   }
 
-  const self = byId(ev.self)
-  if (!self) return { state, logs }
-  for (const rule of defs.get(self.def)!.on) {
-    if (rule.event !== ev.type) continue
-    if (ev.type === 'drop' && rule.if?.class) {
-      const d = byId(ev.dropped)
-      if (!d || !defs.get(d.def)!.classes.includes(rule.if.class)) continue
+  function fire(ev: GameEvent, depth: number) {
+    if (halted || cur.over) return
+    if (depth > MAX_CALL_DEPTH) return halt(`⚠ 이벤트가 ${MAX_CALL_DEPTH}단을 넘게 이어져 멈췄다 — emit 고리인지 확인`)
+    const self = cur.objects.find((o) => o.iid === ev.self)
+    if (!self) return
+    for (const rule of defs.get(self.def)!.on) {
+      if (rule.event !== ev.type) continue
+      const ctx = freshCtx({
+        self: ev.self,
+        dropped: ev.dropped,
+        target: ev.target ?? undefined,
+        source: ev.source,
+        actor: ev.actor ?? null,
+      })
+      if (rule.if !== undefined && !toBool(evaluate(view(ctx), rule.if))) continue
+      exec(rule.do, ctx, depth)
+      if (halted || cur.over) return
     }
-    exec(rule.do, ev.type === 'drop' ? { self: ev.self, dropped: ev.dropped } : { self: ev.self }, 0)
   }
-  return { state: cur, logs }
+
+  function broadcast(type: string, actor: number | null, depth: number) {
+    for (const iid of paintOrder(cur.objects, defs)) fire({ type, self: iid, actor }, depth)
+  }
+
+  return {
+    defs,
+    state: () => cur,
+    fire,
+    finish: (): Outcome => ({ state: { ...cur, objects: applyLayouts(cur.objects, defs) }, logs }),
+  }
 }
