@@ -1,0 +1,80 @@
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: #141414;
+  color: #eee;
+  font-family: system-ui, 'Malgun Gothic', sans-serif;
+}
+body {
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+button {
+  font: inherit;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 0;
+  background: #3b82f6;
+  color: #fff;
+  cursor: pointer;
+}
+button.ghost {
+  background: transparent;
+  border: 1px solid #555;
+}
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.games {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.games pre {
+  white-space: pre-wrap;
+  font-size: 12px;
+  color: #f88;
+}
+.notice {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+.back {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  padding: 6px 12px;
+  background: #000a;
+}
+.log {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+  font-size: 13px;
+  background: #000a;
+  padding: 4px 8px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.log:empty {
+  display: none;
+}
