@@ -3,9 +3,10 @@
  * 별명은 가입 때 묻지 않고(메일 앞부분으로 시작) 목록 화면에서 바꾼다.
  * «가입» 은 동의 창(약관·처리방침·만 14세)을 먼저 띄우고, 모두 동의해야 가입한다.
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { loginGuest, signIn, signUp } from './session.ts'
 import { Showcase } from './Showcase.tsx'
+import { CAPTCHA_KEY, Captcha, type CaptchaHandle } from './Captcha.tsx'
 import { Help } from '../ui/Help.tsx'
 import { ConsentDialog, DocModal } from '../legal/Consent.tsx'
 import { PRIVACY, TERMS, type LegalDoc } from '../legal/texts.ts'
@@ -17,12 +18,17 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false)
   const [consent, setConsent] = useState(false)
   const [doc, setDoc] = useState<LegalDoc | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+  const captcha = useRef<CaptchaHandle>(null)
+  /** 사람 확인을 켰는데 아직 안 끝났으면 막는다 */
+  const waiting = !!CAPTCHA_KEY && !token
 
   const run = async (f: () => Promise<string | null>) => {
     setBusy(true)
     setMsg(null)
     setMsg(await f())
     setBusy(false)
+    captcha.current?.reset() // 토큰은 한 번 쓰면 끝
   }
 
   return (
@@ -42,7 +48,7 @@ export function LoginPage() {
             e.preventDefault()
             const up = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'up'
             if (up) setConsent(true)
-            else void run(() => signIn(email, password))
+            else void run(() => signIn(email, password, token ?? undefined))
           }}
         >
           <input type="email" autoComplete="email" placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} required />
@@ -56,16 +62,17 @@ export function LoginPage() {
             required
           />
           <div className="tabs">
-            <button type="submit" value="in" disabled={busy}>
+            <button type="submit" value="in" disabled={busy || waiting}>
               로그인
             </button>
-            <button type="submit" value="up" className="ghost" disabled={busy}>
+            <button type="submit" value="up" className="ghost" disabled={busy || waiting}>
               가입
             </button>
           </div>
-          <button type="button" className="ghost" disabled={busy} onClick={() => void run(loginGuest)}>
+          <button type="button" className="ghost" disabled={busy || waiting} onClick={() => void run(() => loginGuest(token ?? undefined))}>
             게스트로 입장
           </button>
+          <Captcha ref={captcha} onToken={setToken} />
           {msg && <p className="msg">{msg}</p>}
           <p className="legal-links">
             <button type="button" className="link" onClick={() => setDoc(TERMS)}>
@@ -85,8 +92,8 @@ export function LoginPage() {
           lead={email}
           confirm="동의하고 가입"
           cancel="취소"
-          busy={busy}
-          onConfirm={() => void run(() => signUp(email, password, '')).then(() => setConsent(false))}
+          busy={busy || waiting}
+          onConfirm={() => void run(() => signUp(email, password, '', token ?? undefined)).then(() => setConsent(false))}
           onCancel={() => setConsent(false)}
         />
       )}

@@ -69,15 +69,16 @@ function say(msg: string): string {
   if (/anonymous sign-ins are disabled/i.test(msg)) return '지금은 게스트 입장이 닫혀 있어요'
   if (/email not confirmed/i.test(msg)) return '메일함의 확인 링크를 먼저 눌러 주세요'
   if (/database error saving new user|consent_required/i.test(msg)) return '약관에 모두 동의해야 가입할 수 있어요'
+  if (/captcha/i.test(msg)) return '사람 확인이 끝나지 않았어요. 잠시 뒤 다시 눌러 주세요'
   if (/rate limit/i.test(msg)) return '잠시 뒤에 다시 해 주세요'
   if (/weak|pwned|leaked/i.test(msg)) return '너무 흔한 비밀번호예요. 다른 것으로 해 주세요'
   return msg
 }
 
 /** 로그인. 실패하면 사람이 읽는 글을 돌려준다 */
-export async function signIn(email: string, password: string): Promise<string | null> {
+export async function signIn(email: string, password: string, captchaToken?: string): Promise<string | null> {
   if (!supabase) return put({ id: 'owner', nickname: '나', role: 'owner', needsConsent: false }), null
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken } })
   return error ? say(error.message) : null
 }
 
@@ -85,22 +86,22 @@ export async function signIn(email: string, password: string): Promise<string | 
  * 가입 — 약관·처리방침(지금 판)·만 14세 이상에 동의한 뒤에만 부른다. DB 도 동의 없이는 거절한다.
  * 확인 메일을 끈 프로젝트면 바로 로그인된다. 별명이 비면 메일 앞부분. 실패하거나 안내할 것이 있으면 글을 돌려준다
  */
-export async function signUp(email: string, password: string, nickname: string): Promise<string | null> {
+export async function signUp(email: string, password: string, nickname: string, captchaToken?: string): Promise<string | null> {
   if (!supabase) return put({ id: 'owner', nickname: nickname || '나', role: 'owner', needsConsent: false }), null
   const meta: Record<string, unknown> = { terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION, age14: true }
   if (nickname.trim()) meta.nickname = nickname.trim()
-  const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: meta } })
+  const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: meta, captchaToken } })
   if (error) return say(error.message)
   return data.session ? null : '메일함의 확인 링크를 누른 뒤 로그인해 주세요'
 }
 
 /** 게스트 입장 (익명 로그인) */
-export async function loginGuest(): Promise<string | null> {
+export async function loginGuest(captchaToken?: string): Promise<string | null> {
   if (!supabase) {
     const n = Math.floor(1000 + Math.random() * 9000)
     return put({ id: `guest-${n}`, nickname: `손님${n}`, role: 'guest', needsConsent: false }), null
   }
-  const { error } = await supabase.auth.signInAnonymously()
+  const { error } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
   return error ? say(error.message) : null
 }
 

@@ -1,0 +1,13 @@
+# 배포 사이트(Cloudflare Workers 정적 파일)의 보안 헤더. `npm run preview` 도 같은 값을 붙인다(vite.config.ts).
+# 새 외부 주소(이미지 저장소 등)를 쓰게 되면 아래 CSP 에 더한다 — 빠뜨리면 브라우저가 조용히 막는다.
+#
+# - script/frame: 우리 것 + Turnstile(사람 확인)
+# - connect: Supabase (API · Realtime)
+# - frame-ancestors 'none': 다른 사이트가 이 화면을 iframe 으로 덮어 누르게 하는 것(클릭재킹)을 막는다
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000

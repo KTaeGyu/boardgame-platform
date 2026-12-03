@@ -6,4 +6,6 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string
   /** Supabase 공개용 키 (publishable · anon). ⛔ secret · service_role 은 넣지 않는다 */
   readonly VITE_SUPABASE_ANON_KEY?: string
+  /** Cloudflare Turnstile 사이트 키 (공개값). 없으면 사람 확인을 건너뛴다. ⛔ 비밀 키는 Supabase 대시보드에만 */
+  readonly VITE_TURNSTILE_SITE_KEY?: string
 }

@@ -54,7 +54,8 @@
 - 비밀번호는 앱이 저장·기록하지 않는다 — Supabase Auth 가 bcrypt 해시로만 둔다. 앱에 들어가는 키는 공개용(publishable/anon) 하나
 - 표는 모두 RLS. 화면이 고칠 수 있는 칸은 `profiles.nickname` 뿐(칸 단위 GRANT), 역할은 SQL Editor 로만. 게임 올린 사람(author)은 DB 가 정한다
 - 새 표를 만들면 RLS·GRANT·함수 `search_path` 를 함께 — 대시보드 Advisors → Security 가 빈 경고여야 한다
-- 공개 배포 전에: 가입 CAPTCHA(Turnstile) · 보안 헤더(CSP 등, 배포 사이트 `_headers`)
+- 사람 확인(Turnstile): 가입·로그인·게스트 입장에 `src/auth/Captcha.tsx`. 사이트 키는 `VITE_TURNSTILE_SITE_KEY`(공개값), 비밀 키는 Supabase Auth → Attack Protection 에만. 사이트 키가 없으면 건너뛴다
+- 보안 헤더: `public/_headers`(CSP 등). `npm run preview` 가 같은 헤더로 뜨니 거기서 확인한다(`npm run dev` 에는 안 붙는다). **새 외부 주소를 쓰면 CSP 에 더한다** — 빠뜨리면 브라우저가 조용히 막는다
 - **가입 동의:** 약관·처리방침·만 14세(`src/legal/texts.ts`). 동의 없는 가입은 DB 가 거절한다. 문구를 바꾸면 판(`TERMS_VERSION`·`PRIVACY_VERSION`)을 올리고 같은 값으로 `legal_current()` 를 고치는 migration 을 더한다 — 그러면 로그인 때 다시 묻고, 다시 동의할 때까지 등록 권한이 막힌다
 - 게스트(익명)는 플레이만 — 등록 권한은 DB(`can_author`)가 막는다
 - 배포: Cloudflare Workers — https://boardgame-platform.gyutae.workers.dev (2026-12-03~). `main` push 가 곧 배포. `wrangler.jsonc` 가 `dist` 를 정적으로 올린다. `VITE_*` 는 대시보드 Build variables 에. Supabase Auth 의 Site URL 이 이 주소다

@@ -554,3 +554,8 @@ body {
 .help:focus .help-tip {
   display: block;
 }
+
+/* 사람 확인 (Turnstile) — 칸 높이를 미리 잡아 화면이 덜컥이지 않게 */
+.captcha {
+  min-height: 65px;
+}
