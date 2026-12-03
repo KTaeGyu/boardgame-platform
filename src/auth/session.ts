@@ -1,6 +1,8 @@
 /**
  * 로그인 — Supabase Auth (이메일 + 비밀번호 · 게스트는 익명 로그인).
- * 화면은 `useSession`·`signIn`·`signUp`·`loginGuest`·`logout`·`setNickname`·`canAuthor` 만 본다.
+ * 화면은 `useSession`·`signIn`·`signUp`·`loginGuest`·`logout`·`setNickname`·`acceptLegal`·`canAuthor` 만 본다.
+ *
+ * - 가입은 약관·처리방침·만 14세 동의가 있어야 된다(DB 가 거절). 동의한 판이 지금 판과 다르면 `needsConsent` — 화면이 다시 묻는다
  *
  * - 역할(role)은 DB `profiles.role` 에서 읽는다. 바꾸는 것은 SQL Editor 에서만 (`supabase/snippets/make_owner.sql`)
  * - 로그인은 탭(창)마다 따로다 — 한 PC 에서 창 둘로 두 사람을 시험할 수 있다 (`lib/supabase.ts` 의 sessionStorage)
@@ -9,6 +11,7 @@
  */
 import type { User } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
+import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/texts.ts'
 import { supabase } from '../lib/supabase.ts'
 
 /**
@@ -20,8 +23,8 @@ import { supabase } from '../lib/supabase.ts'
  */
 export type Role = 'owner' | 'dev' | 'player' | 'guest'
 
-/** 지금 창의 로그인 */
-export type Session = { id: string; nickname: string; role: Role }
+/** 지금 창의 로그인. needsConsent: 약관·처리방침이 바뀌어 다시 동의해야 한다 (게스트는 늘 false) */
+export type Session = { id: string; nickname: string; role: Role; needsConsent: boolean }
 
 /** 아직 모름(불러오는 중)이면 undefined */
 let current: Session | null | undefined = undefined
@@ -35,9 +38,14 @@ function put(s: Session | null): void {
 /** Supabase 사용자 → 화면의 Session (역할·별명은 profiles 에서) */
 async function sync(user: User | null): Promise<void> {
   if (!user) return put(null)
-  if (user.is_anonymous) return put({ id: user.id, nickname: `손님${user.id.slice(0, 4)}`, role: 'guest' })
-  const { data } = await supabase!.from('profiles').select('nickname, role').eq('id', user.id).maybeSingle()
-  put({ id: user.id, nickname: data?.nickname || (user.email ?? '').split('@')[0], role: (data?.role as Role) ?? 'player' })
+  if (user.is_anonymous) return put({ id: user.id, nickname: `손님${user.id.slice(0, 4)}`, role: 'guest', needsConsent: false })
+  const { data } = await supabase!.from('profiles').select('nickname, role, terms_version, privacy_version').eq('id', user.id).maybeSingle()
+  put({
+    id: user.id,
+    nickname: data?.nickname || (user.email ?? '').split('@')[0],
+    role: (data?.role as Role) ?? 'player',
+    needsConsent: data?.terms_version !== TERMS_VERSION || data?.privacy_version !== PRIVACY_VERSION,
+  })
 }
 
 if (supabase) {
@@ -60,6 +68,7 @@ function say(msg: string): string {
   if (/email.*invalid|invalid.*email/i.test(msg)) return '이메일 형식이 맞지 않아요'
   if (/anonymous sign-ins are disabled/i.test(msg)) return '지금은 게스트 입장이 닫혀 있어요'
   if (/email not confirmed/i.test(msg)) return '메일함의 확인 링크를 먼저 눌러 주세요'
+  if (/database error saving new user|consent_required/i.test(msg)) return '약관에 모두 동의해야 가입할 수 있어요'
   if (/rate limit/i.test(msg)) return '잠시 뒤에 다시 해 주세요'
   if (/weak|pwned|leaked/i.test(msg)) return '너무 흔한 비밀번호예요. 다른 것으로 해 주세요'
   return msg
@@ -67,15 +76,19 @@ function say(msg: string): string {
 
 /** 로그인. 실패하면 사람이 읽는 글을 돌려준다 */
 export async function signIn(email: string, password: string): Promise<string | null> {
-  if (!supabase) return put({ id: 'owner', nickname: '나', role: 'owner' }), null
+  if (!supabase) return put({ id: 'owner', nickname: '나', role: 'owner', needsConsent: false }), null
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
   return error ? say(error.message) : null
 }
 
-/** 가입 — 확인 메일을 끈 프로젝트면 바로 로그인된다. 별명이 비면 메일 앞부분. 실패하거나 안내할 것이 있으면 글을 돌려준다 */
+/**
+ * 가입 — 약관·처리방침(지금 판)·만 14세 이상에 동의한 뒤에만 부른다. DB 도 동의 없이는 거절한다.
+ * 확인 메일을 끈 프로젝트면 바로 로그인된다. 별명이 비면 메일 앞부분. 실패하거나 안내할 것이 있으면 글을 돌려준다
+ */
 export async function signUp(email: string, password: string, nickname: string): Promise<string | null> {
-  if (!supabase) return put({ id: 'owner', nickname: nickname || '나', role: 'owner' }), null
-  const meta = nickname.trim() ? { nickname: nickname.trim() } : {}
+  if (!supabase) return put({ id: 'owner', nickname: nickname || '나', role: 'owner', needsConsent: false }), null
+  const meta: Record<string, unknown> = { terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION, age14: true }
+  if (nickname.trim()) meta.nickname = nickname.trim()
   const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: meta } })
   if (error) return say(error.message)
   return data.session ? null : '메일함의 확인 링크를 누른 뒤 로그인해 주세요'
@@ -85,7 +98,7 @@ export async function signUp(email: string, password: string, nickname: string):
 export async function loginGuest(): Promise<string | null> {
   if (!supabase) {
     const n = Math.floor(1000 + Math.random() * 9000)
-    return put({ id: `guest-${n}`, nickname: `손님${n}`, role: 'guest' }), null
+    return put({ id: `guest-${n}`, nickname: `손님${n}`, role: 'guest', needsConsent: false }), null
   }
   const { error } = await supabase.auth.signInAnonymously()
   return error ? say(error.message) : null
@@ -102,6 +115,18 @@ export async function setNickname(nickname: string): Promise<string | null> {
     if (error) return say(error.message)
   }
   put({ ...me, nickname: name })
+  return null
+}
+
+/** 바뀐 약관·처리방침에 다시 동의 */
+export async function acceptLegal(): Promise<string | null> {
+  const me = current
+  if (!me || me.role === 'guest') return null
+  if (supabase) {
+    const { error } = await supabase.rpc('accept_legal', { p_terms: TERMS_VERSION, p_privacy: PRIVACY_VERSION })
+    if (error) return say(error.message)
+  }
+  put({ ...me, needsConsent: false })
   return null
 }
 

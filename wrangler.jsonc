@@ -1,0 +1,12 @@
+// Cloudflare Workers 배포 설정 — 빌드 결과(dist)를 정적 파일로 올린다. 서버 코드는 없다.
+// Cloudflare 가 main push 마다 `npm run build` → `npx wrangler deploy` 를 돌린다.
+// VITE_* 값은 Cloudflare 대시보드 «Build variables» 에 넣는다 (빌드 때 화면 코드에 박힌다)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "boardgame-platform",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -4,7 +4,8 @@
  */
 import { useEffect, useState } from 'react'
 import { LoginPage } from './auth/LoginPage.tsx'
-import { canAuthor, logout, setNickname, useSession } from './auth/session.ts'
+import { acceptLegal, canAuthor, logout, setNickname, useSession } from './auth/session.ts'
+import { ConsentDialog } from './legal/Consent.tsx'
 import { parseGame } from './engine/parse.ts'
 import { checkDb, type DbStatus } from './lib/supabase.ts'
 import type { Game } from './schema/game.ts'
@@ -35,6 +36,18 @@ export default function App() {
 
   if (session === undefined) return <main className="page">불러오는 중…</main>
   if (!session) return <LoginPage />
+  if (session.needsConsent)
+    return (
+      <ConsentDialog
+        keys={['terms', 'privacy']}
+        title="약관이 바뀌었어요"
+        lead="계속 이용하려면 바뀐 이용약관과 개인정보 처리방침에 다시 동의해 주세요. 동의하지 않으면 로그아웃됩니다."
+        confirm="동의하고 계속"
+        cancel="동의하지 않고 로그아웃"
+        onConfirm={() => void acceptLegal()}
+        onCancel={() => void logout()}
+      />
+    )
 
   if (playing) {
     return (
@@ -104,10 +117,7 @@ export default function App() {
           로그아웃
         </button>
       </header>
-      <p className="db">
-        DB{' '}
-        {!db ? '확인 중…' : db.ok ? (db.tables ? '🟢 연결됨' : '🟡 연결됨 · 표 없음 (supabase/migrations 실행 전)') : `🔴 ${db.reason}`}
-      </p>
+      <p className="db">DB {!db ? '확인 중…' : db.ok ? (db.tables ? '🟢 연결됨' : '🟡 연결됨 · 표 없음 (supabase/migrations 실행 전)') : `🔴 ${db.reason}`}</p>
       <h1>게임</h1>
       <ul className="games">
         {entries.map((e) => (
