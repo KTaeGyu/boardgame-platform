@@ -51,6 +51,15 @@ export function lockCmd(game: Game, state: State, iids: readonly string[]): CmdR
   return done({ ...state, objects }, logs)
 }
 
+/**
+ * 숨기기 켜기·끄기 (h) — 숨긴 것은 내용이 아무에게도 안 보인다.
+ * 화면은 자리만 점선으로 그려서 다시 h 로 꺼낼 수 있게 한다
+ */
+export function hideCmd(game: Game, state: State, iids: readonly string[]): CmdResult {
+  const roots = new Set(rootsOf(game, state, iids))
+  return done({ ...state, objects: state.objects.map((o) => (roots.has(o.iid) ? { ...o, hidden: !o.hidden } : o)) })
+}
+
 /** 지우기 (Delete) — 붙은 것까지 */
 export function destroyCmd(game: Game, state: State, iids: readonly string[]): CmdResult {
   const gone = new Set<string>()

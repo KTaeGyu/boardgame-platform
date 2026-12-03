@@ -249,7 +249,7 @@ describe('카드 더미', () => {
     expect(r2.state.objects.some((o) => o.iid === pile)).toBe(false)
   })
   it('면이 다르면 오른쪽에 비켜 놓이고, 오른쪽이 같은 면이면 거기 합쳐진다', () => {
-    const { g, s, a, c } = setup()
+    const { g, s, c } = setup()
     // 뒷면 c 를 앞면 a 위에 → a 오른쪽 빈자리로
     const r = drop(g, s, c, { x: 400, y: 800, rot: 0 })
     expect(find(r.state, c).parent).toBeNull()

@@ -1,21 +1,46 @@
 /**
- * 테이블 화면 — 게임 하나를 Konva 캔버스에 그리고 끌기·놓기·누르기를 엔진에 넘긴다.
+ * 테이블 화면 — 게임 하나를 Konva 캔버스에 그리고 사람의 손짓을 엔진에 넘긴다.
  *
  * 카메라: 테이블 좌표(pt)는 고정이고, 화면은 그 위를 보는 카메라(배율 s · 위치 x,y)다.
- * - PC: 테이블 전체가 들어오게 · 폰: 너비에 맞추고 세로는 스크롤
- * - 빈 곳·고정 오브젝트를 끌면 스크롤 · 휠/두 손가락으로 확대
- * - 폰을 세로로 들면 「가로로 돌려 주세요」만 띄운다
+ * - PC: 테이블 전체가 들어오게 · 빈 곳 왼쪽 끌기 = 여러 개 고르기 · 오른쪽 끌기 = 스크롤 · 휠 = 확대
+ * - 폰: 너비에 맞추고 세로는 스크롤 · 두 손가락 확대 · 세로로 들면 「가로로 돌려 주세요」
+ *
+ * 고르기와 단축키:
+ * - 누르면 고른다(Shift 로 더하기·빼기). 더미 안 카드를 누르면 더미를 고른다
+ * - 단축키는 «마우스 아래 것» 에 먹는다. 마우스 아래 것이 고른 것 중 하나면 고른 것 전부에
+ * - 고른 더미의 카드를 끌면 더미째 옮긴다. 안 고른 더미의 카드를 끌면 그 한 장만 빠진다
+ * - 여러 개 고른 채 하나를 끌면 함께 움직인다
  */
 import Konva from 'konva'
 import type { KonvaEventObject } from 'konva/lib/Node'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Ellipse, Group, Image as KImage, Layer, Line, Rect, Stage, Text } from 'react-konva'
+import { Group, Layer, Rect, Stage, Text } from 'react-konva'
+import {
+  destroyCmd,
+  extractCmd,
+  flipCmd,
+  gatherCmd,
+  hideCmd,
+  lockCmd,
+  numberCmd,
+  rotateCmd,
+  rootsOf,
+  searchPile,
+  shuffleCmd,
+  spawnPrefabCmd,
+  SPAWNABLE,
+  type CmdResult,
+} from '../engine/commands.ts'
 import { fillTemplate } from '../engine/eval.ts'
-import { playerClick, playerDrop, startGame, type Outcome } from '../engine/rules.ts'
-import { childrenOf, indexDefs, type Instance, type State } from '../engine/state.ts'
+import { apply as applyMat } from '../engine/geometry.ts'
+import { isPile, rootOf } from '../engine/piles.ts'
+import { endTurnBy, playerClick, playerDrop, startGame, type Outcome } from '../engine/rules.ts'
+import { childrenOf, indexDefs, sizeOf, worldMatrix, type Instance, type State } from '../engine/state.ts'
 import { seenBy } from '../engine/view.ts'
-import type { Game, Shape } from '../schema/game.ts'
-import { pixelCanvas } from './pixel.ts'
+import type { Game } from '../schema/game.ts'
+import { useKeyMap, type Command } from './keys.ts'
+import { ContextMenu, GameMenu, SearchDrawer, type MenuItem } from './Overlays.tsx'
+import { ShapeNode } from './shapes.tsx'
 
 Konva.hitOnDragEnabled = true
 /** 이만큼 움직여야 끌기로 친다 — 이보다 적으면 누르기(click) */
@@ -25,9 +50,17 @@ Konva.dragDistance = 4
 const maxScale = (base: number) => Math.max(base * 4, 2)
 /** 기록 창에 남기는 줄 수 */
 const LOG_LINES = 6
+/** 숫자를 이어 누르는 사이 — 이 안에 또 누르면 한 수로 (1, 1 → 11) */
+const DIGIT_WAIT = 700
+/** 턴 넘기기 키를 두 번 누르는 사이 */
+const DOUBLE_PRESS = 500
+/** 돌리기 각도 고르기 */
+const ROT_STEPS = [15, 30, 45, 90] as const
+const ROT_STORE = 'bgp:rotStep'
 
 type Cam = { x: number; y: number; s: number }
 type Size = { w: number; h: number }
+type Pt = { x: number; y: number }
 
 function useViewport(): Size {
   const [vp, set] = useState<Size>({ w: innerWidth, h: innerHeight })
@@ -44,67 +77,360 @@ const coarse = matchMedia('(pointer: coarse)').matches
 
 /** 테이블이 화면보다 작으면 가운데, 크면 빈 곳이 안 보이게 가둔다 */
 function clampCam(c: Cam, vp: Size, table: Size): Cam {
-  const fit = (view: number, world: number, at: number) =>
-    world <= view ? (view - world) / 2 : Math.min(0, Math.max(view - world, at))
+  const fit = (view: number, world: number, at: number) => (world <= view ? (view - world) / 2 : Math.min(0, Math.max(view - world, at)))
   return { s: c.s, x: fit(vp.w, table.w * c.s, c.x), y: fit(vp.h, table.h * c.s, c.y) }
 }
 
 /**
  * @param viewer 이 화면을 보는 플레이어 번호(1부터) — 손패 앞면·뒷면과 「행동한 사람」이 이것으로 정해진다
+ * @param games Esc → 게임 불러오기 목록
  */
-export function Table({ game, viewer }: { game: Game; viewer: number }) {
+export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g: Game) => void; onLeave: () => void; onLogout: () => void }) {
+  const { viewer } = p
   const vp = useViewport()
+  // 빈 곳 우클릭 → 새 오브젝트 로 정의가 늘 수 있어서 게임도 상태로 든다
+  const [game, setGame] = useState(p.game)
   const defs = useMemo(() => indexDefs(game), [game])
-  const [first] = useState<Outcome>(() => startGame(game, Math.floor(Math.random() * 2 ** 32)))
+  const [first] = useState<Outcome>(() => startGame(p.game, Math.floor(Math.random() * 2 ** 32)))
   const [state, setState] = useState<State>(first.state)
   const [logs, setLogs] = useState<string[]>(first.logs.slice(-LOG_LINES))
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const [box, setBox] = useState<{ a: Pt; b: Pt; onEmpty: boolean } | null>(null)
+  const [menu, setMenu] = useState<{ x: number; y: number; title?: string; items: MenuItem[] } | null>(null)
+  const [drawer, setDrawer] = useState<{ pile: string; query: string } | null>(null)
+  const [gameMenu, setGameMenu] = useState(false)
+  const [rotStep, setRotStep] = useState<number>(() => Number(localStorage.getItem(ROT_STORE) ?? 90))
+  const [keys, bindKey, resetKeys] = useKeyMap()
   const stageRef = useRef<Konva.Stage>(null)
+  const overStage = useRef(false)
+
+  // 타이머·창 이벤트에서 최신 값을 읽으려고
+  const live = useRef({ game, state, selected })
+  live.current = { game, state, selected }
 
   const base = coarse ? vp.w / game.table.w : Math.min(vp.w / game.table.w, vp.h / game.table.h)
   const [cam, setCam] = useState<Cam>(() => clampCam({ x: 0, y: 0, s: base }, vp, game.table))
   useEffect(() => setCam(clampCam({ x: 0, y: 0, s: base }, vp, game.table)), [base, vp, game.table])
+  const camRef = useRef(cam)
+  camRef.current = cam
 
   /** 화면의 한 점을 붙잡은 채로 배율을 f 배 */
-  const zoomAt = (p: { x: number; y: number }, f: number, to?: { x: number; y: number }) => {
+  const zoomAt = (pt: Pt, f: number, to?: Pt) => {
     setCam((c) => {
       const s = Math.min(maxScale(base), Math.max(base, c.s * f))
-      const wx = (p.x - c.x) / c.s
-      const wy = (p.y - c.y) / c.s
-      const at = to ?? p
+      const wx = (pt.x - c.x) / c.s
+      const wy = (pt.y - c.y) / c.s
+      const at = to ?? pt
       return clampCam({ s, x: at.x - wx * s, y: at.y - wy * s }, vp, game.table)
     })
   }
+  const toWorld = (pt: Pt): Pt => ({ x: (pt.x - camRef.current.x) / camRef.current.s, y: (pt.y - camRef.current.y) / camRef.current.s })
 
-  const apply = (out: Outcome) => {
+  /** 엔진 결과를 화면에 — 사라진 것은 고른 목록에서도 뺀다 */
+  const apply = (out: CmdResult) => {
     setState(out.state)
+    if (out.game) setGame(out.game)
     if (out.logs.length) setLogs((l) => [...l, ...out.logs].slice(-LOG_LINES))
+    const alive = new Set(out.state.objects.map((o) => o.iid))
+    setSelected((s) => new Set([...s].filter((i) => alive.has(i))))
   }
 
+  // ── 마우스 아래 것 ───────────────────────────────────────────
+  /** 마우스 바로 아래, 가장 위에 그려진 오브젝트 iid */
+  const hovered = (): string | null => {
+    const st = stageRef.current
+    if (!st || !overStage.current) return null
+    const pt = st.getPointerPosition()
+    if (!pt) return null
+    let n: Konva.Node | null = st.getIntersection(pt)
+    const ids = new Set(live.current.state.objects.map((o) => o.iid))
+    while (n && n !== st) {
+      if (ids.has(n.id())) return n.id()
+      n = n.getParent()
+    }
+    return null
+  }
+  /** 단축키를 먹일 것들 — 마우스 아래 것이 고른 것 중 하나면 고른 것 전부, 아니면 마우스 아래 것, 없으면 고른 것 */
+  const targets = (): string[] => {
+    const { game: g, state: s, selected: sel } = live.current
+    const h = hovered()
+    if (!h) return [...sel]
+    const r = rootOf(s.objects, indexDefs(g), h)
+    return rootsOf(g, s, [...sel]).includes(r) ? [...sel] : [h]
+  }
+
+  // ── 단축키 ───────────────────────────────────────────────────
+  const digits = useRef<{ buf: string; target: string | null; timer: number }>({ buf: '', target: null, timer: 0 })
+  const lastEndTurn = useRef(0)
+
+  useEffect(() => {
+    const cmd = (c: Command) => {
+      const { game: g, state: s, selected: sel } = live.current
+      const t = targets()
+      switch (c) {
+        case 'flip':
+          return apply(flipCmd(g, s, t))
+        case 'rotateLeft':
+          return apply(rotateCmd(g, s, t, -rotStep))
+        case 'rotateRight':
+          return apply(rotateCmd(g, s, t, rotStep))
+        case 'lock':
+          return apply(lockCmd(g, s, t))
+        case 'hide':
+          return apply(hideCmd(g, s, t))
+        case 'destroy':
+          return apply(destroyCmd(g, s, t))
+        case 'shuffle':
+          return apply(shuffleCmd(g, s, t, viewer))
+        case 'gather': {
+          const onto = hovered()
+          if (onto && sel.size) apply(gatherCmd(g, s, [...sel], onto))
+          return
+        }
+        case 'endTurn': {
+          const now = performance.now()
+          if (now - lastEndTurn.current < DOUBLE_PRESS) {
+            lastEndTurn.current = 0
+            apply(endTurnBy(g, s, viewer))
+          } else lastEndTurn.current = now
+          return
+        }
+      }
+    }
+
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return
+      const k = e.key.toLowerCase()
+      if (k === 'escape') {
+        if (menu) setMenu(null)
+        else setGameMenu((v) => !v)
+        return
+      }
+      if (gameMenu || e.ctrlKey || e.metaKey || e.altKey) return
+      if (/^[0-9]$/.test(k)) {
+        const d = digits.current
+        const sel = live.current.selected
+        d.buf += k
+        d.target = hovered() ?? (sel.size === 1 ? [...sel][0] : d.target)
+        clearTimeout(d.timer)
+        d.timer = window.setTimeout(() => {
+          const n = Number(d.buf)
+          const t = d.target
+          d.buf = ''
+          d.target = null
+          if (t) apply(numberCmd(live.current.game, live.current.state, t, n, viewer))
+        }, DIGIT_WAIT)
+        return
+      }
+      const c = (Object.keys(keys) as Command[]).find((x) => keys[x] === k)
+      if (!c) return
+      e.preventDefault()
+      cmd(c)
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  })
+
+  // ── 오른쪽 끌기 = 스크롤, 오른쪽 누르기 = 메뉴 ───────────────
+  const pan = useRef<{ sx: number; sy: number; cx: number; cy: number; moved: boolean; hit: string | null } | null>(null)
+  /** 마지막 오른쪽 누름 — 메뉴(contextmenu)는 손을 뗀 뒤에 오므라서 들고 있는다 */
+  const lastRight = useRef<{ moved: boolean; hit: string | null }>({ moved: false, hit: null })
+  const onRightDown = (e: React.MouseEvent) => {
+    if (e.button !== 2) return
+    const st = stageRef.current!
+    st.setPointersPositions(e.nativeEvent)
+    overStage.current = true
+    const c = camRef.current
+    pan.current = { sx: e.clientX, sy: e.clientY, cx: c.x, cy: c.y, moved: false, hit: hovered() }
+    lastRight.current = pan.current
+  }
+  const onContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (!lastRight.current.moved) openMenu(e.clientX, e.clientY, lastRight.current.hit)
+  }
+  useEffect(() => {
+    const move = (e: MouseEvent) => {
+      const pp = pan.current
+      if (!pp) return
+      const dx = e.clientX - pp.sx
+      const dy = e.clientY - pp.sy
+      if (Math.hypot(dx, dy) > 4) pp.moved = true
+      if (pp.moved) setCam((c) => clampCam({ ...c, x: pp.cx + dx, y: pp.cy + dy }, vp, game.table))
+    }
+    const up = (e: MouseEvent) => {
+      if (e.button === 2) pan.current = null
+    }
+    addEventListener('mousemove', move)
+    addEventListener('mouseup', up)
+    return () => {
+      removeEventListener('mousemove', move)
+      removeEventListener('mouseup', up)
+    }
+  })
+
+  /** 우클릭 메뉴 — 더미면 검색·섞기, 오브젝트면 기본 조작, 빈 곳·보드면 새 오브젝트 */
+  const openMenu = (x: number, y: number, hit: string | null) => {
+    const { game: g, state: s } = live.current
+    const d = indexDefs(g)
+    const at = toWorld({ x, y })
+    // 보드(바탕판) 위는 빈 곳으로 친다 — 테이블 전체를 덮는 일이 많다
+    const hitDef = hit ? d.get(s.objects.find((o) => o.iid === rootOf(s.objects, d, hit))!.def)! : null
+    if (!hit || hitDef?.classes.includes('board')) {
+      setMenu({
+        x,
+        y,
+        title: '새 오브젝트',
+        items: SPAWNABLE.map((o) => ({ label: o.name, hint: o.summary, run: () => apply(spawnPrefabCmd(live.current.game, live.current.state, o.id, at.x, at.y, viewer)) })),
+      })
+      return
+    }
+    const root = rootOf(s.objects, d, hit)
+    const inst = s.objects.find((o) => o.iid === root)!
+    const def = d.get(inst.def)!
+    const now = () => live.current
+    const items: MenuItem[] = []
+    if (isPile(inst, d) || def.layout === 'stack') {
+      items.push({ label: `🔍 검색  (${childrenOf(s.objects, root, d).length}장)`, run: () => setDrawer({ pile: root, query: '' }) })
+      items.push({ label: `🔀 섞기 · ${keys.shuffle.toUpperCase()}`, run: () => apply(shuffleCmd(now().game, now().state, [root], viewer)) })
+    }
+    items.push({ label: `↻ 뒤집기 · ${keys.flip.toUpperCase()}`, run: () => apply(flipCmd(now().game, now().state, [root])) })
+    items.push({ label: `🔒 고정 · ${keys.lock.toUpperCase()}`, run: () => apply(lockCmd(now().game, now().state, [root])) })
+    items.push({ label: `🙈 숨기기 · ${keys.hide.toUpperCase()}`, run: () => apply(hideCmd(now().game, now().state, [root])) })
+    items.push({ label: '🗑 지우기 · Del', run: () => apply(destroyCmd(now().game, now().state, [root])) })
+    setMenu({ x, y, title: def.name ?? inst.def, items })
+  }
+
+  // ── 고르기 ───────────────────────────────────────────────────
+  const onObjClick = (inst: Instance) => (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+    if ('button' in e.evt && e.evt.button !== 0) return
+    e.cancelBubble = true
+    // 상자 고르기 끝의 click 은 고르기가 아니다
+    if (boxDone.current) return void (boxDone.current = false)
+    const root = rootOf(state.objects, defs, inst.iid)
+    const shift = 'shiftKey' in e.evt && e.evt.shiftKey
+    setSelected((s) => {
+      if (!shift) return new Set([root])
+      const n = new Set(s)
+      if (n.has(root)) n.delete(root)
+      else n.add(root)
+      return n
+    })
+    apply(playerClick(game, state, inst.iid, viewer))
+  }
+
+  const boxDone = useRef(false)
+  const onStageDown = (e: KonvaEventObject<MouseEvent>) => {
+    if (coarse || e.evt.button !== 0) return
+    // 빈 곳이나 끌 수 없는 것(보드·자리·고정된 것) 위에서 시작하면 상자 고르기
+    const h = hovered()
+    if (h) {
+      const r = state.objects.find((o) => o.iid === rootOf(state.objects, defs, h))!
+      if (!(r.lockMove ?? defs.get(r.def)!.lock.move)) return
+    }
+    const pt = e.target.getStage()!.getPointerPosition()!
+    const w = toWorld(pt)
+    setBox({ a: w, b: w, onEmpty: !h })
+  }
+  const onStageMove = () => {
+    if (!box) return
+    const pt = stageRef.current!.getPointerPosition()
+    if (pt) setBox({ ...box, b: toWorld(pt) })
+  }
+  const onStageUp = (e: KonvaEventObject<MouseEvent>) => {
+    if (!box || e.evt.button !== 0) return
+    setBox(null)
+    const [x0, x1] = [Math.min(box.a.x, box.b.x), Math.max(box.a.x, box.b.x)]
+    const [y0, y1] = [Math.min(box.a.y, box.b.y), Math.max(box.a.y, box.b.y)]
+    if ((x1 - x0) * camRef.current.s < 4 && (y1 - y0) * camRef.current.s < 4) {
+      // 그냥 누른 것 — 빈 곳이면 고르기 풀기, 오브젝트 위면 click 이 고른다
+      if (box.onEmpty && !e.evt.shiftKey) setSelected(new Set())
+      return
+    }
+    boxDone.current = true
+    setTimeout(() => (boxDone.current = false))
+    // 중심이 상자 안에 든 것 — 고정된 판(보드)과 그릇 안 것은 뺀다
+    const picked = state.objects.filter((o) => {
+      const d = defs.get(o.def)!
+      if (o.parent || d.lock.pick || d.lock.move || !seenBy(state.objects, defs, o.iid, viewer).visible) return false
+      const sz = sizeOf(o, defs)
+      const [cx, cy] = applyMat(worldMatrix(state.objects, o.iid), sz.w / 2, sz.h / 2)
+      return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1
+    })
+    setSelected((s) => new Set([...(e.evt.shiftKey ? s : []), ...picked.map((o) => o.iid)]))
+  }
+
+  // ── 끌기 ─────────────────────────────────────────────────────
+  const group = useRef<{ lead: string; start: Pt; others: { node: Konva.Node; start: Pt }[] } | null>(null)
+  const nodeOf = (iid: string) => stageRef.current!.findOne((n: Konva.Node) => n.id() === iid) ?? null
+
+  const onObjDragStart = (inst: Instance) => (e: KonvaEventObject<DragEvent>) => {
+    const node = e.currentTarget
+    if (e.target !== node) return
+    e.cancelBubble = true
+    const root = rootOf(state.objects, defs, inst.iid)
+    // 고른 더미의 카드를 끌면 더미째
+    if (root !== inst.iid && selected.has(root)) {
+      node.stopDrag()
+      node.position({ x: inst.x, y: inst.y })
+      nodeOf(root)?.startDrag()
+      return
+    }
+    const others = selected.has(inst.iid) && selected.size > 1 ? [...selected].filter((i) => i !== inst.iid).flatMap((i) => (nodeOf(i) ? [nodeOf(i)!] : [])) : []
+    group.current = { lead: inst.iid, start: node.getAbsolutePosition(), others: others.map((n) => ({ node: n, start: n.getAbsolutePosition() })) }
+  }
+  const onObjDragMove = (inst: Instance) => (e: KonvaEventObject<DragEvent>) => {
+    const g = group.current
+    if (e.target !== e.currentTarget || !g || g.lead !== inst.iid) return
+    const p0 = e.currentTarget.getAbsolutePosition()
+    for (const o of g.others) o.node.setAbsolutePosition({ x: o.start.x + p0.x - g.start.x, y: o.start.y + p0.y - g.start.y })
+  }
   const onObjDragEnd = (inst: Instance) => (e: KonvaEventObject<DragEvent>) => {
     const node = e.currentTarget
     if (e.target !== node) return
     e.cancelBubble = true
     const st = node.getStage()!
-    const p = st.getAbsoluteTransform().copy().invert().point(node.getAbsolutePosition())
-    apply(playerDrop(game, state, inst.iid, { x: p.x, y: p.y, rot: node.getAbsoluteRotation() }, viewer))
+    const inv = st.getAbsoluteTransform().copy().invert()
+    const pose = (n: Konva.Node) => {
+      const pt = inv.point(n.getAbsolutePosition())
+      return { x: pt.x, y: pt.y, rot: n.getAbsoluteRotation() }
+    }
+    const moves = [{ iid: inst.iid, pose: pose(node) }]
+    const g = group.current
+    if (g && g.lead === inst.iid) for (const o of g.others) moves.push({ iid: o.node.id(), pose: pose(o.node) })
+    group.current = null
+    let s = state
+    const out: string[] = []
+    for (const m of moves) {
+      const r = playerDrop(game, s, m.iid, m.pose, viewer)
+      s = r.state
+      out.push(...r.logs)
+    }
+    apply({ state: s, logs: out })
   }
 
-  const onObjClick = (inst: Instance) => (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
-    e.cancelBubble = true
-    apply(playerClick(game, state, inst.iid, viewer))
+  /** 검색 드로어에서 끌어 온 카드를 화면 좌표 (x,y) 에 꺼내 놓는다 */
+  const onDrawerDrop = (iid: string, x: number, y: number) => {
+    const { game: g, state: s } = live.current
+    const inst = s.objects.find((o) => o.iid === iid)
+    if (!inst) return
+    const box = stageRef.current!.container().getBoundingClientRect()
+    const w = toWorld({ x: x - box.left, y: y - box.top })
+    const sz = sizeOf(inst, indexDefs(g))
+    apply(extractCmd(g, s, iid, w.x - sz.w / 2, w.y - sz.h / 2))
   }
 
   // 두 손가락 확대 — 직전 두 점 사이 거리와 가운데를 들고 있는다
-  const pinch = useRef<{ dist: number; mid: { x: number; y: number } } | null>(null)
+  const pinch = useRef<{ dist: number; mid: Pt } | null>(null)
   const onTouchMove = (e: KonvaEventObject<TouchEvent>) => {
     const t = e.evt.touches
     if (t.length !== 2) return
     e.evt.preventDefault()
     const st = stageRef.current!
     if (st.isDragging()) st.stopDrag()
-    const box = st.container().getBoundingClientRect()
-    const a = { x: t[0].clientX - box.left, y: t[0].clientY - box.top }
-    const b = { x: t[1].clientX - box.left, y: t[1].clientY - box.top }
+    const r = st.container().getBoundingClientRect()
+    const a = { x: t[0].clientX - r.left, y: t[0].clientY - r.top }
+    const b = { x: t[1].clientX - r.left, y: t[1].clientY - r.top }
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
     const dist = Math.hypot(a.x - b.x, a.y - b.y)
     const prev = pinch.current
@@ -112,12 +438,31 @@ export function Table({ game, viewer }: { game: Game; viewer: number }) {
     if (prev) zoomAt(prev.mid, dist / prev.dist, mid)
   }
 
-  const renderObj = (inst: Instance): React.ReactNode => {
+  // ── 그리기 ───────────────────────────────────────────────────
+  const textFor = (iid: string, t: string) => fillTemplate({ game, defs, state, ctx: { self: iid, actor: viewer, vars: {} } }, t)
+
+  const renderObj = (inst: Instance, siblings: Instance[]): React.ReactNode => {
     const def = defs.get(inst.def)!
     const seen = seenBy(state.objects, defs, inst.iid, viewer)
-    if (!seen.visible) return null
+    const sz = sizeOf(inst, defs)
+    const sel = selected.has(inst.iid)
+    if (!seen.visible) {
+      // 숨긴 것 — 자리만 점선으로 (그 위 그릇이 보일 때만). 다시 h 로 꺼낼 수 있게
+      const parentSeen = !inst.parent || seenBy(state.objects, defs, inst.parent, viewer).visible
+      if (!inst.hidden || !parentSeen) return null
+      return (
+        <Group key={inst.iid} id={inst.iid} x={inst.x} y={inst.y} rotation={inst.rot} onClick={onObjClick(inst)} onTap={onObjClick(inst)}>
+          <Rect width={sz.w} height={sz.h} stroke={sel ? '#3b82f6' : '#ffffff55'} dash={[8, 6]} strokeWidth={2} strokeScaleEnabled={false} fill="#00000001" />
+          <Text width={sz.w} height={sz.h} text="숨김" align="center" verticalAlign="middle" fill="#ffffff66" fontSize={16} />
+        </Group>
+      )
+    }
     const face = def.faces[seen.face] ?? def.faces[0]
-    const text = (t: string) => fillTemplate({ game, defs, state, ctx: { self: inst.iid, actor: viewer, vars: {} } }, t)
+    const host = inst.parent ? state.objects.find((o) => o.iid === inst.parent) : undefined
+    // stack 그릇 안에서는 맨 위 한 장만 끌린다
+    const buried = host && defs.get(host.def)!.layout === 'stack' && siblings.at(-1)?.iid !== inst.iid
+    const locked = inst.lockMove ?? def.lock.move
+    const kids = childrenOf(state.objects, inst.iid, defs)
     return (
       <Group
         key={inst.iid}
@@ -125,16 +470,20 @@ export function Table({ game, viewer }: { game: Game; viewer: number }) {
         x={inst.x}
         y={inst.y}
         rotation={inst.rot}
-        draggable={seen.interactive && !(inst.lockMove ?? def.lock.move)}
+        draggable={seen.interactive && !locked && !buried}
         listening={!def.lock.pick}
+        onDragStart={onObjDragStart(inst)}
+        onDragMove={onObjDragMove(inst)}
         onDragEnd={onObjDragEnd(inst)}
         onClick={onObjClick(inst)}
         onTap={onObjClick(inst)}
       >
         {face.draw.map((sh, i) => (
-          <ShapeNode key={i} shape={sh} w={def.size.w} h={def.size.h} text={text} />
+          <ShapeNode key={i} shape={sh} w={sz.w} h={sz.h} text={(t) => textFor(inst.iid, t)} />
         ))}
-        {childrenOf(state.objects, inst.iid, defs).map(renderObj)}
+        {kids.map((k) => renderObj(k, kids))}
+        {sel && <Rect x={-4} y={-4} width={sz.w + 8} height={sz.h + 8} stroke="#3b82f6" strokeWidth={3} strokeScaleEnabled={false} cornerRadius={6} listening={false} />}
+        {inst.lockMove && <Text x={sz.w - 18} y={-20} text="🔒" fontSize={16} listening={false} />}
       </Group>
     )
   }
@@ -143,38 +492,80 @@ export function Table({ game, viewer }: { game: Game; viewer: number }) {
     return <div className="notice">📱 화면을 가로로 돌려 주세요</div>
   }
 
+  const top = childrenOf(state.objects, null, defs)
+  const drawerPile = drawer && state.objects.find((o) => o.iid === drawer.pile)
+
   return (
     <>
-      <Stage
-        ref={stageRef}
-        width={vp.w}
-        height={vp.h}
-        x={cam.x}
-        y={cam.y}
-        scaleX={cam.s}
-        scaleY={cam.s}
-        draggable
-        dragBoundFunc={(pos) => {
-          const c = clampCam({ ...pos, s: cam.s }, vp, game.table)
-          return { x: c.x, y: c.y }
-        }}
-        onDragEnd={(e) => {
-          if (e.target !== e.target.getStage()) return
-          setCam((c) => ({ ...c, x: e.target.x(), y: e.target.y() }))
-        }}
-        onWheel={(e) => {
-          e.evt.preventDefault()
-          const p = e.target.getStage()!.getPointerPosition()
-          if (p) zoomAt(p, e.evt.deltaY < 0 ? 1.1 : 1 / 1.1)
-        }}
-        onTouchMove={onTouchMove}
-        onTouchEnd={() => (pinch.current = null)}
-      >
-        <Layer imageSmoothingEnabled={false}>
-          <Rect width={game.table.w} height={game.table.h} fill="#1f2a24" listening={false} />
-          {childrenOf(state.objects, null, defs).map(renderObj)}
-        </Layer>
-      </Stage>
+      <div onMouseDown={onRightDown} onContextMenu={onContextMenu} onMouseEnter={() => (overStage.current = true)} onMouseLeave={() => (overStage.current = false)}>
+        <Stage
+          ref={stageRef}
+          width={vp.w}
+          height={vp.h}
+          x={cam.x}
+          y={cam.y}
+          scaleX={cam.s}
+          scaleY={cam.s}
+          draggable={coarse}
+          dragBoundFunc={(pos) => {
+            const c = clampCam({ ...pos, s: cam.s }, vp, game.table)
+            return { x: c.x, y: c.y }
+          }}
+          onDragEnd={(e) => {
+            if (e.target !== e.target.getStage()) return
+            setCam((c) => ({ ...c, x: e.target.x(), y: e.target.y() }))
+          }}
+          onMouseDown={onStageDown}
+          onMouseMove={onStageMove}
+          onMouseUp={onStageUp}
+          onWheel={(e) => {
+            e.evt.preventDefault()
+            const pt = e.target.getStage()!.getPointerPosition()
+            if (pt) zoomAt(pt, e.evt.deltaY < 0 ? 1.1 : 1 / 1.1)
+          }}
+          onTouchMove={onTouchMove}
+          onTouchEnd={() => (pinch.current = null)}
+        >
+          <Layer imageSmoothingEnabled={false}>
+            <Rect width={game.table.w} height={game.table.h} fill="#1f2a24" listening={false} />
+            {top.map((o) => renderObj(o, top))}
+            {box && (
+              <Rect
+                x={Math.min(box.a.x, box.b.x)}
+                y={Math.min(box.a.y, box.b.y)}
+                width={Math.abs(box.b.x - box.a.x)}
+                height={Math.abs(box.b.y - box.a.y)}
+                fill="#3b82f622"
+                stroke="#3b82f6"
+                strokeWidth={1}
+                strokeScaleEnabled={false}
+                listening={false}
+              />
+            )}
+          </Layer>
+        </Stage>
+      </div>
+
+      <div className="toolbar">
+        <span>돌리기</span>
+        {ROT_STEPS.map((d) => (
+          <button
+            key={d}
+            className={d === rotStep ? '' : 'ghost'}
+            onClick={() => {
+              setRotStep(d)
+              localStorage.setItem(ROT_STORE, String(d))
+            }}
+          >
+            {d}°
+          </button>
+        ))}
+        <span className="turn">
+          P{state.turn} 차례{state.turn === viewer ? ' (나)' : ''}
+        </span>
+        {selected.size > 0 && <span>고름 {selected.size}</span>}
+      </div>
+
       {state.over && (
         <div className="over">
           🏁 {state.over.message}
@@ -186,45 +577,32 @@ export function Table({ game, viewer }: { game: Game; viewer: number }) {
           <div key={i}>{l}</div>
         ))}
       </div>
+
+      {menu && <ContextMenu {...menu} onClose={() => setMenu(null)} />}
+      {drawer && (
+        <SearchDrawer
+          title={drawerPile ? (defs.get(drawerPile.def)!.name ?? drawerPile.def) : '더미가 없어졌다'}
+          cards={drawerPile ? searchPile(game, state, drawer.pile, drawer.query) : []}
+          defs={defs}
+          query={drawer.query}
+          onQuery={(q) => setDrawer({ ...drawer, query: q })}
+          onClose={() => setDrawer(null)}
+          text={textFor}
+          onDropOut={onDrawerDrop}
+        />
+      )}
+      {gameMenu && (
+        <GameMenu
+          games={p.games}
+          keys={keys}
+          onBind={bindKey}
+          onResetKeys={resetKeys}
+          onLoad={p.onLoad}
+          onLeave={p.onLeave}
+          onLogout={p.onLogout}
+          onClose={() => setGameMenu(false)}
+        />
+      )}
     </>
   )
-}
-
-/** 그리기 단위 하나 */
-function ShapeNode({ shape: sh, w, h, text }: { shape: Shape; w: number; h: number; text: (t: string) => string }) {
-  if (sh.shape === 'polygon') {
-    return <Line points={sh.points} closed fill={sh.fill} stroke={sh.stroke} strokeWidth={sh.strokeWidth} />
-  }
-  const x = sh.x ?? 0
-  const y = sh.y ?? 0
-  const bw = sh.w ?? w
-  const bh = sh.h ?? h
-  switch (sh.shape) {
-    case 'rect':
-      return (
-        <Rect x={x} y={y} width={bw} height={bh} fill={sh.fill} stroke={sh.stroke} strokeWidth={sh.strokeWidth} cornerRadius={sh.radius} />
-      )
-    case 'ellipse':
-      return (
-        <Ellipse x={x + bw / 2} y={y + bh / 2} radiusX={bw / 2} radiusY={bh / 2} fill={sh.fill} stroke={sh.stroke} strokeWidth={sh.strokeWidth} />
-      )
-    case 'text':
-      return (
-        <Text x={x} y={y} width={bw} height={bh} text={text(sh.text)} fontSize={sh.fontSize} fill={sh.color} align={sh.align} verticalAlign="middle" />
-      )
-    case 'image':
-      return (
-        <Group x={x} y={y}>
-          <Rect width={bw} height={bh} fill="#888888" />
-          <Text width={bw} height={bh} text="image" align="center" verticalAlign="middle" fill="#ffffff" />
-        </Group>
-      )
-    case 'pixel':
-      return <PixelNode rows={sh.rows} palette={sh.palette} x={x} y={y} w={bw} h={bh} />
-  }
-}
-
-function PixelNode(p: { rows: string[]; palette: string[]; x: number; y: number; w: number; h: number }) {
-  const img = useMemo(() => pixelCanvas(p.rows, p.palette), [p.rows, p.palette])
-  return <KImage image={img} x={p.x} y={p.y} width={p.w} height={p.h} />
 }

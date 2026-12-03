@@ -97,3 +97,156 @@ button.ghost {
 .log:empty {
   display: none;
 }
+
+.topbar .tip {
+  align-self: center;
+  font-size: 12px;
+  color: #aaa;
+}
+.toolbar {
+  position: fixed;
+  bottom: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 13px;
+  background: #000a;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.toolbar button {
+  padding: 4px 8px;
+}
+.toolbar .turn {
+  margin-left: 8px;
+}
+.ctx-veil,
+.menu-veil {
+  position: fixed;
+  inset: 0;
+}
+.menu-veil {
+  background: #0008;
+  display: grid;
+  place-items: center;
+}
+.ctx {
+  position: fixed;
+  min-width: 200px;
+  max-height: 70vh;
+  overflow: auto;
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+}
+.ctx-title {
+  font-size: 12px;
+  color: #aaa;
+  padding: 4px 8px;
+}
+.ctx button {
+  background: transparent;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+.ctx button:hover {
+  background: #3b82f6;
+}
+.drawer {
+  position: fixed;
+  top: 52px;
+  right: 8px;
+  bottom: 8px;
+  width: 340px;
+  background: #1b1b1bee;
+  border: 1px solid #444;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.drawer header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.drawer header span {
+  flex: 1;
+  color: #aaa;
+  font-size: 12px;
+}
+.drawer header button {
+  padding: 2px 10px;
+}
+.drawer input {
+  font: inherit;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #555;
+  background: #111;
+  color: #eee;
+}
+.drawer .grid {
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  align-content: start;
+}
+.drawer .cell {
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  gap: 2px;
+}
+.hint {
+  font-size: 12px;
+  color: #999;
+  margin: 0;
+}
+.menu {
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.menu h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.menu .vol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.menu table.keys td {
+  padding: 2px 6px;
+  font-size: 13px;
+}
+.menu table.keys button {
+  padding: 4px 10px;
+  min-width: 90px;
+}
+
+.ghost-card {
+  position: fixed;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.drawer .cell {
+  touch-action: none;
+  user-select: none;
+}

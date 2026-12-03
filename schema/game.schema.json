@@ -27,7 +27,8 @@
     "table": {
       "default": {
         "w": 1920,
-        "h": 1080
+        "h": 1080,
+        "grid": 10
       },
       "description": "공용 테이블 크기 pt. 모든 사람에게 같다. 가로 1920 이 기본, 판이 크면 세로를 늘린다",
       "type": "object",
@@ -43,6 +44,13 @@
           "type": "integer",
           "minimum": 180,
           "maximum": 8000
+        },
+        "grid": {
+          "default": 10,
+          "description": "끌어 놓을 때 맞추는 격자 pt",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
         }
       },
       "additionalProperties": false
@@ -113,9 +121,9 @@
         },
         "count": {
           "default": 1,
-          "description": "이 정의로 테이블에 깔리는 개수 (perPlayer 면 플레이어마다). 그림은 하나만 받는다",
+          "description": "이 정의로 테이블에 깔리는 개수 (perPlayer 면 플레이어마다). 0 이면 정의만 두고 나중에 spawn 으로 만든다. 그림은 하나만 받는다",
           "type": "integer",
-          "minimum": 1,
+          "minimum": 0,
           "maximum": 1000
         },
         "size": {
@@ -653,13 +661,16 @@
             "hand",
             "bag",
             "dice",
+            "dice_d4",
+            "dice_d12",
             "coin",
             "token",
             "counter",
             "end_turn_button",
             "turn_indicator",
             "player_mat",
-            "note"
+            "note",
+            "pile"
           ]
         }
       },

@@ -17,9 +17,13 @@ const entries: Entry[] = Object.entries(files).map(([path, raw]) => {
   return r.ok ? { file, game: r.game, error: null } : { file, game: null, error: r.error }
 })
 
+const games = entries.flatMap((e) => (e.game ? [e.game] : []))
+
 export default function App() {
   const session = useSession()
   const [playing, setPlaying] = useState<Game | null>(null)
+  // 같은 게임을 다시 불러와도 테이블을 새로 깔도록
+  const [round, setRound] = useState(0)
   // 멀티플레이 전까지는 한 화면에서 보는 사람을 바꿔 가며 시험한다
   const [viewer, setViewer] = useState(1)
 
@@ -40,9 +44,24 @@ export default function App() {
   if (playing) {
     return (
       <>
-        <Table key={playing.id} game={playing} viewer={viewer} />
+        <Table
+          key={`${playing.id}#${round}`}
+          game={playing}
+          viewer={viewer}
+          games={games}
+          onLoad={(g) => {
+            setPlaying(g)
+            setRound((r) => r + 1)
+          }}
+          onLeave={() => setPlaying(null)}
+          onLogout={() => {
+            setPlaying(null)
+            logout()
+          }}
+        />
         <div className="topbar">
           <button onClick={() => setPlaying(null)}>← 목록</button>
+          <span className="tip">Esc 메뉴</span>
           {playing.players > 1 &&
             Array.from({ length: playing.players }, (_, i) => i + 1).map((p) => (
               <button key={p} className={p === viewer ? '' : 'ghost'} onClick={() => setViewer(p)}>
