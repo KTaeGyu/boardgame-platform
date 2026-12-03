@@ -250,3 +250,8 @@ button.ghost {
   touch-action: none;
   user-select: none;
 }
+
+.db {
+  font-size: 12px;
+  color: #aaa;
+}

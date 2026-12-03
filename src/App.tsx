@@ -2,9 +2,10 @@
  * 진입점 — 로그인 → 게임 고르기 → 테이블.
  * 게임은 `games/*.json` 을 빌드 때 읽어 스키마로 검사한다. 틀린 게임은 목록에 오류와 함께 뜬다.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { canAuthor, loginDummy, loginGuest, logout, useSession } from './auth/session.ts'
 import { parseGame } from './engine/parse.ts'
+import { checkDb, type DbStatus } from './lib/supabase.ts'
 import type { Game } from './schema/game.ts'
 import { Table } from './table/Table.tsx'
 
@@ -26,6 +27,8 @@ export default function App() {
   const [round, setRound] = useState(0)
   // 멀티플레이 전까지는 한 화면에서 보는 사람을 바꿔 가며 시험한다
   const [viewer, setViewer] = useState(1)
+  const [db, setDb] = useState<DbStatus | null>(null)
+  useEffect(() => void checkDb().then(setDb), [])
 
   if (!session) {
     return (
@@ -84,6 +87,10 @@ export default function App() {
           로그아웃
         </button>
       </header>
+      <p className="db">
+        DB{' '}
+        {!db ? '확인 중…' : db.ok ? (db.tables ? '🟢 연결됨' : '🟡 연결됨 · 표 없음 (supabase/migrations 실행 전)') : `🔴 ${db.reason}`}
+      </p>
       <h1>게임</h1>
       <ul className="games">
         {entries.map((e) => (
