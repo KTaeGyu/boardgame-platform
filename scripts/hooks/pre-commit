@@ -1,0 +1,18 @@
+#!/bin/sh
+# 공개 저장소 지킴이 — 비밀 파일·비밀 키 모양이 커밋에 섞이면 막는다.
+# 설치: git config core.hooksPath scripts/hooks
+bad=0
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+for f in $files; do
+  case "$f" in
+    .env.example) ;;
+    .env|.env.*|*/.env|*/.env.*) echo "⛔ 비밀 파일: $f"; bad=1 ;;
+  esac
+done
+# 더해지는 줄에서만 찾는다 (안내 문구 속 단어는 값이 없으니 걸리지 않는다)
+if git diff --cached -U0 | grep -E '^\+' | grep -qE 'sb_secret_[A-Za-z0-9_-]{10,}|sb_publishable_[A-Za-z0-9_-]{10,}|eyJhbGciOi[A-Za-z0-9_-]{10,}|https://[a-z0-9]{20}\.supabase\.co'; then
+  echo "⛔ 키·프로젝트 주소처럼 보이는 값이 있다:"
+  git diff --cached -U0 | grep -nE '^\+' | grep -E 'sb_secret_|sb_publishable_|eyJhbGciOi|\.supabase\.co' | cut -c1-120
+  bad=1
+fi
+[ $bad -eq 0 ] || { echo "커밋을 멈췄다. 값은 .env.local 에만 둔다."; exit 1; }

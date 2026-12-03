@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# 비밀값 — 공개 저장소다. 예시 파일만 올린다
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
