@@ -1,0 +1,26 @@
+<!-- 제목: [보드게임 플랫폼] 로그인 링크 -->
+<!-- Supabase 대시보드 → Authentication → Emails → Templates → «Magic link» 에 제목과 이 본문을 붙여 넣는다 -->
+<div style="margin:0;padding:32px 12px;background:#f3eefb;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;">
+    <tr>
+      <td style="background:#3b2a5a;padding:24px;text-align:center;color:#f5e6c8;font-size:22px;font-weight:bold;">
+        ♟ 보드게임 플랫폼
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:32px 28px;color:#2a2238;font-size:15px;line-height:1.7;">
+        <p style="margin:0 0 8px;font-size:18px;font-weight:bold;">로그인 링크예요</p>
+        <p style="margin:0 0 24px;">아래 버튼을 누르면 비밀번호 없이 바로 들어가요. 링크는 한 번만 쓸 수 있어요.</p>
+        <p style="margin:0 0 24px;text-align:center;">
+          <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;background:#3b82f6;color:#ffffff;border-radius:10px;text-decoration:none;font-weight:bold;">로그인하기</a>
+        </p>
+        <p style="margin:0;color:#8a8199;font-size:13px;">요청한 적이 없다면 이 메일은 무시하세요.</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:16px 28px;background:#faf8fd;color:#a39bb3;font-size:12px;text-align:center;">
+        이 메일은 {{ .Email }} 로 보냈습니다 · 보낼 수만 있는 주소라 답장은 받지 않습니다
+      </td>
+    </tr>
+  </table>
+</div>
