@@ -55,6 +55,9 @@
 - 표는 모두 RLS. 화면이 고칠 수 있는 칸은 `profiles.nickname` 뿐(칸 단위 GRANT), 역할은 SQL Editor 로만. 게임 올린 사람(author)은 DB 가 정한다
 - 새 표를 만들면 RLS·GRANT·함수 `search_path` 를 함께 — 대시보드 Advisors → Security 가 빈 경고여야 한다
 - 공개 배포 전에: 가입 CAPTCHA(Turnstile) · 보안 헤더(CSP 등, 배포 사이트 `_headers`)
+- **가입 동의:** 약관·처리방침·만 14세(`src/legal/texts.ts`). 동의 없는 가입은 DB 가 거절한다. 문구를 바꾸면 판(`TERMS_VERSION`·`PRIVACY_VERSION`)을 올리고 같은 값으로 `legal_current()` 를 고치는 migration 을 더한다 — 그러면 로그인 때 다시 묻고, 다시 동의할 때까지 등록 권한이 막힌다
+- 게스트(익명)는 플레이만 — 등록 권한은 DB(`can_author`)가 막는다
+- 배포: Cloudflare Workers(`wrangler.jsonc`, `dist` 정적 파일). `VITE_*` 는 대시보드 Build variables 에
 - **공개 저장소다.** 값은 `.env.local` 에만(틀은 `.env.example`). 받은 뒤 한 번 `git config core.hooksPath scripts/hooks` — 비밀 파일·키 모양이 커밋에 섞이면 `pre-commit` 이 막는다
 
 ## 조작 (사람)
