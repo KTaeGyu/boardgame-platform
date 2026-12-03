@@ -57,7 +57,7 @@
 - 공개 배포 전에: 가입 CAPTCHA(Turnstile) · 보안 헤더(CSP 등, 배포 사이트 `_headers`)
 - **가입 동의:** 약관·처리방침·만 14세(`src/legal/texts.ts`). 동의 없는 가입은 DB 가 거절한다. 문구를 바꾸면 판(`TERMS_VERSION`·`PRIVACY_VERSION`)을 올리고 같은 값으로 `legal_current()` 를 고치는 migration 을 더한다 — 그러면 로그인 때 다시 묻고, 다시 동의할 때까지 등록 권한이 막힌다
 - 게스트(익명)는 플레이만 — 등록 권한은 DB(`can_author`)가 막는다
-- 배포: Cloudflare Workers(`wrangler.jsonc`, `dist` 정적 파일). `VITE_*` 는 대시보드 Build variables 에
+- 배포: Cloudflare Workers — https://boardgame-platform.gyutae.workers.dev (2026-12-03~). `main` push 가 곧 배포. `wrangler.jsonc` 가 `dist` 를 정적으로 올린다. `VITE_*` 는 대시보드 Build variables 에. Supabase Auth 의 Site URL 이 이 주소다
 - **공개 저장소다.** 값은 `.env.local` 에만(틀은 `.env.example`). 받은 뒤 한 번 `git config core.hooksPath scripts/hooks` — 비밀 파일·키 모양이 커밋에 섞이면 `pre-commit` 이 막는다
 
 ## 조작 (사람)
@@ -87,7 +87,6 @@
 
 아직(순서 무관):
 - Supabase **클라우드** — 연결됨(2026-12-03, `0001`·`0002` 실행). 로그인 붙임. 남은 것: 게임 정의 올리기 · 이미지 저장소 · Realtime 멀티플레이 (`.env*` 는 AI 가 읽지 않는다)
-- 화면 올리기(배포) — Supabase 는 화면을 올리지 않는다. Cloudflare Pages·Vercel·Netlify 중 고른다
 - 더 갱 계정 옮겨 오기 (첫 로그인 때 scrypt 해시 대조 → 새 계정)
 - 개인 영역(손패를 화면 아래에 고정) · `layout` 의 wrap/grid/fan · 놓은 자리 순서대로 손패 끼워 넣기 · 끌 때 가장자리 자동 스크롤 · 길게 눌러 미리보기
 - `hit: "alpha"`(이미지 투명 부분 통과) — 이미지 올리기 단계에서. 켠 오브젝트만 판정용 사본이 생겨 메모리가 든다
