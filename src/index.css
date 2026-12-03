@@ -394,3 +394,22 @@ button.link {
     transition: none;
   }
 }
+/* 로그인 칸 사이 여유 */
+.login h1 {
+  margin: 0 0 36px;
+}
+.login .col {
+  gap: 16px;
+}
+.login input,
+.login button {
+  padding: 13px 16px;
+}
+.login .tabs {
+  gap: 10px;
+  margin-top: 8px;
+}
+.login .hint {
+  margin-top: 8px;
+  line-height: 1.6;
+}
