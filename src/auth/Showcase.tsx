@@ -1,6 +1,6 @@
 /**
  * 로그인 화면 오른쪽 장식 — 보드게임 그림 캐러셀. 넓은 화면에서만 보인다.
- * 그림은 SVG 로 직접 그린다(파일 없음). 4.5초마다 넘기고, 마우스를 올리면 멈추고, «움직임 줄이기» 설정이면 넘기지 않는다.
+ * 그림은 SVG 로 직접 그린다(파일 없음). 3초마다 넘기고, 마우스를 올리면 멈추고, «움직임 줄이기» 설정이면 넘기지 않는다.
  */
 import { useEffect, useState, type ReactNode } from 'react'
 
@@ -119,7 +119,7 @@ const SLIDES: { art: ReactNode; title: string; sub: string }[] = [
   { art: tiles, title: '나만의 게임을 만들고', sub: '규칙은 말로 설명하면 충분해요' },
 ]
 
-const WAIT = 4500
+const WAIT = 3000
 
 export function Showcase() {
   const [i, setI] = useState(0)
