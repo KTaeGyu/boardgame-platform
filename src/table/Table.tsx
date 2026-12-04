@@ -143,9 +143,12 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     setState(out.state)
     if (out.game) setGame(out.game)
     if (out.logs.length) setLogs((l) => [...l, ...out.logs].slice(-LOG_LINES))
-    const alive = new Set(out.state.objects.map((o) => o.iid))
-    setSelected((s) => new Set([...s].filter((i) => alive.has(i))))
+    // 사라진 것 · 고정된 것은 고른 목록에서 뺀다
+    const pickable = new Set(out.state.objects.filter((o) => !lockedIn(o)).map((o) => o.iid))
+    setSelected((s) => new Set([...s].filter((i) => pickable.has(i))))
   }
+  /** 고정됐나 — 고정된 것은 고르지 않는다(누르면 빈 곳처럼) */
+  const lockedIn = (o: Instance) => o.lockMove ?? defs.get(o.def)!.lock.move
 
   // ── 마우스 아래 것 ───────────────────────────────────────────
   /** 마우스 바로 아래, 가장 위에 그려진 오브젝트 iid */
@@ -321,6 +324,11 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     if (boxDone.current) return void (boxDone.current = false)
     const root = rootOf(state.objects, defs, inst.iid)
     const shift = 'shiftKey' in e.evt && e.evt.shiftKey
+    if (lockedIn(state.objects.find((o) => o.iid === root)!)) {
+      // 고정된 것은 고르지 않는다 — 빈 곳을 누른 것처럼 고르기를 푼다 (규칙의 click 은 그대로)
+      if (!shift) setSelected(new Set())
+      return apply(playerClick(game, state, inst.iid, viewer))
+    }
     setSelected((s) => {
       if (!shift) return new Set([root])
       const n = new Set(s)
@@ -338,7 +346,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     const h = hovered()
     if (h) {
       const r = state.objects.find((o) => o.iid === rootOf(state.objects, defs, h))!
-      if (!(r.lockMove ?? defs.get(r.def)!.lock.move)) return
+      if (!lockedIn(r)) return
     }
     const pt = e.target.getStage()!.getPointerPosition()!
     const w = toWorld(pt)
@@ -361,10 +369,10 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     }
     boxDone.current = true
     setTimeout(() => (boxDone.current = false))
-    // 중심이 상자 안에 든 것 — 고정된 판(보드)과 그릇 안 것은 뺀다
+    // 중심이 상자 안에 든 것 — 고정된 것(보드 · L 로 고정한 것)과 그릇 안 것은 뺀다
     const picked = state.objects.filter((o) => {
       const d = defs.get(o.def)!
-      if (o.parent || d.lock.pick || d.lock.move || !seenBy(state.objects, defs, o.iid, viewer).visible) return false
+      if (o.parent || d.lock.pick || lockedIn(o) || !seenBy(state.objects, defs, o.iid, viewer).visible) return false
       const sz = sizeOf(o, defs)
       const [cx, cy] = applyMat(worldMatrix(state.objects, o.iid), sz.w / 2, sz.h / 2)
       return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1
