@@ -46,8 +46,8 @@
 - **내장 기능에는 설명을 단다.** 설명서를 내려받아 AI 가 분석한다. 새 내장 행동은 `defineAction` 으로 만들고 `summary`·`notes`·각 매개변수 `.describe()`·`example` 을, 새 내장 오브젝트는 `summary`·`notes`·`uses` 를 채운다 — 그러면 설명서에 저절로 실린다. 엔진의 export 함수·타입에는 JSDoc 을 단다
 - **상태를 바꾸는 길은 Runtime 하나.** 내장 행동은 `Runtime` 말고는 만지지 않는다. 난수는 상태의 씨앗으로만 — 화면마다 결과가 갈라지면 안 된다
 - **기본 필드는 엄격, 사용자 확장은 자유.** 기본 필드에 모르는 키는 오류(AI 오타 방지). 사용자가 늘리는 자리는 `props`·`classes`·`actions`
-- **화면은 웹사이트가 아니라 게임처럼.** 웹게임이지만 UI/UX 는 게임(로비 · 방 · 큰 카드 메뉴 · 단축키 · 도움말은 (?) 에)을 따른다. PC 는 가로폭 제한 없이 화면을 넓게 쓴다
-- 주소: `/` 로비 · `/room/<코드>` 방(안에서 게임을 고른다). 새 화면은 `App.tsx` 의 Routes 에 더한다
+- **화면은 웹사이트가 아니라 게임처럼.** 웹게임이지만 UI/UX 는 게임을 따른다 — 메인 화면은 타이틀 화면(배경 위 가운데에 제목·그림, 아래에 세로 버튼: 방 찾기·방 만들기·게임 만들기·옵션·나가기), 별명·볼륨·탈퇴는 옵션 창에, 단축키, 도움말은 (?) 에. PC 는 가로폭 제한 없이 화면을 넓게 쓴다
+- 주소: `/` 메인 화면 · `/room/<코드>` 방(안에서 게임을 고른다). 새 화면은 `App.tsx` 의 Routes 에 더한다
 - **테이블 좌표(pt)는 모든 사람에게 같다.** 화면 크기에 반응하는 것은 개인 영역(손패·HUD)에만 둔다
 - 엔진(`src/engine`)은 DOM·Konva 를 import 하지 않는다 — node 스크립트와 테스트가 그대로 부른다. 같은 이유로 import 경로에 `.ts` 를 붙인다
 
@@ -60,6 +60,7 @@
 - 보안 헤더: `public/_headers`(CSP 등). `npm run preview` 가 같은 헤더로 뜨니 거기서 확인한다(`npm run dev` 에는 안 붙는다). **새 외부 주소를 쓰면 CSP 에 더한다** — 빠뜨리면 브라우저가 조용히 막는다
 - **가입 동의:** 약관·처리방침·만 14세(`src/legal/texts.ts`). 동의 없는 가입은 DB 가 거절한다. 문구를 바꾸면 판(`TERMS_VERSION`·`PRIVACY_VERSION`)을 올리고 같은 값으로 `legal_current()` 를 고치는 migration 을 더한다 — 그러면 로그인 때 다시 묻고, 다시 동의할 때까지 등록 권한이 막힌다
 - 게스트(익명)는 플레이만 — 등록 권한은 DB(`can_author`)가 막는다
+- **탈퇴해도 올린 게임은 남는다** — `delete_account` 가 게임의 author 를 가장 먼저 owner 가 된 운영자로 넘기고 계정만 지운다(0007). author 는 화면(API)으로는 못 바꾸고 DB 소유자(탈퇴 함수 · SQL Editor)만 바꾼다
 - 배포: Cloudflare Workers — https://boardgame-platform.gyutae.workers.dev (2026-12-03~). `main` push 가 곧 배포. `wrangler.jsonc` 가 `dist` 를 정적으로 올린다. `VITE_*` 는 대시보드 Build variables 에. Supabase Auth 의 Site URL 이 이 주소다
 - **공개 저장소다.** 값은 `.env.local` 에만(틀은 `.env.example`). 받은 뒤 한 번 `git config core.hooksPath scripts/hooks` — 비밀 파일·키 모양이 커밋에 섞이면 `pre-commit` 이 막는다
 

@@ -2,7 +2,7 @@
  * 로그인 화면 오른쪽 장식 — 보드게임 그림 캐러셀. 넓은 화면에서만 보인다.
  * 그림은 SVG 로 직접 그린다(파일 없음). 3초마다 넘기고, 마우스를 올리면 멈추고, «움직임 줄이기» 설정이면 넘기지 않는다.
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { cloneElement, useEffect, useState, type ReactNode } from 'react'
 
 const CREAM = '#f5e6c8'
 const INK = '#1d1430'
@@ -109,6 +109,15 @@ const tiles = (
     <Meeple x={150} y={118} fill="#3b82f6" />
     <Meeple x={210} y={72} fill="#f5c542" />
     <Meeple x={240} y={170} fill="#d1495b" />
+  </svg>
+)
+
+/** 메인 화면 그림 — 카드 · 체스판 · 주사위를 한 장에 */
+export const HERO = (
+  <svg viewBox="0 0 900 320">
+    {cloneElement(cards, { x: 10, y: 40, width: 320, height: 240 })}
+    {cloneElement(dice, { x: 570, y: 50, width: 320, height: 240 })}
+    {cloneElement(chess, { x: 230, y: 0, width: 440, height: 330 })}
   </svg>
 )
 

@@ -7,7 +7,6 @@ const ROLE: Record<Session['role'], string> = { owner: '운영자', dev: '개발
 export function UserBar({ session, left }: { session: Session; left?: React.ReactNode }) {
   const [editing, setEditing] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  const [leaving, setLeaving] = useState(false)
   return (
     <header className="userbar">
       <div className="left">{left}</div>
@@ -41,19 +40,13 @@ export function UserBar({ session, left }: { session: Session; left?: React.Reac
         <button className="ghost" onClick={() => void logout()}>
           로그아웃
         </button>
-        {session.role !== 'guest' && (
-          <button className="link danger" onClick={() => setLeaving(true)}>
-            탈퇴
-          </button>
-        )}
       </div>
-      {leaving && <LeaveDialog onClose={() => setLeaving(false)} />}
     </header>
   )
 }
 
 /** 탈퇴 확인 — 되돌릴 수 없으니 «탈퇴» 를 직접 쳐야 버튼이 눌린다 */
-function LeaveDialog({ onClose }: { onClose: () => void }) {
+export function LeaveDialog({ onClose }: { onClose: () => void }) {
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
@@ -61,7 +54,7 @@ function LeaveDialog({ onClose }: { onClose: () => void }) {
     <div className="menu-veil" onPointerDown={busy ? undefined : onClose}>
       <div className="menu" onPointerDown={(e) => e.stopPropagation()}>
         <h2>탈퇴</h2>
-        <p className="hint">{'계정과 내가 올린 게임이 바로 지워지고,\n되돌릴 수 없어요.\n\n다른 사람이 이미 복제해 고친 게임은 남아요.'}</p>
+        <p className="hint">{'계정이 바로 지워지고, 되돌릴 수 없어요.\n\n올린 게임은 지워지지 않고 운영자에게 넘어가요.\n남기기 싫은 게임은 탈퇴 전에 지우거나\n문의처로 알려 주세요.'}</p>
         <input autoFocus placeholder="확인하려면 «탈퇴» 라고 입력" value={typed} onChange={(e) => setTyped(e.target.value)} />
         <button
           className="danger"

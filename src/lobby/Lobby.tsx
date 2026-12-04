@@ -1,11 +1,17 @@
 /**
- * 로비 — 로그인 뒤 첫 화면. 큰 카드 셋: 방 만들기 · 방 참가 · 게임 만들기.
- * 방 만들기는 새 방 주소(/room/<코드>)로 간다. 게임은 방 안에서 고른다.
- * 방 참가·게임 만들기는 아직 없다(멀티플레이 · 게임 등록 단계에서).
+ * 메인 화면 — 로그인 뒤 첫 화면. 게임 타이틀 화면처럼 배경 위 가운데에 모은다.
+ * 위: 제목 · 그림 / 아래: 방 찾기 · 방 만들기 · 게임 만들기 · 옵션 · 나가기.
+ * 게임은 방 안에서 고른다.
+ * 방 찾기·게임 만들기는 아직 없다(멀티플레이 · 게임 등록 단계에서).
  */
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { canAuthor, type Session } from '../auth/session.ts'
-import { UserBar } from './UserBar.tsx'
+import { HERO } from '../auth/Showcase.tsx'
+import { canAuthor, logout, setNickname, type Session } from '../auth/session.ts'
+import { LeaveDialog } from './UserBar.tsx'
+
+const ROLE: Record<Session['role'], string> = { owner: '운영자', dev: '개발자', player: '플레이어', guest: '게스트' }
+const VOLUME = 'bgp:volume'
 
 /** 방 코드 — 헷갈리는 글자(0·O·1·I·L)를 뺀 6자 */
 function newRoomCode(): string {
@@ -15,27 +21,105 @@ function newRoomCode(): string {
 
 export function Lobby({ session }: { session: Session }) {
   const nav = useNavigate()
+  const [dialog, setDialog] = useState<'options' | 'exit' | null>(null)
   const author = canAuthor(session.role)
+  const makeNote = session.role === 'guest' ? '회원만' : author ? '준비 중' : '권한 필요'
+
   return (
-    <main className="page wide">
-      <UserBar session={session} left={<h1 className="brand">보드게임 플랫폼</h1>} />
-      <section className="lobby">
-        <button className="tile" onClick={() => nav(`/room/${newRoomCode()}`)}>
-          <span className="icon">🎲</span>
-          <b>방 만들기</b>
-          <small>방을 만들고 안에서 게임을 골라요</small>
-        </button>
-        <button className="tile" disabled>
-          <span className="icon">🚪</span>
-          <b>방 참가</b>
-          <small>준비 중이에요</small>
-        </button>
-        <button className="tile" disabled>
-          <span className="icon">✏️</span>
-          <b>게임 만들기</b>
-          <small>{session.role === 'guest' ? '가입한 회원만 만들 수 있어요' : author ? '준비 중이에요' : '만들기 권한이 필요해요'}</small>
-        </button>
-      </section>
+    <main className="title-screen">
+      <div className="corner">
+        <b>{session.nickname || '이름 없음'}</b>
+        <span className="role">{ROLE[session.role]}</span>
+      </div>
+
+      <div className="title-stack">
+        <h1 className="game-title">보드게임 플랫폼</h1>
+        <div className="hero" aria-hidden>
+          {HERO}
+        </div>
+
+        <nav className="title-menu">
+          <button disabled>
+            방 찾기 <small>준비 중</small>
+          </button>
+          <button className="primary" onClick={() => nav(`/room/${newRoomCode()}`)}>
+            방 만들기
+          </button>
+          <button disabled>
+            게임 만들기 <small>{makeNote}</small>
+          </button>
+          <button onClick={() => setDialog('options')}>옵션</button>
+          <button onClick={() => setDialog('exit')}>나가기</button>
+        </nav>
+      </div>
+
+      {dialog === 'options' && <Options session={session} onClose={() => setDialog(null)} />}
+      {dialog === 'exit' && (
+        <div className="menu-veil" onPointerDown={() => setDialog(null)}>
+          <div className="menu" onPointerDown={(e) => e.stopPropagation()}>
+            <h2>나갈까요?</h2>
+            <p className="hint">{session.role === 'guest' ? '게스트 기록은 이어지지 않아요.' : '로그아웃해요.'}</p>
+            <button onClick={() => void logout()}>나가기</button>
+            <button className="ghost" onClick={() => setDialog(null)}>
+              취소
+            </button>
+          </div>
+        </div>
+      )}
     </main>
+  )
+}
+
+/** 옵션 — 볼륨 · 별명 · 탈퇴 */
+function Options({ session, onClose }: { session: Session; onClose: () => void }) {
+  const [volume, setVolume] = useState(() => Number(localStorage.getItem(VOLUME) ?? 70))
+  const [nick, setNick] = useState(session.nickname)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [leaving, setLeaving] = useState(false)
+  const member = session.role !== 'guest'
+  if (leaving) return <LeaveDialog onClose={() => setLeaving(false)} />
+  return (
+    <div className="menu-veil" onPointerDown={onClose}>
+      <div className="menu options" onPointerDown={(e) => e.stopPropagation()}>
+        <h2>옵션</h2>
+        <label className="vol">
+          볼륨 {volume}
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={volume}
+            onChange={(e) => {
+              setVolume(Number(e.target.value))
+              localStorage.setItem(VOLUME, e.target.value)
+            }}
+          />
+        </label>
+        {member && (
+          <form
+            className="vol"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void setNickname(nick).then((m) => setMsg(m ?? '별명을 바꿨어요'))
+            }}
+          >
+            별명
+            <span className="nick">
+              <input maxLength={20} value={nick} onChange={(e) => setNick(e.target.value)} />
+              <button type="submit" disabled={nick.trim() === session.nickname}>
+                저장
+              </button>
+            </span>
+          </form>
+        )}
+        {msg && <p className="msg">{msg}</p>}
+        <button onClick={onClose}>닫기</button>
+        {member && (
+          <button className="link danger" onClick={() => setLeaving(true)}>
+            탈퇴
+          </button>
+        )}
+      </div>
+    </div>
   )
 }
