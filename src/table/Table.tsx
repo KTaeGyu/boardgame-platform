@@ -14,7 +14,7 @@
 import Konva from 'konva'
 import type { KonvaEventObject } from 'konva/lib/Node'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Group, Layer, Rect, Stage, Text } from 'react-konva'
+import { Group, Layer, Rect, Shape, Stage, Text } from 'react-konva'
 import {
   destroyCmd,
   extractCmd,
@@ -71,6 +71,26 @@ function useViewport(): Size {
     return () => removeEventListener('resize', on)
   }, [])
   return vp
+}
+
+/**
+ * 테이블 격자 — 보이는 칸은 맞춤 격자(grid)의 배수로 40pt 안팎, 5칸마다 굵게.
+ * 칸마다 Konva 선을 만들지 않고 한 번에 긋는다.
+ */
+function Grid({ w, h, snap }: { w: number; h: number; snap: number }) {
+  const step = snap * Math.max(1, Math.round(40 / snap))
+  const lines = (major: boolean) => (ctx: Konva.Context, shape: Konva.Shape) => {
+    ctx.beginPath()
+    for (let i = 1; i * step < w; i++) if ((i % 5 === 0) === major) (ctx.moveTo(i * step, 0), ctx.lineTo(i * step, h))
+    for (let i = 1; i * step < h; i++) if ((i % 5 === 0) === major) (ctx.moveTo(0, i * step), ctx.lineTo(w, i * step))
+    ctx.strokeShape(shape)
+  }
+  return (
+    <>
+      <Shape sceneFunc={lines(false)} stroke="#ffffff10" strokeWidth={1} listening={false} />
+      <Shape sceneFunc={lines(true)} stroke="#ffffff24" strokeWidth={1.5} listening={false} />
+    </>
+  )
 }
 
 /** 손가락 기기인가 (폰·태블릿) */
@@ -560,6 +580,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
         >
           <Layer imageSmoothingEnabled={false}>
             <Rect width={game.table.w} height={game.table.h} fill="#1f2a24" listening={false} />
+            <Grid w={game.table.w} h={game.table.h} snap={game.table.grid} />
             {top.map((o) => renderObj(o, top))}
             {box && (
               <Rect

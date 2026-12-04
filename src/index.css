@@ -621,26 +621,6 @@ body {
 .lobby .tile {
   min-height: clamp(200px, 32vh, 360px);
 }
-.game-grid {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
-}
-.game-grid .tile {
-  min-height: 120px;
-}
-.tile.bad {
-  display: block;
-  text-align: left;
-  border-color: #7a2e2e;
-}
-.tile.bad pre {
-  white-space: pre-wrap;
-  font-size: 12px;
-  color: #f88;
-}
 
 .login .check.keep {
   font-size: 14px;
