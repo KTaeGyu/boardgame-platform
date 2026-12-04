@@ -8,7 +8,7 @@
  * - `dispatch` 이벤트 하나를 직접
  */
 import type { Game } from '../schema/game.ts'
-import { runAction, type AnyAction, type Ctx, type Runtime } from './actions.ts'
+import { runAction, type AnyAction, type Ctx, type Runtime, type UiRequest } from './actions.ts'
 import { drop, type WorldPose } from './drop.ts'
 import { evaluate, fillTemplate, resolve, select, toBool, toNum, type View } from './eval.ts'
 import { normalize } from './piles.ts'
@@ -36,8 +36,8 @@ export type GameEvent = {
   source?: string
 }
 
-/** 실행 결과 — 바뀐 상태와 기록 창에 남길 줄들 */
-export type Outcome = { state: State; logs: string[] }
+/** 실행 결과 — 바뀐 상태와 기록 창에 남길 줄들, 그리고 누른 사람 화면에 띄울 것(openMenu) */
+export type Outcome = { state: State; logs: string[]; ui?: UiRequest[] }
 
 /** 게임을 시작한다: 첫 상태를 깔고 모든 오브젝트에 start 를 보낸다 */
 export function startGame(game: Game, seed: number): Outcome {
@@ -101,6 +101,7 @@ function createRun(game: Game, initial: State) {
   const defs = indexDefs(game)
   let cur: State = initial
   const logs: string[] = []
+  const ui: UiRequest[] = []
   let steps = 0
   let halted = false
   const halt = (msg: string) => {
@@ -181,6 +182,7 @@ function createRun(game: Game, initial: State) {
         return `${def}-${n}`
       },
       log: (t) => logs.push(t),
+      ui: (r) => ui.push(r),
     }
   }
 
@@ -214,6 +216,6 @@ function createRun(game: Game, initial: State) {
     fire,
     /** 행동 목록을 바로 실행한다 (단축키 명령용) */
     run: (list: readonly AnyAction[], actor: number | null, self: string) => exec(list, freshCtx({ self, actor }), 0),
-    finish: (): Outcome => ({ state: normalize(cur, defs), logs }),
+    finish: (): Outcome => ({ state: normalize(cur, defs), logs, ui }),
   }
 }

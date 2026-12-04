@@ -352,3 +352,27 @@ describe('놓기 · sticky', () => {
     expect(r.target).toBe('main_board-1')
   })
 })
+
+describe('시스템 오브젝트 · 화면에 붙는 것', () => {
+  const sys = (obj: Record<string, unknown>) => ({ ...game1(obj), objects: [{ ...one, ...obj }, { ...one, id: 'b', spawn: { x: 100, y: 100 } }] })
+  it('게임 파일은 editable false 와 sys_ 이름을 못 쓴다 — 시스템으로 읽을 때만 된다', () => {
+    expect(ok(game1({ editable: false }))).toBe(false)
+    expect(ok(game1({ id: 'sys_x' }))).toBe(false)
+    expect(parseGame(game1({ id: 'sys_x', editable: false }), { system: true }).ok).toBe(true)
+  })
+  it('screen 오브젝트는 놓일 자리로 잡히지 않고, 끌어 놓아도 그대로다', () => {
+    const g = parse(sys({ anchor: 'screen', size: { w: 400, h: 400 } }))
+    const s = startGame(g, 1).state
+    expect(find(s, 'a-1')).toMatchObject({ x: 0, y: 0 })
+    const r = drop(g, s, 'b-1', { x: 10, y: 10, rot: 0 }, [15, 15])
+    expect(r.target).toBeNull()
+    expect(drop(g, s, 'a-1', { x: 500, y: 500, rot: 0 }).state).toBe(s)
+  })
+  it('openMenu 는 상태를 안 바꾸고 화면에 요청만 남긴다', () => {
+    const g = parse(game1({ on: [{ event: 'click', do: [{ do: 'openMenu', menu: 'load' }] }] }))
+    const s = startGame(g, 1).state
+    const out = playerClick(g, s, 'a-1', 1)
+    expect(out.ui).toEqual(['load'])
+    expect(out.state.objects).toEqual(s.objects)
+  })
+})

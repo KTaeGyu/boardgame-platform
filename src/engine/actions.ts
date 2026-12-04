@@ -77,7 +77,12 @@ export type Runtime = {
   /** 이 정의의 새 배치 이름 */
   newIid(def: string): string
   log(text: string): void
+  /** 누른 사람 화면에 창을 띄우라고 화면에 알린다 (상태는 안 바뀐다) */
+  ui(request: UiRequest): void
 }
+
+/** 화면에 보내는 요청 — load: 게임 불러오기 창 · leave: 방 나가기 */
+export type UiRequest = 'load' | 'leave'
 
 /** 설명서에서 행동을 묶는 분류 */
 export type ActionGroup = '흐름' | '값' | '오브젝트' | '모으기·섞기' | '게임'
@@ -605,6 +610,16 @@ const endTurn = defineAction({
   run: (_a, rt) => rt.endTurn(),
 })
 
+const openMenu = defineAction({
+  name: 'openMenu',
+  group: '게임',
+  summary: '누른 사람의 화면에 메뉴를 띄운다 — load: 게임 불러오기 · leave: 방 나가기.',
+  notes: '상태는 바뀌지 않고 그 화면에만 일어난다. 방 위쪽 메뉴의 버튼이 이것을 쓴다.',
+  params: { menu: z.enum(['load', 'leave']).describe('띄울 것') },
+  example: { do: 'openMenu', menu: 'load' },
+  run: (a, rt) => rt.ui(a.menu),
+})
+
 const endGame = defineAction({
   name: 'endGame',
   group: '게임',
@@ -620,7 +635,7 @@ export const BUILTIN_ACTIONS = [
   set, add, toggle, unset,
   flip, setFace, rotate, setRotation, move, moveBy, spawn, destroy, bringToFront, lock, setVisible, setOwner,
   shuffle, draw, gather,
-  endTurn, endGame,
+  endTurn, endGame, openMenu,
 ] as const
 
 /** 행동 하나의 JSON 형식 — `do` 값으로 갈린다. */

@@ -30,7 +30,7 @@ const normDeg = (d: number) => round(((((d + 180) % 360) + 360) % 360) - 180)
 
 /**
  * 한 점 바로 아래에서 가장 위에 그려진 오브젝트를 찾는다 — 판정 모양 안에 그 점이 든 것.
- * 건너뛰는 것: 자기 자신과 자기에게 붙은 것 · 안 보이는 것 · `lock.pick` · `accepts` 가 안 맞는 것.
+ * 건너뛰는 것: 자기 자신과 자기에게 붙은 것 · 안 보이는 것 · `lock.pick` · 화면에 붙은 것(anchor screen) · `accepts` 가 안 맞는 것.
  * @param point 손을 뗀 지점(테이블 좌표)
  */
 export function findDropTarget(game: Game, state: State, iid: string, point: [number, number]): string | null {
@@ -43,7 +43,8 @@ export function findDropTarget(game: Game, state: State, iid: string, point: [nu
     if (isSelfOrDescendant(objs, cand, iid)) continue
     const inst = objs.find((i) => i.iid === cand)!
     const def = defs.get(inst.def)!
-    if (def.lock.pick || !seenBy(objs, defs, cand, null).visible) continue
+    // 화면에 붙은 것은 테이블 좌표가 없다 — 놓일 자리가 아니다
+    if (def.lock.pick || def.anchor === 'screen' || !seenBy(objs, defs, cand, null).visible) continue
     if (def.accepts && !def.accepts.some((c) => myClasses.includes(c))) continue
     const [lx, ly] = apply(invert(worldMatrix(objs, cand)), point[0], point[1])
     if (inHit(hitRegion(def, inst.face, sizeOf(inst, defs)), lx, ly)) return cand
@@ -63,6 +64,7 @@ export function drop(game: Game, state: State, iid: string, pose: WorldPose, poi
   const me = objs.find((i) => i.iid === iid)
   if (!me) return { state, target: null }
   const def = defs.get(me.def)!
+  if (def.anchor === 'screen') return { state, target: null }
   const ms = sizeOf(me, defs)
   const at = point ?? apply(placement(pose.x, pose.y, pose.rot), ms.w / 2, ms.h / 2)
   let target = findDropTarget(game, state, iid, at)

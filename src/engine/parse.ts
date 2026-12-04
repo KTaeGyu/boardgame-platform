@@ -31,9 +31,25 @@ function withPile(raw: unknown): unknown {
 
 export type ParseResult = { ok: true; game: Game } | { ok: false; error: string }
 
-/** 게임 JSON 하나를 읽는다. 실패하면 사람이 읽는 오류 글을 돌려준다 */
-export function parseGame(raw: unknown): ParseResult {
+/** 시스템 오브젝트 이름 앞머리 — 방이 모든 게임에 넣는 것(방 메뉴 등). 게임 파일은 이 이름을 쓸 수 없다 */
+export const SYSTEM_PREFIX = 'sys_'
+
+/**
+ * 게임 JSON 하나를 읽는다. 실패하면 사람이 읽는 오류 글을 돌려준다
+ * @param opts.system 운영자가 정한 시스템 오브젝트를 읽을 때만 — `editable: false` 와 `sys_` 이름을 허락한다
+ */
+export function parseGame(raw: unknown, opts: { system?: boolean } = {}): ParseResult {
   const objs = (raw as { objects?: unknown })?.objects
+  if (Array.isArray(objs) && !opts.system) {
+    const bad = objs.flatMap((o, i) => {
+      const x = o as { id?: unknown; editable?: unknown }
+      const out: string[] = []
+      if (x?.editable === false) out.push(`objects[${i}].editable — false 는 운영자가 정한 시스템 오브젝트만 쓴다`)
+      if (typeof x?.id === 'string' && x.id.startsWith(SYSTEM_PREFIX)) out.push(`objects[${i}].id "${x.id}" — ${SYSTEM_PREFIX} 로 시작하는 이름은 시스템 오브젝트 몫이다`)
+      return out
+    })
+    if (bad.length) return { ok: false, error: bad.join('\n') }
+  }
   if (Array.isArray(objs)) {
     const bad = objs.flatMap((o, i) => {
       const ext = (o as { extends?: unknown })?.extends

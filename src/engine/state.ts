@@ -120,8 +120,10 @@ export function spawn(game: Game, seed: number): State {
         const arrange = sp?.arrange ?? 'stack'
         const dx = arrange === 'row' ? g * (def.size.w + ROW_GAP) : g * STACK_OFFSET
         const dy = arrange === 'row' ? 0 : g * STACK_OFFSET
-        const bx = sp?.x ?? (sp?.on ? 0 : (game.table.w - def.size.w) / 2)
-        const by = sp?.y ?? (sp?.on ? 0 : (game.table.h - def.size.h) / 2)
+        // 화면에 붙는 것(anchor screen)의 x·y 는 기준점에서 비킨 거리라 기본이 0
+        const screen = def.anchor === 'screen'
+        const bx = sp?.x ?? (sp?.on || screen ? 0 : (game.table.w - def.size.w) / 2)
+        const by = sp?.y ?? (sp?.on || screen ? 0 : (game.table.h - def.size.h) / 2)
         const inst = makeInstance(def, `${def.id}-${n}`, bx + (sp?.on ? 0 : dx), by + (sp?.on ? 0 : dy), owner)
         objects.push(inst)
         if (sp?.on) pending.push({ inst, on: sp.on })

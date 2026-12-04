@@ -494,6 +494,20 @@
           },
           "additionalProperties": false
         },
+        "editable": {
+          "default": true,
+          "description": "플레이어가 고칠 수 있나. false 면 고르기·옮기기·뒤집기·돌리기·고정·숨기기·지우기·숫자 같은 손 명령이 안 먹고 누르기(click 규칙)만 된다. 운영자가 정한 시스템 오브젝트(방 메뉴 등)만 쓴다 — 게임 파일에서는 false 로 둘 수 없다",
+          "type": "boolean"
+        },
+        "anchor": {
+          "default": "grid",
+          "description": "어디에 붙나. grid: 테이블 위 — 스크롤·확대를 따라가고 놓으면 격자에 맞춘다 (대부분). screen: 화면에 고정 — 스크롤·확대와 상관없이 그 자리 (메뉴·점수판). 자리는 spawn.at 기준점에서 x·y pt 만큼. 아직 끌어 옮길 수 없고, 다른 것이 놓일 자리로도 잡히지 않는다",
+          "type": "string",
+          "enum": [
+            "grid",
+            "screen"
+          ]
+        },
         "hit": {
           "default": "auto",
           "description": "누르기·놓기가 걸리는 범위. auto: 지금 면의 첫 그리기 단위 모양대로 — ellipse 는 타원, polygon 은 다각형, pixel 은 칠한 칸만(투명 칸은 아래로 통과), rect·text·image 는 오브젝트 네모. box: 늘 오브젝트 네모. 모양이 작거나 가늘어 누르기 힘들면 box",
@@ -542,12 +556,28 @@
           "type": "object",
           "properties": {
             "x": {
-              "description": "왼쪽 위 x pt (on 이면 생략)",
+              "description": "왼쪽 위 x pt (on 이면 생략). anchor screen 이면 at 기준점에서 오른쪽으로 (기본 0)",
               "type": "number"
             },
             "y": {
-              "description": "왼쪽 위 y pt (on 이면 생략)",
+              "description": "왼쪽 위 y pt (on 이면 생략). anchor screen 이면 at 기준점에서 아래로 (기본 0)",
               "type": "number"
+            },
+            "at": {
+              "default": "top-left",
+              "description": "anchor screen 일 때 기준점. 화면의 그 점에 오브젝트의 같은 점(top 이면 위 가운데)을 맞춘다. grid 면 무시",
+              "type": "string",
+              "enum": [
+                "top-left",
+                "top",
+                "top-right",
+                "left",
+                "center",
+                "right",
+                "bottom-left",
+                "bottom",
+                "bottom-right"
+              ]
             },
             "rot": {
               "default": 0,
@@ -1766,6 +1796,29 @@
           ],
           "additionalProperties": false,
           "description": "게임을 끝낸다. 이후 이벤트는 처리하지 않는다."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "string",
+              "const": "openMenu"
+            },
+            "menu": {
+              "type": "string",
+              "enum": [
+                "load",
+                "leave"
+              ],
+              "description": "띄울 것"
+            }
+          },
+          "required": [
+            "do",
+            "menu"
+          ],
+          "additionalProperties": false,
+          "description": "누른 사람의 화면에 메뉴를 띄운다 — load: 게임 불러오기 · leave: 방 나가기."
         }
       ]
     }

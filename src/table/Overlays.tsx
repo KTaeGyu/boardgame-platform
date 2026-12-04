@@ -137,8 +137,10 @@ export function GameMenu(p: {
   onLeave: () => void
   onLogout: () => void
   onClose: () => void
+  /** 처음 펼칠 칸 (방 메뉴의 «게임 불러오기» 는 load) */
+  start?: 'main' | 'load'
 }) {
-  const [tab, setTab] = useState<'main' | 'load' | 'keys'>('main')
+  const [tab, setTab] = useState<'main' | 'load' | 'keys'>(p.start ?? 'main')
   const [volume, setVolume] = useState(() => Number(localStorage.getItem(VOLUME) ?? 70))
   const [waiting, setWaiting] = useState<Command | null>(null)
 

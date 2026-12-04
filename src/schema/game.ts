@@ -134,6 +134,21 @@ export const ObjectDef = z.strictObject({
     })
     .default({ move: false, pick: false })
     .describe('고정. 정의에 둔 값이 모든 배치의 기본이다 (배치 하나만은 lock 행동으로)'),
+  editable: z
+    .boolean()
+    .default(true)
+    .describe(
+      '플레이어가 고칠 수 있나. false 면 고르기·옮기기·뒤집기·돌리기·고정·숨기기·지우기·숫자 같은 손 명령이 안 먹고 누르기(click 규칙)만 된다. ' +
+        '운영자가 정한 시스템 오브젝트(방 메뉴 등)만 쓴다 — 게임 파일에서는 false 로 둘 수 없다',
+    ),
+  anchor: z
+    .enum(['grid', 'screen'])
+    .default('grid')
+    .describe(
+      '어디에 붙나. grid: 테이블 위 — 스크롤·확대를 따라가고 놓으면 격자에 맞춘다 (대부분). ' +
+        'screen: 화면에 고정 — 스크롤·확대와 상관없이 그 자리 (메뉴·점수판). 자리는 spawn.at 기준점에서 x·y pt 만큼. ' +
+        '아직 끌어 옮길 수 없고, 다른 것이 놓일 자리로도 잡히지 않는다',
+    ),
   hit: z
     .enum(['auto', 'box'])
     .default('auto')
@@ -164,8 +179,12 @@ export const ObjectDef = z.strictObject({
     .describe('그릇일 때 위에 붙은 것을 누가 보나: public 모두 · owner 주인만 앞면, 남은 마지막 면(뒷면)만 보고 못 만짐(손패) · hidden 아무도 못 봄(주머니)'),
   spawn: z
     .strictObject({
-      x: z.number().optional().describe('왼쪽 위 x pt (on 이면 생략)'),
-      y: z.number().optional().describe('왼쪽 위 y pt (on 이면 생략)'),
+      x: z.number().optional().describe('왼쪽 위 x pt (on 이면 생략). anchor screen 이면 at 기준점에서 오른쪽으로 (기본 0)'),
+      y: z.number().optional().describe('왼쪽 위 y pt (on 이면 생략). anchor screen 이면 at 기준점에서 아래로 (기본 0)'),
+      at: z
+        .enum(['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right'])
+        .default('top-left')
+        .describe('anchor screen 일 때 기준점. 화면의 그 점에 오브젝트의 같은 점(top 이면 위 가운데)을 맞춘다. grid 면 무시'),
       rot: z.number().default(0).describe('회전(도, 시계방향)'),
       face: z.int().min(0).default(0).describe('처음 면 (덱의 카드는 뒷면 = 1)'),
       arrange: z

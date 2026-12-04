@@ -119,7 +119,8 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
   const [box, setBox] = useState<{ a: Pt; b: Pt; onEmpty: boolean } | null>(null)
   const [menu, setMenu] = useState<{ x: number; y: number; title?: string; items: MenuItem[] } | null>(null)
   const [drawer, setDrawer] = useState<{ pile: string; query: string } | null>(null)
-  const [gameMenu, setGameMenu] = useState(false)
+  /** Esc 메뉴 — 열렸으면 처음 펼칠 칸 */
+  const [gameMenu, setGameMenu] = useState<false | 'main' | 'load'>(false)
   const [rotStep, setRotStep] = useState<number>(() => Number(localStorage.getItem(ROT_STORE) ?? 90))
   const [keys, bindKey, resetKeys] = useKeyMap()
   const stageRef = useRef<Konva.Stage>(null)
@@ -163,12 +164,29 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     setState(out.state)
     if (out.game) setGame(out.game)
     if (out.logs.length) setLogs((l) => [...l, ...out.logs].slice(-LOG_LINES))
+    // 방 메뉴 버튼(openMenu) — 누른 이 화면에만
+    if (out.ui?.includes('leave')) p.onLeave()
+    else if (out.ui?.includes('load')) setGameMenu('load')
     // 사라진 것 · 고정된 것은 고른 목록에서 뺀다
     const pickable = new Set(out.state.objects.filter((o) => !lockedIn(o)).map((o) => o.iid))
     setSelected((s) => new Set([...s].filter((i) => pickable.has(i))))
   }
+  /** 플레이어가 못 고치는 것 — 시스템 오브젝트(editable false)와 화면에 붙은 것. 누르기(click 규칙)만 된다 */
+  const frozen = (o: Instance) => {
+    const d = defs.get(o.def)!
+    return !d.editable || d.anchor === 'screen'
+  }
   /** 고정됐나 — 고정된 것은 고르지 않는다(누르면 빈 곳처럼) */
-  const lockedIn = (o: Instance) => o.lockMove ?? defs.get(o.def)!.lock.move
+  const lockedIn = (o: Instance) => frozen(o) || (o.lockMove ?? defs.get(o.def)!.lock.move)
+  /** iid 로 — 못 고치는 것의 일부인가 */
+  const frozenId = (iid: string) => {
+    const { state: s, game: g } = live.current
+    const d = indexDefs(g)
+    const r = s.objects.find((o) => o.iid === rootOf(s.objects, d, iid))
+    if (!r) return false
+    const rd = d.get(r.def)!
+    return !rd.editable || rd.anchor === 'screen'
+  }
 
   // ── 마우스 아래 것 ───────────────────────────────────────────
   /** 마우스 바로 아래, 가장 위에 그려진 오브젝트 iid */
@@ -190,6 +208,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     const { game: g, state: s, selected: sel } = live.current
     const h = hovered()
     if (!h) return [...sel]
+    if (frozenId(h)) return []
     const r = rootOf(s.objects, indexDefs(g), h)
     return rootsOf(g, s, [...sel]).includes(r) ? [...sel] : [h]
   }
@@ -219,7 +238,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
           return apply(shuffleCmd(g, s, t, viewer))
         case 'gather': {
           const onto = hovered()
-          if (onto && sel.size) apply(gatherCmd(g, s, [...sel], onto))
+          if (onto && sel.size && !frozenId(onto)) apply(gatherCmd(g, s, [...sel], onto))
           return
         }
         case 'endTurn': {
@@ -239,7 +258,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
       const k = e.key.toLowerCase()
       if (k === 'escape') {
         if (menu) setMenu(null)
-        else setGameMenu((v) => !v)
+        else setGameMenu((v) => (v ? false : 'main'))
         return
       }
       if (gameMenu || e.ctrlKey || e.metaKey || e.altKey) return
@@ -247,7 +266,8 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
         const d = digits.current
         const sel = live.current.selected
         d.buf += k
-        d.target = hovered() ?? (sel.size === 1 ? [...sel][0] : d.target)
+        const h = hovered()
+        d.target = h && frozenId(h) ? null : (h ?? (sel.size === 1 ? [...sel][0] : d.target))
         clearTimeout(d.timer)
         d.timer = window.setTimeout(() => {
           const n = Number(d.buf)
@@ -308,6 +328,8 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
   const openMenu = (x: number, y: number, hit: string | null) => {
     const { game: g, state: s } = live.current
     const d = indexDefs(g)
+    // 못 고치는 것(방 메뉴 등) 위에서는 메뉴를 열지 않는다
+    if (hit && frozenId(hit)) return
     const at = toWorld({ x, y })
     // 보드(바탕판) 위는 빈 곳으로 친다 — 테이블 전체를 덮는 일이 많다
     const hitDef = hit ? d.get(s.objects.find((o) => o.iid === rootOf(s.objects, d, hit))!.def)! : null
@@ -366,7 +388,8 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     const h = hovered()
     if (h) {
       const r = state.objects.find((o) => o.iid === rootOf(state.objects, defs, h))!
-      if (!lockedIn(r)) return
+      // 화면에 붙은 것(방 메뉴) 위에서는 상자를 시작하지 않는다
+      if (!lockedIn(r) || defs.get(r.def)!.anchor === 'screen') return
     }
     const pt = e.target.getStage()!.getPointerPosition()!
     const w = toWorld(pt)
@@ -544,7 +567,19 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     return <div className="notice">📱 화면을 가로로 돌려 주세요</div>
   }
 
-  const top = childrenOf(state.objects, null, defs)
+  const roots = childrenOf(state.objects, null, defs)
+  const top = roots.filter((o) => defs.get(o.def)!.anchor !== 'screen')
+  const pinned = roots.filter((o) => defs.get(o.def)!.anchor === 'screen')
+  // 화면에 붙은 것의 배율 — 확대와 상관없이 화면 너비에만 맞춘다 (1920 기준, 너무 작거나 크지 않게)
+  const ui = Math.min(1.25, Math.max(0.6, vp.w / 1920))
+  /** 화면에 붙은 것의 왼쪽 위 (화면 px) — 화면의 기준점에 오브젝트의 같은 점을 맞추고 spawn x·y 만큼 비킨다 */
+  const pinAt = (o: Instance) => {
+    const at = defs.get(o.def)!.spawn?.at ?? 'top-left'
+    const fx = at.endsWith('left') ? 0 : at.endsWith('right') ? 1 : 0.5
+    const fy = at.startsWith('top') ? 0 : at.startsWith('bottom') ? 1 : 0.5
+    const sz = sizeOf(o, defs)
+    return { x: fx * (vp.w - sz.w * ui) + o.x * ui, y: fy * (vp.h - sz.h * ui) + o.y * ui }
+  }
   const drawerPile = drawer && state.objects.find((o) => o.iid === drawer.pile)
 
   return (
@@ -596,6 +631,16 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
               />
             )}
           </Layer>
+          {/* 화면에 붙은 것 — 카메라(스크롤·확대)를 되돌려 화면 좌표로 그린다 */}
+          <Layer>
+            <Group x={-cam.x / cam.s} y={-cam.y / cam.s} scaleX={1 / cam.s} scaleY={1 / cam.s}>
+              {pinned.map((o) => (
+                <Group key={o.iid} {...pinAt(o)} scaleX={ui} scaleY={ui}>
+                  {renderObj({ ...o, x: 0, y: 0 }, pinned)}
+                </Group>
+              ))}
+            </Group>
+          </Layer>
         </Stage>
       </div>
 
@@ -646,6 +691,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
       )}
       {gameMenu && (
         <GameMenu
+          start={gameMenu}
           games={p.games}
           keys={keys}
           onBind={bindKey}

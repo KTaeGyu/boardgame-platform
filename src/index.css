@@ -760,3 +760,9 @@ button.danger:not(.link) {
 .menu.start .tile {
   min-height: 180px;
 }
+/* 방 — 가운데 위는 시스템 메뉴 자리라 방 코드·시점은 왼쪽 위로 */
+.topbar.room-bar {
+  left: 12px;
+  transform: none;
+  align-items: center;
+}
