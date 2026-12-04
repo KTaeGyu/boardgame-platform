@@ -1,7 +1,7 @@
 /**
  * 메인 화면 — 로그인 뒤 첫 화면. 게임 타이틀 화면처럼 배경 위 가운데에 모은다.
- * 위: 제목 · 그림 / 아래: 방 찾기 · 방 만들기 · 게임 만들기 · 옵션 · 나가기.
- * 게임은 방 안에서 고른다.
+ * 위: 제목 · 그림 / 아래: 게임 시작 · 게임 만들기 · 옵션 · 나가기.
+ * «게임 시작» 은 창을 띄워 방 찾기 · 방 만들기를 고른다(방 찾기가 생기면 방 목록 화면으로). 게임은 방 안에서 고른다.
  * 방 찾기·게임 만들기는 아직 없다(멀티플레이 · 게임 등록 단계에서).
  */
 import { useState } from 'react'
@@ -21,7 +21,7 @@ function newRoomCode(): string {
 
 export function Lobby({ session }: { session: Session }) {
   const nav = useNavigate()
-  const [dialog, setDialog] = useState<'options' | 'exit' | null>(null)
+  const [dialog, setDialog] = useState<'start' | 'options' | 'exit' | null>(null)
   const author = canAuthor(session.role)
   const makeNote = session.role === 'guest' ? '회원만' : author ? '준비 중' : '권한 필요'
 
@@ -39,11 +39,8 @@ export function Lobby({ session }: { session: Session }) {
         </div>
 
         <nav className="title-menu">
-          <button disabled>
-            방 찾기 <small>준비 중</small>
-          </button>
-          <button className="primary" onClick={() => nav(`/room/${newRoomCode()}`)}>
-            방 만들기
+          <button className="primary" onClick={() => setDialog('start')}>
+            게임 시작
           </button>
           <button disabled>
             게임 만들기 <small>{makeNote}</small>
@@ -53,6 +50,28 @@ export function Lobby({ session }: { session: Session }) {
         </nav>
       </div>
 
+      {dialog === 'start' && (
+        <div className="menu-veil" onPointerDown={() => setDialog(null)}>
+          <div className="menu start" onPointerDown={(e) => e.stopPropagation()}>
+            <h2>게임 시작</h2>
+            <div className="choices">
+              <button className="tile" disabled>
+                <span className="icon">🔍</span>
+                <b>방 찾기</b>
+                <small>준비 중이에요</small>
+              </button>
+              <button className="tile" onClick={() => nav(`/room/${newRoomCode()}`)}>
+                <span className="icon">🎲</span>
+                <b>방 만들기</b>
+                <small>방을 만들고 안에서 게임을 골라요</small>
+              </button>
+            </div>
+            <button className="ghost" onClick={() => setDialog(null)}>
+              닫기
+            </button>
+          </div>
+        </div>
+      )}
       {dialog === 'options' && <Options session={session} onClose={() => setDialog(null)} />}
       {dialog === 'exit' && (
         <div className="menu-veil" onPointerDown={() => setDialog(null)}>

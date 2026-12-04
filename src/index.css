@@ -768,3 +768,15 @@ button.danger:not(.link) {
   align-self: flex-end;
   margin-top: 8px;
 }
+.menu.start {
+  width: min(560px, 92vw);
+  gap: 16px;
+}
+.menu.start .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.menu.start .tile {
+  min-height: 180px;
+}
