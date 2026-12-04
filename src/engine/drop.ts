@@ -8,6 +8,7 @@
  * 이벤트(land·drop)까지 돌리려면 `rules.ts` 의 `playerDrop` 을 쓴다.
  */
 import type { Game } from '../schema/game.ts'
+import { screenAnchor } from './anchor.ts'
 import { apply, invert, placement, rotationOf } from './geometry.ts'
 import { hitRegion, inHit } from './hit.ts'
 import { isCardLike, normalize, placeCard, rootOf } from './piles.ts'
@@ -44,7 +45,7 @@ export function findDropTarget(game: Game, state: State, iid: string, point: [nu
     const inst = objs.find((i) => i.iid === cand)!
     const def = defs.get(inst.def)!
     // 화면에 붙은 것은 테이블 좌표가 없다 — 놓일 자리가 아니다
-    if (def.lock.pick || def.anchor === 'screen' || !seenBy(objs, defs, cand, null).visible) continue
+    if (def.lock.pick || screenAnchor(def) || !seenBy(objs, defs, cand, null).visible) continue
     if (def.accepts && !def.accepts.some((c) => myClasses.includes(c))) continue
     const [lx, ly] = apply(invert(worldMatrix(objs, cand)), point[0], point[1])
     if (inHit(hitRegion(def, inst.face, sizeOf(inst, defs)), lx, ly)) return cand
@@ -64,7 +65,7 @@ export function drop(game: Game, state: State, iid: string, pose: WorldPose, poi
   const me = objs.find((i) => i.iid === iid)
   if (!me) return { state, target: null }
   const def = defs.get(me.def)!
-  if (def.anchor === 'screen') return { state, target: null }
+  if (screenAnchor(def)) return { state, target: null }
   const ms = sizeOf(me, defs)
   const at = point ?? apply(placement(pose.x, pose.y, pose.rot), ms.w / 2, ms.h / 2)
   let target = findDropTarget(game, state, iid, at)

@@ -10,7 +10,7 @@ import { HERO } from '../auth/Showcase.tsx'
 import { canAuthor, logout, setNickname, type Session } from '../auth/session.ts'
 import { LeaveDialog } from './UserBar.tsx'
 
-const ROLE: Record<Session['role'], string> = { owner: '운영자', dev: '개발자', player: '플레이어', guest: '게스트' }
+const ROLE: Record<Session['role'], string> = { admin: '관리자', dev: '개발자', player: '플레이어', guest: '게스트' }
 const VOLUME = 'bgp:volume'
 
 /** 방 코드 — 헷갈리는 글자(0·O·1·I·L)를 뺀 6자 */

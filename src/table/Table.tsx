@@ -39,6 +39,7 @@ import { endTurnBy, playerClick, playerDrop, startGame, type Outcome } from '../
 import { childrenOf, indexDefs, sizeOf, worldMatrix, type Instance, type State } from '../engine/state.ts'
 import { seenBy } from '../engine/view.ts'
 import type { Game } from '../schema/game.ts'
+import { screenAnchor } from '../engine/anchor.ts'
 import { useKeyMap, type Command } from './keys.ts'
 import { ContextMenu, GameMenu, SearchDrawer, type MenuItem } from './Overlays.tsx'
 import { FONT, FONT_NAME, HitNode, ShapeNode } from './shapes.tsx'
@@ -174,7 +175,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
   /** 플레이어가 못 고치는 것 — 시스템 오브젝트(editable false)와 화면에 붙은 것. 누르기(click 규칙)만 된다 */
   const frozen = (o: Instance) => {
     const d = defs.get(o.def)!
-    return !d.editable || d.anchor === 'screen'
+    return !d.editable || screenAnchor(d) !== null
   }
   /** 고정됐나 — 고정된 것은 고르지 않는다(누르면 빈 곳처럼) */
   const lockedIn = (o: Instance) => frozen(o) || (o.lockMove ?? defs.get(o.def)!.lock.move)
@@ -185,7 +186,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     const r = s.objects.find((o) => o.iid === rootOf(s.objects, d, iid))
     if (!r) return false
     const rd = d.get(r.def)!
-    return !rd.editable || rd.anchor === 'screen'
+    return !rd.editable || screenAnchor(rd) !== null
   }
 
   // ── 마우스 아래 것 ───────────────────────────────────────────
@@ -389,7 +390,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     if (h) {
       const r = state.objects.find((o) => o.iid === rootOf(state.objects, defs, h))!
       // 화면에 붙은 것(방 메뉴) 위에서는 상자를 시작하지 않는다
-      if (!lockedIn(r) || defs.get(r.def)!.anchor === 'screen') return
+      if (!lockedIn(r) || screenAnchor(defs.get(r.def)!)) return
     }
     const pt = e.target.getStage()!.getPointerPosition()!
     const w = toWorld(pt)
@@ -568,17 +569,19 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
   }
 
   const roots = childrenOf(state.objects, null, defs)
-  const top = roots.filter((o) => defs.get(o.def)!.anchor !== 'screen')
-  const pinned = roots.filter((o) => defs.get(o.def)!.anchor === 'screen')
+  const top = roots.filter((o) => !screenAnchor(defs.get(o.def)!))
+  const pinned = roots.filter((o) => screenAnchor(defs.get(o.def)!))
   // 화면에 붙은 것의 배율 — 확대와 상관없이 화면 너비에만 맞춘다 (1920 기준, 너무 작거나 크지 않게)
   const ui = Math.min(1.25, Math.max(0.6, vp.w / 1920))
-  /** 화면에 붙은 것의 왼쪽 위 (화면 px) — 화면의 기준점에 오브젝트의 같은 점을 맞추고 spawn x·y 만큼 비킨다 */
+  /** 화면에 붙은 것의 왼쪽 위 (화면 px) — CSS absolute 처럼: 가장자리에서 떨어뜨리고, 한 축에 둘 다 없으면 가운데. 그다음 x·y 만큼 민다 */
   const pinAt = (o: Instance) => {
-    const at = defs.get(o.def)!.spawn?.at ?? 'top-left'
-    const fx = at.endsWith('left') ? 0 : at.endsWith('right') ? 1 : 0.5
-    const fy = at.startsWith('top') ? 0 : at.startsWith('bottom') ? 1 : 0.5
+    const a = screenAnchor(defs.get(o.def)!)!
     const sz = sizeOf(o, defs)
-    return { x: fx * (vp.w - sz.w * ui) + o.x * ui, y: fy * (vp.h - sz.h * ui) + o.y * ui }
+    const w = sz.w * ui
+    const h = sz.h * ui
+    const x = a.left !== undefined ? a.left * ui : a.right !== undefined ? vp.w - w - a.right * ui : (vp.w - w) / 2
+    const y = a.top !== undefined ? a.top * ui : a.bottom !== undefined ? vp.h - h - a.bottom * ui : (vp.h - h) / 2
+    return { x: x + a.x * ui, y: y + a.y * ui }
   }
   const drawerPile = drawer && state.objects.find((o) => o.iid === drawer.pile)
 

@@ -1,7 +1,7 @@
 /**
- * 시스템 오브젝트 — 방에 들어오면(만들든 참가하든) 어떤 게임이 깔려도 늘 있는 것. 운영자가 정한다.
- * 플레이어는 고칠 수 없고(editable: false) 화면에 붙어 있다(anchor: screen).
- * 게임 파일은 `sys_` 이름과 editable: false 를 쓸 수 없다(`parseGame` 이 막는다).
+ * 시스템 오브젝트 — 방에 들어오면(만들든 참가하든) 어떤 게임이 깔려도 늘 있는 것. 관리자(admin)가 정한다.
+ * 플레이어는 고칠 수 없고(editable: false) 화면에 붙어 있다(anchor: { top, … }).
+ * 관리자가 아닌 사람의 게임은 `sys_` 이름과 editable: false 를 쓸 수 없다(`parseGame` 이 막는다).
  */
 import { parseGame } from '../engine/parse.ts'
 import type { Game } from '../schema/game.ts'
@@ -21,8 +21,7 @@ const button = (id: string, name: string, x: number, menu: 'load' | 'leave') => 
   ],
   layer: 1000,
   editable: false,
-  anchor: 'screen',
-  spawn: { at: 'top', x, y: 10 },
+  anchor: { top: 10, x },
   on: [{ event: 'click', do: [{ do: 'openMenu', menu }] }],
 })
 
@@ -34,7 +33,7 @@ const SYSTEM_OBJECTS = (() => {
       name: '시스템',
       objects: [button('sys_menu_load', '게임 불러오기', -80, 'load'), button('sys_menu_leave', '나가기', 80, 'leave')],
     },
-    { system: true },
+    { admin: true },
   )
   if (!r.ok) throw new Error(r.error)
   return r.game.objects.filter((o) => o.id.startsWith('sys_'))

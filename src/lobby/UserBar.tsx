@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { deleteAccount, logout, setNickname, type Session } from '../auth/session.ts'
 
-const ROLE: Record<Session['role'], string> = { owner: '운영자', dev: '개발자', player: '플레이어', guest: '게스트' }
+const ROLE: Record<Session['role'], string> = { admin: '관리자', dev: '개발자', player: '플레이어', guest: '게스트' }
 
 export function UserBar({ session, left }: { session: Session; left?: React.ReactNode }) {
   const [editing, setEditing] = useState<string | null>(null)

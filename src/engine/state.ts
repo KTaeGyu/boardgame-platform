@@ -7,6 +7,7 @@
  */
 import type { PropValue } from '../schema/common.ts'
 import type { Game, ObjectDef } from '../schema/game.ts'
+import { screenAnchor } from './anchor.ts'
 import { IDENTITY, multiply, placement, type Mat } from './geometry.ts'
 
 /** 테이블 위 오브젝트 하나 */
@@ -120,10 +121,10 @@ export function spawn(game: Game, seed: number): State {
         const arrange = sp?.arrange ?? 'stack'
         const dx = arrange === 'row' ? g * (def.size.w + ROW_GAP) : g * STACK_OFFSET
         const dy = arrange === 'row' ? 0 : g * STACK_OFFSET
-        // 화면에 붙는 것(anchor screen)의 x·y 는 기준점에서 비킨 거리라 기본이 0
-        const screen = def.anchor === 'screen'
-        const bx = sp?.x ?? (sp?.on || screen ? 0 : (game.table.w - def.size.w) / 2)
-        const by = sp?.y ?? (sp?.on || screen ? 0 : (game.table.h - def.size.h) / 2)
+        // 화면에 고정한 것은 자리를 anchor 가 정한다 — x·y 는 0
+        const screen = screenAnchor(def) !== null
+        const bx = screen ? 0 : (sp?.x ?? (sp?.on ? 0 : (game.table.w - def.size.w) / 2))
+        const by = screen ? 0 : (sp?.y ?? (sp?.on ? 0 : (game.table.h - def.size.h) / 2))
         const inst = makeInstance(def, `${def.id}-${n}`, bx + (sp?.on ? 0 : dx), by + (sp?.on ? 0 : dy), owner)
         objects.push(inst)
         if (sp?.on) pending.push({ inst, on: sp.on })

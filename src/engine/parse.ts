@@ -36,16 +36,17 @@ export const SYSTEM_PREFIX = 'sys_'
 
 /**
  * 게임 JSON 하나를 읽는다. 실패하면 사람이 읽는 오류 글을 돌려준다
- * @param opts.system 운영자가 정한 시스템 오브젝트를 읽을 때만 — `editable: false` 와 `sys_` 이름을 허락한다
+ * @param opts.admin 관리자(admin 역할)가 만든 것을 읽을 때만 — `editable: false` 와 `sys_` 이름을 허락한다.
+ *   방 시스템 메뉴(`room/system.ts`)가 그렇고, DB 게임이 생기면 올린 사람이 admin 인 게임도 그렇게 읽는다. dev 의 게임은 안 된다
  */
-export function parseGame(raw: unknown, opts: { system?: boolean } = {}): ParseResult {
+export function parseGame(raw: unknown, opts: { admin?: boolean } = {}): ParseResult {
   const objs = (raw as { objects?: unknown })?.objects
-  if (Array.isArray(objs) && !opts.system) {
+  if (Array.isArray(objs) && !opts.admin) {
     const bad = objs.flatMap((o, i) => {
       const x = o as { id?: unknown; editable?: unknown }
       const out: string[] = []
-      if (x?.editable === false) out.push(`objects[${i}].editable — false 는 운영자가 정한 시스템 오브젝트만 쓴다`)
-      if (typeof x?.id === 'string' && x.id.startsWith(SYSTEM_PREFIX)) out.push(`objects[${i}].id "${x.id}" — ${SYSTEM_PREFIX} 로 시작하는 이름은 시스템 오브젝트 몫이다`)
+      if (x?.editable === false) out.push(`objects[${i}].editable — false 는 관리자만 쓴다`)
+      if (typeof x?.id === 'string' && x.id.startsWith(SYSTEM_PREFIX)) out.push(`objects[${i}].id "${x.id}" — ${SYSTEM_PREFIX} 로 시작하는 이름은 관리자의 시스템 오브젝트 몫이다`)
       return out
     })
     if (bad.length) return { ok: false, error: bad.join('\n') }

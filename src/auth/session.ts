@@ -4,9 +4,9 @@
  *
  * - 가입은 약관·처리방침·만 14세 동의가 있어야 된다(DB 가 거절). 동의한 판이 지금 판과 다르면 `needsConsent` — 화면이 다시 묻는다
  *
- * - 역할(role)은 DB `profiles.role` 에서 읽는다. 바꾸는 것은 SQL Editor 에서만 (`supabase/snippets/make_owner.sql`)
+ * - 역할(role)은 DB `profiles.role` 에서 읽는다. 바꾸는 것은 SQL Editor 에서만 (`supabase/snippets/make_admin.sql`)
  * - 기본 로그인은 탭(창)마다 따로이고, 2시간 동안 아무것도 안 하면 풀린다. «로그인 유지» 면 로그아웃할 때까지 (`lib/supabase.ts`)
- * - `.env.local` 이 없으면(Supabase 없음) 예전 더미로 돈다: 아무 값으로나 owner 로 들어간다
+ * - `.env.local` 이 없으면(Supabase 없음) 예전 더미로 돈다: 아무 값으로나 admin 으로 들어간다
  * - 나중에: 더 갱 계정(id + scrypt 해시)을 첫 로그인 때 대조해 새 계정으로 옮긴다
  */
 import type { User } from '@supabase/supabase-js'
@@ -16,12 +16,12 @@ import { authMode, setAuthMode, supabase } from '../lib/supabase.ts'
 
 /**
  * 역할.
- * - `owner`: 오브젝트·게임 등록 가능 (나)
- * - `dev`: 개발권한을 받은 사람 — 등록 가능
+ * - `admin`: 관리자 — 나 하나. 게임 등록 + 시스템 오브젝트(`editable: false` · `sys_` 이름)
+ * - `dev`: 개발권한을 받은 사람 — 게임 등록만
  * - `player`: 가입한 플레이어
  * - `guest`: 가입 없이 입장
  */
-export type Role = 'owner' | 'dev' | 'player' | 'guest'
+export type Role = 'admin' | 'dev' | 'player' | 'guest'
 
 /** 지금 창의 로그인. needsConsent: 약관·처리방침이 바뀌어 다시 동의해야 한다 (게스트는 늘 false) */
 export type Session = { id: string; nickname: string; role: Role; needsConsent: boolean }
@@ -95,7 +95,7 @@ if (supabase) {
 
 /** 등록(오브젝트·게임 만들기)을 할 수 있는 역할인가 */
 export function canAuthor(role: Role): boolean {
-  return role === 'owner' || role === 'dev'
+  return role === 'admin' || role === 'dev'
 }
 
 /** Supabase 오류 글 → 사람이 읽는 글 */
@@ -116,7 +116,7 @@ function say(msg: string): string {
 /** 로그인. 실패하면 사람이 읽는 글을 돌려준다 */
 export async function signIn(email: string, password: string, captchaToken?: string, remember = false): Promise<string | null> {
   setAuthMode(remember)
-  if (!supabase) return put({ id: 'owner', nickname: '나', role: 'owner', needsConsent: false }), null
+  if (!supabase) return put({ id: 'admin', nickname: '나', role: 'admin', needsConsent: false }), null
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken } })
   return error ? say(error.message) : null
 }
@@ -127,7 +127,7 @@ export async function signIn(email: string, password: string, captchaToken?: str
  */
 export async function signUp(email: string, password: string, nickname: string, captchaToken?: string, remember = false): Promise<string | null> {
   setAuthMode(remember)
-  if (!supabase) return put({ id: 'owner', nickname: nickname || '나', role: 'owner', needsConsent: false }), null
+  if (!supabase) return put({ id: 'admin', nickname: nickname || '나', role: 'admin', needsConsent: false }), null
   const meta: Record<string, unknown> = { terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION, age14: true }
   if (nickname.trim()) meta.nickname = nickname.trim()
   const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: meta, captchaToken } })

@@ -35,7 +35,7 @@
 | `src/engine/drop.ts` · `state.ts` · `geometry.ts` | 놓기·sticky·layout·난수·좌표 — 순수 계산 |
 | `src/engine/hit.ts` | 판정 모양 — 화면의 누르기와 엔진의 놓기가 같은 모양으로 잰다 |
 | `src/table/` | Konva 테이블 화면 — `Table.tsx` 카메라·고르기·끌기·단축키 · `Overlays.tsx` 우클릭 메뉴·검색 드로어·Esc 메뉴 · `keys.ts` 단축키 표 |
-| `src/auth/` | 로그인 — Supabase Auth(이메일+비밀번호 · 게스트=익명). 역할은 `profiles.role`, 바꾸는 것은 `supabase/snippets/make_owner.sql` 로만. 기본 로그인은 탭마다 따로 · 2시간 쉬면 로그아웃, «로그인 유지» 면 로그아웃할 때까지(`lib/supabase.ts` 의 탭별 저장 자리). 로그아웃은 이 브라우저만. `.env.local` 이 없으면 더미 |
+| `src/auth/` | 로그인 — Supabase Auth(이메일+비밀번호 · 게스트=익명). 역할은 `profiles.role`, 바꾸는 것은 `supabase/snippets/make_admin.sql` 로만. 역할은 `admin`(관리자 — 나 하나, 시스템 오브젝트까지) · `dev`(게임 등록만) · `player` · `guest`. 기본 로그인은 탭마다 따로 · 2시간 쉬면 로그아웃, «로그인 유지» 면 로그아웃할 때까지(`lib/supabase.ts` 의 탭별 저장 자리). 로그아웃은 이 브라우저만. `.env.local` 이 없으면 더미 |
 | `src/lib/supabase.ts` | Supabase 연결 하나 (`.env.local` 의 공개 키). `checkDb()` 는 연결·표 확인용(화면에는 안 띄운다) |
 | `supabase/migrations/` | DB SQL — 번호 순서로 **사용자가** 대시보드 SQL Editor 에서 실행한다. 이미 돌린 파일은 고치지 않고 새 번호로 더한다. 새 표는 GRANT 를 함께 (이 프로젝트는 저절로 안 열린다) |
 | `games/` | 게임 정의 JSON |
@@ -47,8 +47,8 @@
 - **상태를 바꾸는 길은 Runtime 하나.** 내장 행동은 `Runtime` 말고는 만지지 않는다. 난수는 상태의 씨앗으로만 — 화면마다 결과가 갈라지면 안 된다
 - **기본 필드는 엄격, 사용자 확장은 자유.** 기본 필드에 모르는 키는 오류(AI 오타 방지). 사용자가 늘리는 자리는 `props`·`classes`·`actions`
 - **화면은 웹사이트가 아니라 게임처럼.** 웹게임이지만 UI/UX 는 게임을 따른다 — 메인 화면은 타이틀 화면(배경 위 가운데에 제목·그림, 아래에 세로 버튼: 게임 시작·게임 만들기·옵션·나가기, 게임 시작은 방 찾기·방 만들기를 고르는 창), 별명·볼륨·탈퇴는 옵션 창에, 단축키, 도움말은 (?) 에. PC 는 가로폭 제한 없이 화면을 넓게 쓴다
-- **시스템 오브젝트:** 방에 들어오면 어떤 게임이든 `src/room/system.ts` 의 것이 더해진다(지금은 화면 위 가운데 메뉴: 게임 불러오기 | 나가기 → `openMenu` 행동). `editable: false`(플레이어가 못 고침, 누르기만)와 `sys_` 이름은 운영자 몫이라 게임 파일에서는 `parseGame` 이 막는다
-- **`anchor`:** `grid` 테이블 위(기본) · `screen` 화면에 고정 — `spawn.at` 기준점에서 x·y pt, 배율은 화면 너비(1920 기준)에만 맞춘다. screen 은 아직 끌 수 없고 놓일 자리도 아니다
+- **시스템 오브젝트:** 방에 들어오면 어떤 게임이든 `src/room/system.ts` 의 것이 더해진다(지금은 화면 위 가운데 메뉴: 게임 불러오기 | 나가기 → `openMenu` 행동). `editable: false`(플레이어가 못 고침, 누르기만)와 `sys_` 이름은 관리자(admin) 몫이라 `parseGame` 이 막는다 — `{ admin: true }` 로 읽을 때만 허락. DB 게임이 생기면 올린 사람이 admin 인 게임만 그렇게 읽는다
+- **`anchor`:** `"grid"` 테이블 위(기본) · `{ top, right, bottom, left, x, y }` 화면에 고정 — CSS absolute 처럼 가장자리에서 pt, 한 축에 둘 다 없으면 가운데, x·y 는 더 미는 값. 판별은 `engine/anchor.ts` 의 `screenAnchor`(schema 에 두면 순환 import), 배율은 화면 너비(1920 기준)에만 맞춘다. screen 은 아직 끌 수 없고 놓일 자리도 아니다
 - 주소: `/` 메인 화면 · `/room/<코드>` 방(격자만 깔린 빈 테이블로 시작, Esc → 게임 불러오기). 새 화면은 `App.tsx` 의 Routes 에 더한다
 - **테이블 좌표(pt)는 모든 사람에게 같다.** 화면 크기에 반응하는 것은 개인 영역(손패·HUD)에만 둔다
 - 엔진(`src/engine`)은 DOM·Konva 를 import 하지 않는다 — node 스크립트와 테스트가 그대로 부른다. 같은 이유로 import 경로에 `.ts` 를 붙인다
@@ -62,7 +62,7 @@
 - 보안 헤더: `public/_headers`(CSP 등). `npm run preview` 가 같은 헤더로 뜨니 거기서 확인한다(`npm run dev` 에는 안 붙는다). **새 외부 주소를 쓰면 CSP 에 더한다** — 빠뜨리면 브라우저가 조용히 막는다
 - **가입 동의:** 약관·처리방침·만 14세(`src/legal/texts.ts`). 동의 없는 가입은 DB 가 거절한다. 문구를 바꾸면 판(`TERMS_VERSION`·`PRIVACY_VERSION`)을 올리고 같은 값으로 `legal_current()` 를 고치는 migration 을 더한다 — 그러면 로그인 때 다시 묻고, 다시 동의할 때까지 등록 권한이 막힌다
 - 게스트(익명)는 플레이만 — 등록 권한은 DB(`can_author`)가 막는다
-- **탈퇴해도 올린 게임은 남는다** — `delete_account` 가 게임의 author 를 가장 먼저 owner 가 된 운영자로 넘기고 계정만 지운다(0007). author 는 화면(API)으로는 못 바꾸고 DB 소유자(탈퇴 함수 · SQL Editor)만 바꾼다
+- **탈퇴해도 올린 게임은 남는다** — `delete_account` 가 게임의 author 를 관리자(admin)로 넘기고 계정만 지운다(0007). author 는 화면(API)으로는 못 바꾸고 DB 소유자(탈퇴 함수 · SQL Editor)만 바꾼다
 - 배포: Cloudflare Workers — https://boardgame-platform.gyutae.workers.dev (2026-12-03~). `main` push 가 곧 배포. `wrangler.jsonc` 가 `dist` 를 정적으로 올린다. `VITE_*` 는 대시보드 Build variables 에. Supabase Auth 의 Site URL 이 이 주소다
 - **공개 저장소다.** 값은 `.env.local` 에만(틀은 `.env.example`). 받은 뒤 한 번 `git config core.hooksPath scripts/hooks` — 비밀 파일·키 모양이 커밋에 섞이면 `pre-commit` 이 막는다
 
