@@ -51,9 +51,20 @@ export function LoginPage() {
             else void run(() => signIn(email, password, token ?? undefined))
           }}
         >
-          <input type="email" autoComplete="email" placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            type="email"
+            id="email"
+            name="email"
+            autoComplete="username"
+            placeholder="이메일"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
           <input
             type="password"
+            id="password"
+            name="password"
             autoComplete="current-password"
             placeholder="비밀번호 (8자 이상)"
             minLength={8}
