@@ -573,12 +573,12 @@ body {
   padding: 2px 10px;
 }
 .room-code {
-  font-size: 18px;
-  color: #ccc;
-}
-.room-code b {
-  letter-spacing: 0.15em;
+  margin: 4px 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
   color: #fff;
+  user-select: all;
 }
 
 /* 큰 카드 */
@@ -760,7 +760,7 @@ button.danger:not(.link) {
 .menu.start .tile {
   min-height: 180px;
 }
-/* 방 — 가운데 위는 시스템 메뉴 자리라 방 코드·시점은 왼쪽 위로 */
+/* 방 — 가운데 위는 시스템 메뉴 자리라 시점 버튼은 왼쪽 위로 */
 .topbar.room-bar {
   left: 12px;
   transform: none;

@@ -81,8 +81,8 @@ export type Runtime = {
   ui(request: UiRequest): void
 }
 
-/** 화면에 보내는 요청 — load: 게임 불러오기 창 · leave: 방 나가기 */
-export type UiRequest = 'load' | 'leave'
+/** 화면에 보내는 요청 — load: 게임 불러오기 창 · code: 방 코드 복사 · leave: 방 나가기 */
+export type UiRequest = 'load' | 'code' | 'leave'
 
 /** 설명서에서 행동을 묶는 분류 */
 export type ActionGroup = '흐름' | '값' | '오브젝트' | '모으기·섞기' | '게임'
@@ -613,9 +613,9 @@ const endTurn = defineAction({
 const openMenu = defineAction({
   name: 'openMenu',
   group: '게임',
-  summary: '누른 사람의 화면에 메뉴를 띄운다 — load: 게임 불러오기 · leave: 방 나가기.',
+  summary: '누른 사람의 화면에 메뉴를 띄운다 — load: 게임 불러오기 · code: 방 코드 복사 · leave: 방 나가기.',
   notes: '상태는 바뀌지 않고 그 화면에만 일어난다. 방 위쪽 메뉴의 버튼이 이것을 쓴다.',
-  params: { menu: z.enum(['load', 'leave']).describe('띄울 것') },
+  params: { menu: z.enum(['load', 'code', 'leave']).describe('띄울 것') },
   example: { do: 'openMenu', menu: 'load' },
   run: (a, rt) => rt.ui(a.menu),
 })

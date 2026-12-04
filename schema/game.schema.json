@@ -1826,6 +1826,7 @@
               "type": "string",
               "enum": [
                 "load",
+                "code",
                 "leave"
               ],
               "description": "띄울 것"
@@ -1836,7 +1837,7 @@
             "menu"
           ],
           "additionalProperties": false,
-          "description": "누른 사람의 화면에 메뉴를 띄운다 — load: 게임 불러오기 · leave: 방 나가기."
+          "description": "누른 사람의 화면에 메뉴를 띄운다 — load: 게임 불러오기 · code: 방 코드 복사 · leave: 방 나가기."
         }
       ]
     }

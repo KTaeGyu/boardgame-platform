@@ -107,7 +107,7 @@ function clampCam(c: Cam, vp: Size, table: Size): Cam {
  * @param viewer 이 화면을 보는 플레이어 번호(1부터) — 손패 앞면·뒷면과 「행동한 사람」이 이것으로 정해진다
  * @param games Esc → 게임 불러오기 목록
  */
-export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g: Game) => void; onLeave: () => void; onLogout: () => void }) {
+export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g: Game) => void; onCode: () => void; onLeave: () => void; onLogout: () => void }) {
   const { viewer } = p
   const vp = useViewport()
   // 빈 곳 우클릭 → 새 오브젝트 로 정의가 늘 수 있어서 게임도 상태로 든다
@@ -168,6 +168,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     // 방 메뉴 버튼(openMenu) — 누른 이 화면에만
     if (out.ui?.includes('leave')) p.onLeave()
     else if (out.ui?.includes('load')) setGameMenu('load')
+    else if (out.ui?.includes('code')) p.onCode()
     // 사라진 것 · 고정된 것은 고른 목록에서 뺀다
     const pickable = new Set(out.state.objects.filter((o) => !lockedIn(o)).map((o) => o.iid))
     setSelected((s) => new Set([...s].filter((i) => pickable.has(i))))

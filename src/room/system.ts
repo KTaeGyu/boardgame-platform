@@ -6,7 +6,7 @@
 import { parseGame } from '../engine/parse.ts'
 import type { Game } from '../schema/game.ts'
 
-const button = (id: string, name: string, x: number, menu: 'load' | 'leave') => ({
+const button = (id: string, name: string, x: number, menu: 'load' | 'code' | 'leave') => ({
   id,
   name,
   classes: ['button', 'system'],
@@ -25,13 +25,17 @@ const button = (id: string, name: string, x: number, menu: 'load' | 'leave') => 
   on: [{ event: 'click', do: [{ do: 'openMenu', menu }] }],
 })
 
-/** 화면 위 가운데 메뉴: 게임 불러오기 | 나가기 */
+/** 화면 위 가운데 메뉴: 게임 불러오기 | 방 코드 | 나가기 */
 const SYSTEM_OBJECTS = (() => {
   const r = parseGame(
     {
       id: 'system',
       name: '시스템',
-      objects: [button('sys_menu_load', '게임 불러오기', -80, 'load'), button('sys_menu_leave', '나가기', 80, 'leave')],
+      objects: [
+        button('sys_menu_load', '게임 불러오기', -160, 'load'),
+        button('sys_menu_code', '방 코드', 0, 'code'),
+        button('sys_menu_leave', '나가기', 160, 'leave'),
+      ],
     },
     { admin: true },
   )

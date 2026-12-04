@@ -613,11 +613,11 @@ face 를 주면 옮긴 것의 면을 그것으로 정한다 (덱은 뒷면, 손�
 {"do":"endGame","message":"{self.name} 파괴 — 승리!","winner":{"field":"actor","of":"$game"}}
 ```
 
-#### `openMenu` — 누른 사람의 화면에 메뉴를 띄운다 — load: 게임 불러오기 · leave: 방 나가기.
+#### `openMenu` — 누른 사람의 화면에 메뉴를 띄운다 — load: 게임 불러오기 · code: 방 코드 복사 · leave: 방 나가기.
 상태는 바뀌지 않고 그 화면에만 일어난다. 방 위쪽 메뉴의 버튼이 이것을 쓴다.
 | 필드 | 형식 | 필수·기본 | 설명 |
 |---|---|---|---|
-| `menu` | "load" \| "leave" | 필수 | 띄울 것 |
+| `menu` | "load" \| "code" \| "leave" | 필수 | 띄울 것 |
 ```json
 {"do":"openMenu","menu":"load"}
 ```
