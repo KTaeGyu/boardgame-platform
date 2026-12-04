@@ -235,7 +235,8 @@ export const PREFABS: Prefab[] = [
       faces: [{ draw: [{ shape: 'rect', fill: '#3b82f6', radius: 10 }, { shape: 'text', text: '{self.name}', fontSize: 18, color: '#ffffff' }] }],
       layer: 30,
       lock: { move: true },
-      spawn: { x: 1740, y: 20 },
+      // 화면 오른쪽 위에 고정 — 테이블을 옮기거나 확대해도 늘 보인다
+      anchor: { top: 10, right: 12 },
       on: [
         {
           event: 'click',
@@ -257,7 +258,8 @@ export const PREFABS: Prefab[] = [
       faces: [{ draw: [{ shape: 'rect', fill: '#000000aa', radius: 8 }, { shape: 'text', text: '라운드 {game.#round} · P{game.#turn} 차례', fontSize: 18, color: '#ffffff' }] }],
       layer: 30,
       lock: { move: true },
-      spawn: { x: 40, y: 20 },
+      // 화면 왼쪽 위, 방 시점 버튼 아래에 고정
+      anchor: { top: 56, left: 12 },
     },
   },
   {
