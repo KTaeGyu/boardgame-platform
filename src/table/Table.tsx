@@ -369,10 +369,12 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     }
     boxDone.current = true
     setTimeout(() => (boxDone.current = false))
-    // 중심이 상자 안에 든 것 — 고정된 것(보드 · L 로 고정한 것)과 그릇 안 것은 뺀다
+    // 중심이 상자 안에 든 것 — 고정된 것(보드 · L 로 고정한 것)과 정렬하는 그릇(더미·덱·손패) 안 것은 뺀다.
+    // 보드처럼 free 인 것 위에 붙은(sticky) 것은 놓인 그대로이니 담는다
     const picked = state.objects.filter((o) => {
       const d = defs.get(o.def)!
-      if (o.parent || d.lock.pick || lockedIn(o) || !seenBy(state.objects, defs, o.iid, viewer).visible) return false
+      const host = o.parent ? state.objects.find((h) => h.iid === o.parent) : undefined
+      if ((host && defs.get(host.def)!.layout !== 'free') || d.lock.pick || lockedIn(o) || !seenBy(state.objects, defs, o.iid, viewer).visible) return false
       const sz = sizeOf(o, defs)
       const [cx, cy] = applyMat(worldMatrix(state.objects, o.iid), sz.w / 2, sz.h / 2)
       return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1
