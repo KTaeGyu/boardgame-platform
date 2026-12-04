@@ -4,7 +4,7 @@
  * «가입» 은 동의 창(약관·처리방침·만 14세)을 먼저 띄우고, 모두 동의해야 가입한다.
  */
 import { useRef, useState } from 'react'
-import { loginGuest, signIn, signUp } from './session.ts'
+import { EXPIRED, loginGuest, signIn, signUp } from './session.ts'
 import { Showcase } from './Showcase.tsx'
 import { CAPTCHA_KEY, Captcha, type CaptchaHandle } from './Captcha.tsx'
 import { Help } from '../ui/Help.tsx'
@@ -14,7 +14,12 @@ import { PRIVACY, TERMS, type LegalDoc } from '../legal/texts.ts'
 export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [msg, setMsg] = useState<string | null>(null)
+  const [msg, setMsg] = useState<string | null>(() => {
+    if (!sessionStorage.getItem(EXPIRED)) return null
+    sessionStorage.removeItem(EXPIRED)
+    return '2시간 동안 활동이 없어 로그아웃됐어요'
+  })
+  const [remember, setRemember] = useState(() => localStorage.getItem('bgp:remember') === '1')
   const [busy, setBusy] = useState(false)
   const [consent, setConsent] = useState(false)
   const [doc, setDoc] = useState<LegalDoc | null>(null)
@@ -48,7 +53,7 @@ export function LoginPage() {
             e.preventDefault()
             const up = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'up'
             if (up) setConsent(true)
-            else void run(() => signIn(email, password, token ?? undefined))
+            else void run(() => signIn(email, password, token ?? undefined, remember))
           }}
         >
           <input
@@ -72,6 +77,23 @@ export function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+          <label className="check keep">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => {
+                setRemember(e.target.checked)
+                localStorage.setItem('bgp:remember', e.target.checked ? '1' : '0')
+              }}
+            />
+            로그인 유지
+            <Help
+              align="right"
+              text={
+                '켜면 로그아웃할 때까지 로그인이 유지돼요.\n\n끄면 창을 닫거나\n2시간 동안 활동이 없을 때 로그아웃돼요.\n\n여럿이 함께 쓰는 컴퓨터에서는 끄세요.'
+              }
+            />
+          </label>
           <div className="tabs">
             <button type="submit" value="in" disabled={busy || waiting}>
               로그인
@@ -80,7 +102,7 @@ export function LoginPage() {
               가입
             </button>
           </div>
-          <button type="button" className="ghost" disabled={busy || waiting} onClick={() => void run(() => loginGuest(token ?? undefined))}>
+          <button type="button" className="ghost" disabled={busy || waiting} onClick={() => void run(() => loginGuest(token ?? undefined, remember))}>
             게스트로 입장
           </button>
           <Captcha ref={captcha} onToken={setToken} />
@@ -104,7 +126,7 @@ export function LoginPage() {
           confirm="동의하고 가입"
           cancel="취소"
           busy={busy || waiting}
-          onConfirm={() => void run(() => signUp(email, password, '', token ?? undefined)).then(() => setConsent(false))}
+          onConfirm={() => void run(() => signUp(email, password, '', token ?? undefined, remember)).then(() => setConsent(false))}
           onCancel={() => setConsent(false)}
         />
       )}

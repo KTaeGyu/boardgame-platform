@@ -641,3 +641,8 @@ body {
   font-size: 12px;
   color: #f88;
 }
+
+.login .check.keep {
+  font-size: 14px;
+  color: #ccc;
+}

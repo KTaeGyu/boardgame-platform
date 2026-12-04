@@ -8,8 +8,38 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-/** 로그인은 탭마다 따로 기억한다(sessionStorage) — 창 둘로 두 사람을 시험할 수 있다. 브라우저를 닫으면 다시 로그인 */
-export const supabase: SupabaseClient | null = url && key ? createClient(url, key, { auth: { storage: sessionStorage, persistSession: true } }) : null
+/**
+ * 로그인을 어디에 기억하나 — 탭마다 정한다 (sessionStorage 의 MODE).
+ * - `session`(기본): 이 탭에만. 탭을 닫거나 2시간 동안 아무것도 안 하면 로그아웃 (session.ts 가 잰다). 창 둘로 두 사람을 시험할 수 있다
+ * - `local`(«로그인 유지»): 브라우저에 남겨 로그아웃할 때까지 유지. 새 탭에서도 그대로
+ * 지우기는 이 탭의 자리에서만 — 다른 탭의 «유지» 로그인을 건드리지 않는다
+ */
+const MODE = 'bgp:authMode'
+type Mode = 'session' | 'local'
+
+export function authMode(): Mode {
+  const m = sessionStorage.getItem(MODE)
+  if (m === 'session' || m === 'local') return m
+  // 새 탭: 브라우저에 «유지» 로그인이 남아 있으면 그것을 이어 쓴다
+  const kept = Object.keys(localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))
+  const mode: Mode = kept ? 'local' : 'session'
+  sessionStorage.setItem(MODE, mode)
+  return mode
+}
+
+/** 로그인 직전에 부른다 — 이번 로그인을 어디에 기억할지 */
+export function setAuthMode(remember: boolean): void {
+  sessionStorage.setItem(MODE, remember ? 'local' : 'session')
+}
+
+const store = () => (authMode() === 'local' ? localStorage : sessionStorage)
+const authStorage = {
+  getItem: (k: string) => store().getItem(k),
+  setItem: (k: string, v: string) => store().setItem(k, v),
+  removeItem: (k: string) => store().removeItem(k),
+}
+
+export const supabase: SupabaseClient | null = url && key ? createClient(url, key, { auth: { storage: authStorage, persistSession: true } }) : null
 
 /** 연결 상태 */
 export type DbStatus = { ok: true; tables: boolean } | { ok: false; reason: string }

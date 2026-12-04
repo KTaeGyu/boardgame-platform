@@ -35,7 +35,7 @@
 | `src/engine/drop.ts` · `state.ts` · `geometry.ts` | 놓기·sticky·layout·난수·좌표 — 순수 계산 |
 | `src/engine/hit.ts` | 판정 모양 — 화면의 누르기와 엔진의 놓기가 같은 모양으로 잰다 |
 | `src/table/` | Konva 테이블 화면 — `Table.tsx` 카메라·고르기·끌기·단축키 · `Overlays.tsx` 우클릭 메뉴·검색 드로어·Esc 메뉴 · `keys.ts` 단축키 표 |
-| `src/auth/` | 로그인 — Supabase Auth(이메일+비밀번호 · 게스트=익명). 역할은 `profiles.role`, 바꾸는 것은 `supabase/snippets/make_owner.sql` 로만. 탭마다 따로 로그인. `.env.local` 이 없으면 더미 |
+| `src/auth/` | 로그인 — Supabase Auth(이메일+비밀번호 · 게스트=익명). 역할은 `profiles.role`, 바꾸는 것은 `supabase/snippets/make_owner.sql` 로만. 기본 로그인은 탭마다 따로 · 2시간 쉬면 로그아웃, «로그인 유지» 면 로그아웃할 때까지(`lib/supabase.ts` 의 탭별 저장 자리). 로그아웃은 이 브라우저만. `.env.local` 이 없으면 더미 |
 | `src/lib/supabase.ts` | Supabase 연결 하나 (`.env.local` 의 공개 키). `checkDb()` 는 연결·표 확인용(화면에는 안 띄운다) |
 | `supabase/migrations/` | DB SQL — 번호 순서로 **사용자가** 대시보드 SQL Editor 에서 실행한다. 이미 돌린 파일은 고치지 않고 새 번호로 더한다. 새 표는 GRANT 를 함께 (이 프로젝트는 저절로 안 열린다) |
 | `games/` | 게임 정의 JSON |

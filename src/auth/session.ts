@@ -5,14 +5,14 @@
  * - 가입은 약관·처리방침·만 14세 동의가 있어야 된다(DB 가 거절). 동의한 판이 지금 판과 다르면 `needsConsent` — 화면이 다시 묻는다
  *
  * - 역할(role)은 DB `profiles.role` 에서 읽는다. 바꾸는 것은 SQL Editor 에서만 (`supabase/snippets/make_owner.sql`)
- * - 로그인은 탭(창)마다 따로다 — 한 PC 에서 창 둘로 두 사람을 시험할 수 있다 (`lib/supabase.ts` 의 sessionStorage)
+ * - 기본 로그인은 탭(창)마다 따로이고, 2시간 동안 아무것도 안 하면 풀린다. «로그인 유지» 면 로그아웃할 때까지 (`lib/supabase.ts`)
  * - `.env.local` 이 없으면(Supabase 없음) 예전 더미로 돈다: 아무 값으로나 owner 로 들어간다
  * - 나중에: 더 갱 계정(id + scrypt 해시)을 첫 로그인 때 대조해 새 계정으로 옮긴다
  */
 import type { User } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/texts.ts'
-import { supabase } from '../lib/supabase.ts'
+import { authMode, setAuthMode, supabase } from '../lib/supabase.ts'
 
 /**
  * 역할.
@@ -48,9 +48,47 @@ async function sync(user: User | null): Promise<void> {
   })
 }
 
+/** «로그인 유지» 를 안 했을 때 — 이만큼 아무것도 안 하면 로그아웃 */
+export const IDLE_MS = 2 * 60 * 60 * 1000
+const ACTIVE = 'bgp:lastActive'
+/** 오래 쉬어서 풀렸으면 로그인 화면이 한 번 알려 준다 */
+export const EXPIRED = 'bgp:expired'
+
+function idleTooLong(): boolean {
+  const t = Number(sessionStorage.getItem(ACTIVE) ?? 0)
+  return authMode() === 'session' && t > 0 && Date.now() - t > IDLE_MS
+}
+
 if (supabase) {
+  // 쉰 시간 재기 — 누르거나 키를 칠 때마다(1분에 한 번만 적는다)
+  let last = 0
+  const touch = () => {
+    const now = Date.now()
+    if (now - last < 60_000) return
+    last = now
+    sessionStorage.setItem(ACTIVE, String(now))
+  }
+  addEventListener('pointerdown', touch, { passive: true })
+  addEventListener('keydown', touch, { passive: true })
+  setInterval(() => {
+    if (current && idleTooLong()) {
+      sessionStorage.setItem(EXPIRED, '1')
+      void logout()
+    }
+  }, 60_000)
   // 콜백 안에서 바로 Supabase 를 부르면 막힐 수 있어 한 박자 미룬다 (공식 문서 권고)
-  supabase.auth.onAuthStateChange((_e, s) => void setTimeout(() => void sync(s?.user ?? null)))
+  supabase.auth.onAuthStateChange(
+    (_e, s) =>
+      void setTimeout(() => {
+        // 다시 열었는데 이미 오래 쉬었으면 들어가지 않고 로그아웃
+        if (s?.user && idleTooLong()) {
+          sessionStorage.setItem(EXPIRED, '1')
+          return void logout()
+        }
+        if (s?.user) sessionStorage.setItem(ACTIVE, String(Date.now()))
+        void sync(s?.user ?? null)
+      }),
+  )
 } else {
   current = null
 }
@@ -76,7 +114,8 @@ function say(msg: string): string {
 }
 
 /** 로그인. 실패하면 사람이 읽는 글을 돌려준다 */
-export async function signIn(email: string, password: string, captchaToken?: string): Promise<string | null> {
+export async function signIn(email: string, password: string, captchaToken?: string, remember = false): Promise<string | null> {
+  setAuthMode(remember)
   if (!supabase) return put({ id: 'owner', nickname: '나', role: 'owner', needsConsent: false }), null
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken } })
   return error ? say(error.message) : null
@@ -86,7 +125,8 @@ export async function signIn(email: string, password: string, captchaToken?: str
  * 가입 — 약관·처리방침(지금 판)·만 14세 이상에 동의한 뒤에만 부른다. DB 도 동의 없이는 거절한다.
  * 확인 메일을 끈 프로젝트면 바로 로그인된다. 별명이 비면 메일 앞부분. 실패하거나 안내할 것이 있으면 글을 돌려준다
  */
-export async function signUp(email: string, password: string, nickname: string, captchaToken?: string): Promise<string | null> {
+export async function signUp(email: string, password: string, nickname: string, captchaToken?: string, remember = false): Promise<string | null> {
+  setAuthMode(remember)
   if (!supabase) return put({ id: 'owner', nickname: nickname || '나', role: 'owner', needsConsent: false }), null
   const meta: Record<string, unknown> = { terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION, age14: true }
   if (nickname.trim()) meta.nickname = nickname.trim()
@@ -96,7 +136,8 @@ export async function signUp(email: string, password: string, nickname: string, 
 }
 
 /** 게스트 입장 (익명 로그인) */
-export async function loginGuest(captchaToken?: string): Promise<string | null> {
+export async function loginGuest(captchaToken?: string, remember = false): Promise<string | null> {
+  setAuthMode(remember)
   if (!supabase) {
     const n = Math.floor(1000 + Math.random() * 9000)
     return put({ id: `guest-${n}`, nickname: `손님${n}`, role: 'guest', needsConsent: false }), null
@@ -131,9 +172,9 @@ export async function acceptLegal(): Promise<string | null> {
   return null
 }
 
-/** 로그아웃 */
+/** 로그아웃 — 이 브라우저만 (다른 기기의 로그인은 그대로) */
 export async function logout(): Promise<void> {
-  if (supabase) await supabase.auth.signOut()
+  if (supabase) await supabase.auth.signOut({ scope: 'local' })
   put(null)
 }
 
