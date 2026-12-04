@@ -172,6 +172,15 @@ export async function acceptLegal(): Promise<string | null> {
   return null
 }
 
+/** 탈퇴 — 계정과 올린 게임을 지우고 로그아웃. 실패하면 글을 돌려준다 */
+export async function deleteAccount(): Promise<string | null> {
+  if (!supabase) return put(null), null
+  const { error } = await supabase.rpc('delete_account')
+  if (error) return /function .*does not exist|could not find the function/i.test(error.message) ? '탈퇴 기능이 아직 준비되지 않았어요' : say(error.message)
+  await logout()
+  return null
+}
+
 /** 로그아웃 — 이 브라우저만 (다른 기기의 로그인은 그대로) */
 export async function logout(): Promise<void> {
   if (supabase) await supabase.auth.signOut({ scope: 'local' })

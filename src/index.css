@@ -646,3 +646,15 @@ body {
   font-size: 14px;
   color: #ccc;
 }
+
+/* 되돌릴 수 없는 것 */
+button.danger:not(.link) {
+  background: #b91c1c;
+}
+.link.danger {
+  color: #888;
+  font-size: 12px;
+}
+.link.danger:hover {
+  color: #f87171;
+}
