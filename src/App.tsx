@@ -1,35 +1,18 @@
 /**
- * 진입점 — 로그인 → 게임 고르기 → 테이블.
- * 게임은 `games/*.json` 을 빌드 때 읽어 스키마로 검사한다. 틀린 게임은 목록에 오류와 함께 뜬다.
+ * 진입점 — 로그인(약관 다시 동의) → 주소에 따라 화면.
+ * - `/` 로비 (방 만들기 · 방 참가 · 게임 만들기)
+ * - `/room/<코드>` 방 (게임 고르기 → 테이블)
+ * 배포 사이트는 모르는 주소도 index.html 을 준다(wrangler.jsonc 의 single-page-application) — 새로고침·링크가 그대로 된다.
  */
-import { useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router'
 import { LoginPage } from './auth/LoginPage.tsx'
-import { acceptLegal, canAuthor, logout, setNickname, useSession } from './auth/session.ts'
+import { acceptLegal, logout, useSession } from './auth/session.ts'
 import { ConsentDialog } from './legal/Consent.tsx'
-import { parseGame } from './engine/parse.ts'
-import type { Game } from './schema/game.ts'
-import { Table } from './table/Table.tsx'
-
-type Entry = { file: string; game: Game | null; error: string | null }
-
-const files = import.meta.glob('../games/*.json', { eager: true, import: 'default' })
-const entries: Entry[] = Object.entries(files).map(([path, raw]) => {
-  const file = path.split('/').pop()!
-  const r = parseGame(raw)
-  return r.ok ? { file, game: r.game, error: null } : { file, game: null, error: r.error }
-})
-
-const games = entries.flatMap((e) => (e.game ? [e.game] : []))
+import { Lobby } from './lobby/Lobby.tsx'
+import { Room } from './room/Room.tsx'
 
 export default function App() {
   const session = useSession()
-  const [playing, setPlaying] = useState<Game | null>(null)
-  // 같은 게임을 다시 불러와도 테이블을 새로 깔도록
-  const [round, setRound] = useState(0)
-  // 멀티플레이 전까지는 한 화면에서 보는 사람을 바꿔 가며 시험한다
-  const [viewer, setViewer] = useState(1)
-  const [editing, setEditing] = useState<string | null>(null)
-  const [nickMsg, setNickMsg] = useState<string | null>(null)
 
   if (session === undefined) return <main className="page">불러오는 중…</main>
   if (!session) return <LoginPage />
@@ -46,89 +29,11 @@ export default function App() {
       />
     )
 
-  if (playing) {
-    return (
-      <>
-        <Table
-          key={`${playing.id}#${round}`}
-          game={playing}
-          viewer={viewer}
-          games={games}
-          onLoad={(g) => {
-            setPlaying(g)
-            setRound((r) => r + 1)
-          }}
-          onLeave={() => setPlaying(null)}
-          onLogout={() => {
-            setPlaying(null)
-            void logout()
-          }}
-        />
-        <div className="topbar">
-          <button onClick={() => setPlaying(null)}>← 목록</button>
-          <span className="tip">Esc 메뉴</span>
-          {playing.players > 1 &&
-            Array.from({ length: playing.players }, (_, i) => i + 1).map((p) => (
-              <button key={p} className={p === viewer ? '' : 'ghost'} onClick={() => setViewer(p)}>
-                P{p} 시점
-              </button>
-            ))}
-        </div>
-      </>
-    )
-  }
-
   return (
-    <main className="page">
-      <header className="row">
-        <span>
-          {editing !== null ? (
-            <form
-              className="nick"
-              onSubmit={(e) => {
-                e.preventDefault()
-                void setNickname(editing).then((m) => (m ? setNickMsg(m) : (setEditing(null), setNickMsg(null))))
-              }}
-            >
-              <input autoFocus maxLength={20} value={editing} onChange={(e) => setEditing(e.target.value)} />
-              <button type="submit">저장</button>
-              <button type="button" className="ghost" onClick={() => (setEditing(null), setNickMsg(null))}>
-                취소
-              </button>
-            </form>
-          ) : (
-            <>
-              {session.nickname}
-              {session.role !== 'guest' && (
-                <button className="link" title="별명 바꾸기" onClick={() => setEditing(session.nickname)}>
-                  ✎
-                </button>
-              )}{' '}
-              · {session.role}
-              {canAuthor(session.role) ? ' · 등록 가능' : ''}
-            </>
-          )}
-          {nickMsg && <span className="msg"> {nickMsg}</span>}
-        </span>
-        <button className="ghost" onClick={() => void logout()}>
-          로그아웃
-        </button>
-      </header>
-      <h1>게임</h1>
-      <ul className="games">
-        {entries.map((e) => (
-          <li key={e.file}>
-            {e.game ? (
-              <button onClick={() => setPlaying(e.game)}>{e.game.name}</button>
-            ) : (
-              <details>
-                <summary>⚠ {e.file} — 검사 실패</summary>
-                <pre>{e.error}</pre>
-              </details>
-            )}
-          </li>
-        ))}
-      </ul>
-    </main>
+    <Routes>
+      <Route path="/" element={<Lobby session={session} />} />
+      <Route path="/room/:code" element={<Room session={session} />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }

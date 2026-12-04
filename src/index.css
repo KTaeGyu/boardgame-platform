@@ -30,6 +30,13 @@ button.ghost {
   margin: 0 auto;
   padding: 32px 16px;
 }
+/* 로비·방: 가로폭 제한 없이 화면을 넓게 */
+.page.wide {
+  max-width: none;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 24px clamp(16px, 4vw, 64px) 48px;
+}
 .col {
   display: flex;
   flex-direction: column;
@@ -558,4 +565,100 @@ body {
 /* 사람 확인 (Turnstile) — 칸 높이를 미리 잡아 화면이 덜컥이지 않게 */
 .captcha {
   min-height: 65px;
+}
+
+/* 위 줄 — 왼쪽(제목·뒤로) · 오른쪽(내 정보) */
+.userbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+}
+.userbar .left,
+.userbar .me {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.userbar .brand {
+  margin: 0;
+  font-size: 24px;
+}
+.userbar .role {
+  font-size: 12px;
+  color: #aaa;
+  border: 1px solid #444;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.room-code {
+  font-size: 18px;
+  color: #ccc;
+}
+.room-code b {
+  letter-spacing: 0.15em;
+  color: #fff;
+}
+
+/* 큰 카드 */
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 28px 20px;
+  border-radius: 16px;
+  background: #1f1a2b;
+  border: 1px solid #3b2f55;
+  color: #eee;
+  text-align: center;
+  transition:
+    transform 0.12s,
+    border-color 0.12s;
+}
+.tile:not(:disabled):hover {
+  transform: translateY(-3px);
+  border-color: #8b6fd6;
+}
+.tile b {
+  font-size: 20px;
+}
+.tile small {
+  font-size: 13px;
+  color: #aaa;
+}
+.tile .icon {
+  font-size: 44px;
+}
+.lobby {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: clamp(16px, 2vw, 32px);
+}
+.lobby .tile {
+  min-height: clamp(200px, 32vh, 360px);
+}
+.game-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.game-grid .tile {
+  min-height: 120px;
+}
+.tile.bad {
+  display: block;
+  text-align: left;
+  border-color: #7a2e2e;
+}
+.tile.bad pre {
+  white-space: pre-wrap;
+  font-size: 12px;
+  color: #f88;
 }
