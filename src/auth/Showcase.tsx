@@ -138,11 +138,6 @@ export function Showcase() {
           <p>{s.sub}</p>
         </div>
       ))}
-      <div className="dots">
-        {SLIDES.map((_, k) => (
-          <button key={k} className={k === i ? 'on' : ''} onClick={() => setI(k)} tabIndex={-1} />
-        ))}
-      </div>
     </section>
   )
 }

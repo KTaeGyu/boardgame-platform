@@ -375,27 +375,6 @@ button.link {
   margin: 0;
   color: #c9b8e6;
 }
-.showcase .dots {
-  position: absolute;
-  bottom: 28px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-.showcase .dots button {
-  width: 10px;
-  height: 10px;
-  padding: 0;
-  border-radius: 50%;
-  background: #ffffff44;
-}
-.showcase .dots button.on {
-  background: #f5e6c8;
-  width: 28px;
-  border-radius: 5px;
-}
 @media (prefers-reduced-motion: reduce) {
   .showcase .slide {
     transition: none;
