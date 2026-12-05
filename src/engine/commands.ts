@@ -10,7 +10,7 @@ import { drop } from './drop.ts'
 import { expandPrefabs, INTERNAL_PREFABS, PREFABS } from './prefabs.ts'
 import { flipStack, isCardLike, isPile, normalize, rootOf, stackOnto } from './piles.ts'
 import { runActions, type Outcome } from './rules.ts'
-import { childrenOf, indexDefs, makeInstance, sizeOf, withDescendants, type Instance, type State } from './state.ts'
+import { childrenOf, indexDefs, makeInstance, sizeOf, turnAboutCenter, withDescendants, type Instance, type State } from './state.ts'
 
 /** 명령 결과 — 오브젝트를 새로 만들면 게임 정의도 늘어난다 */
 export type CmdResult = Outcome & { game?: Game }
@@ -34,7 +34,8 @@ export function flipCmd(game: Game, state: State, iids: readonly string[]): CmdR
 /** 돌리기 (q·e) — deg 만큼 (시계방향 +) */
 export function rotateCmd(game: Game, state: State, iids: readonly string[], deg: number): CmdResult {
   const roots = new Set(rootsOf(game, state, iids))
-  return done({ ...state, objects: state.objects.map((o) => (roots.has(o.iid) ? { ...o, rot: (((o.rot + deg) % 360) + 360) % 360 } : o)) })
+  const defs = indexDefs(game)
+  return done({ ...state, objects: state.objects.map((o) => (roots.has(o.iid) ? turnAboutCenter(o, sizeOf(o, defs), o.rot + deg) : o)) })
 }
 
 /** 고정 켜기·끄기 (l) — 고정된 것은 끌 수 없다 */

@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { Id, PropName, type PropValue } from '../schema/common.ts'
 import { Expr, Select, TargetRef } from '../schema/expr.ts'
 import type { Game, ObjectDef } from '../schema/game.ts'
-import { childrenOf, isSelfOrDescendant, makeInstance, sizeOf, withDescendants, type GameOver, type Instance } from './state.ts'
+import { childrenOf, isSelfOrDescendant, makeInstance, sizeOf, turnAboutCenter, withDescendants, type GameOver, type Instance } from './state.ts'
 
 /** 행동 하나가 실행되는 동안의 문맥 */
 export type Ctx = {
@@ -356,25 +356,25 @@ const setFace = defineAction({
 const rotate = defineAction({
   name: 'rotate',
   group: '오브젝트',
-  summary: '대상을 돌린다 (시계방향 +, 도).',
+  summary: '대상을 가운데를 축으로 돌린다 (시계방향 +, 도). 붙은 것은 함께 돈다.',
   notes: '카드를 눕히는(탭) 것은 by: 90.',
   params: { target: self(), by: Expr.default(90).describe('돌릴 각도') },
   example: { do: 'rotate', by: 90 },
   run: (a, rt) => {
     const t = rt.resolve(a.target)
-    if (t) rt.update(t.iid, (i) => ({ ...i, rot: (((i.rot + rt.num(a.by)) % 360) + 360) % 360 }))
+    if (t) rt.update(t.iid, (i) => turnAboutCenter(i, sizeOf(i, rt.defs), i.rot + rt.num(a.by)))
   },
 })
 
 const setRotation = defineAction({
   name: 'setRotation',
   group: '오브젝트',
-  summary: '대상의 회전을 정한다 (도).',
+  summary: '대상의 회전을 정한다 (도). 가운데를 축으로 돈다.',
   params: { target: self(), to: Expr.describe('각도') },
   example: { do: 'setRotation', to: 0 },
   run: (a, rt) => {
     const t = rt.resolve(a.target)
-    if (t) rt.update(t.iid, (i) => ({ ...i, rot: ((rt.num(a.to) % 360) + 360) % 360 }))
+    if (t) rt.update(t.iid, (i) => turnAboutCenter(i, sizeOf(i, rt.defs), rt.num(a.to)))
   },
 })
 

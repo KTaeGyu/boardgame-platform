@@ -394,3 +394,61 @@ describe('시스템 오브젝트 · 화면에 붙는 것', () => {
     expect(out.state.objects).toEqual(s.objects)
   })
 })
+
+describe('자유 모양 · 고리 · 가운데 회전 · 개수 상한', () => {
+  const one = (o: Record<string, unknown>) => parse({ id: 't', name: 't', objects: [o] }).objects[0]
+  it('path — 안에 든 하위 경로는 구멍이다', () => {
+    const def = one({ id: 'donut', size: { w: 100, h: 100 }, faces: [{ draw: [{ shape: 'path', d: 'M0 0 H100 V100 H0 Z M25 25 h50 v50 h-50 z', fill: '#fff' }] }] })
+    const r = hitRegion(def, 0, def.size)
+    expect(inHit(r, 10, 10)).toBe(true)
+    expect(inHit(r, 50, 50)).toBe(false)
+    expect(inHit(r, 120, 50)).toBe(false)
+  })
+  it('path — 호(A)를 펴서 원으로 잰다', () => {
+    const def = one({ id: 'disc', size: { w: 200, h: 200 }, faces: [{ draw: [{ shape: 'path', d: 'M0 100 A100 100 0 1 1 200 100 A100 100 0 1 1 0 100 Z', fill: '#fff' }] }] })
+    const r = hitRegion(def, 0, def.size)
+    expect(inHit(r, 100, 100)).toBe(true)
+    expect(inHit(r, 5, 5)).toBe(false)
+  })
+  it('ring — 가운데 구멍과 조각 밖은 통과', () => {
+    const full = one({ id: 'r1', size: { w: 200, h: 200 }, faces: [{ draw: [{ shape: 'ring', inner: 50, fill: '#fff' }] }] })
+    const rf = hitRegion(full, 0, full.size)
+    expect(inHit(rf, 100, 20)).toBe(true)
+    expect(inHit(rf, 100, 100)).toBe(false)
+    // 12시~3시 사분면 조각
+    const part = one({ id: 'r2', size: { w: 200, h: 200 }, faces: [{ draw: [{ shape: 'ring', inner: 50, from: 0, to: 90, fill: '#fff' }] }] })
+    const rp = hitRegion(part, 0, part.size)
+    expect(inHit(rp, 160, 40)).toBe(true)
+    expect(inHit(rp, 40, 160)).toBe(false)
+  })
+  it('돌리기는 가운데가 제자리', () => {
+    const g = demo()
+    const s = startGame(g, 1).state
+    const centre = (st: State) => {
+      const o = find(st, 'tray-1')
+      const sz = sizeOf(o, indexDefs(g))
+      return apply(worldMatrix(st.objects, 'tray-1'), sz.w / 2, sz.h / 2)
+    }
+    const before = centre(s)
+    for (const deg of [90, 45, -30]) {
+      const after = centre(rotateCmd(g, s, ['tray-1'], deg).state)
+      expect(after[0]).toBeCloseTo(before[0], 1)
+      expect(after[1]).toBeCloseTo(before[1], 1)
+    }
+  })
+  it('max — 다 찬 자리는 놓을 자리로 안 잡힌다', () => {
+    const g = parse({
+      id: 't',
+      name: 't',
+      objects: [
+        { id: 'slot', size: { w: 200, h: 200 }, faces: [{ draw: [{ shape: 'rect' }] }], max: 1, layout: 'stack', lock: { move: true }, spawn: { x: 400, y: 400 } },
+        { id: 'tile', size: { w: 80, h: 80 }, faces: [{ draw: [{ shape: 'rect', fill: '#fff' }] }], count: 2, spawn: { x: 0, y: 0 } },
+      ],
+    })
+    let s = startGame(g, 1).state
+    s = drop(g, s, 'tile-1', { x: 460, y: 460, rot: 0 }, [500, 500]).state
+    expect(find(s, 'tile-1').parent).toBe('slot-1')
+    const r = drop(g, s, 'tile-2', { x: 460, y: 460, rot: 0 }, [450, 450])
+    expect(r.target).not.toBe('slot-1')
+  })
+})

@@ -1,0 +1,161 @@
+{
+  "$schema": "../schema/game.schema.json",
+  "id": "showcase",
+  "name": "기능 시험판 — 도는 원판 · 끼우는 자리 · 쌓는 자리",
+  "players": 1,
+  "objects": [
+    {
+      "id": "help",
+      "name": "도움말",
+      "size": { "w": 420, "h": 120 },
+      "spawn": { "x": 40, "y": 40 },
+      "layer": 30,
+      "lock": { "move": true },
+      "faces": [
+        {
+          "draw": [
+            { "shape": "rect", "fill": "#fff7c2", "radius": 8 },
+            { "shape": "text", "text": "원판을 누르면 45° 돈다 (위에 올린 말도 함께)\n네 모서리 자리에는 타일이 하나씩만 들어간다\n오른쪽 자리에는 칩 더미 위에 별 토큰", "fontSize": 15, "color": "#3a2f00" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ring_outer",
+      "name": "바깥 원판",
+      "classes": ["disc"],
+      "size": { "w": 640, "h": 640 },
+      "spawn": { "x": 640, "y": 220 },
+      "layer": -40,
+      "lock": { "move": true },
+      "faces": [
+        {
+          "draw": [
+            { "shape": "ring", "inner": 230, "fill": "#24395c", "stroke": "#8fb3e8", "strokeWidth": 3 },
+            { "shape": "ring", "inner": 230, "from": 0, "to": 45, "fill": "#2f4a75" },
+            { "shape": "ring", "inner": 230, "from": 90, "to": 135, "fill": "#2f4a75" },
+            { "shape": "ring", "inner": 230, "from": 180, "to": 225, "fill": "#2f4a75" },
+            { "shape": "ring", "inner": 230, "from": 270, "to": 315, "fill": "#2f4a75" },
+            { "shape": "ring", "r": 316, "inner": 290, "from": -4, "to": 4, "fill": "#ffd166" }
+          ]
+        }
+      ],
+      "on": [{ "event": "click", "do": [{ "do": "rotate", "by": 45 }, { "do": "log", "text": "↻ {self.name} 45°" }] }]
+    },
+    {
+      "id": "ring_middle",
+      "name": "가운데 원판",
+      "classes": ["disc"],
+      "size": { "w": 460, "h": 460 },
+      "spawn": { "x": 730, "y": 310 },
+      "layer": -39,
+      "lock": { "move": true },
+      "faces": [
+        {
+          "draw": [
+            { "shape": "path", "d": "M230 0 L460 230 L230 460 L0 230 Z M230 100 A130 130 0 1 1 229.9 100 Z", "fill": "#3d2a5c", "stroke": "#c3a6ff", "strokeWidth": 3 },
+            { "shape": "ring", "r": 226, "inner": 200, "from": -5, "to": 5, "fill": "#ffd166" }
+          ]
+        }
+      ],
+      "on": [{ "event": "click", "do": [{ "do": "rotate", "by": 45 }, { "do": "log", "text": "↻ {self.name} 45°" }] }]
+    },
+    {
+      "id": "ring_inner",
+      "name": "안쪽 원판",
+      "classes": ["disc"],
+      "size": { "w": 260, "h": 260 },
+      "spawn": { "x": 830, "y": 410 },
+      "layer": -38,
+      "lock": { "move": true },
+      "faces": [
+        {
+          "draw": [
+            { "shape": "ring", "inner": 0, "from": 30, "to": 330, "fill": "#5c2a2a", "stroke": "#ffb3a6", "strokeWidth": 3 },
+            {
+              "shape": "pixel",
+              "x": 98, "y": 98, "w": 64, "h": 64,
+              "palette": ["#ffe066", "#ff9f1c", "#ffffff"],
+              "rows": ["..1111..", ".100001.", "10022001", "10200201", "10200201", "10022001", ".100001.", "..1111.."]
+            }
+          ]
+        }
+      ],
+      "on": [{ "event": "click", "do": [{ "do": "rotate", "by": 45 }, { "do": "log", "text": "↻ {self.name} 45°" }] }]
+    },
+    { "id": "slot_1", "extends": "zone", "name": "타일 자리 1", "size": { "w": 200, "h": 200 }, "spawn": { "x": 300, "y": 180 }, "accepts": ["tile"], "max": 1, "layout": "stack" },
+    { "id": "slot_2", "extends": "zone", "name": "타일 자리 2", "size": { "w": 200, "h": 200 }, "spawn": { "x": 1420, "y": 180 }, "accepts": ["tile"], "max": 1, "layout": "stack" },
+    { "id": "slot_3", "extends": "zone", "name": "타일 자리 3", "size": { "w": 200, "h": 200 }, "spawn": { "x": 300, "y": 700 }, "accepts": ["tile"], "max": 1, "layout": "stack" },
+    { "id": "slot_4", "extends": "zone", "name": "타일 자리 4", "size": { "w": 200, "h": 200 }, "spawn": { "x": 1420, "y": 700 }, "accepts": ["tile"], "max": 1, "layout": "stack" },
+    { "id": "tile_supply", "extends": "zone", "name": "타일 보관 · 말 보관", "size": { "w": 760, "h": 190 }, "spawn": { "x": 580, "y": 880 }, "layout": "row" },
+    {
+      "id": "tile",
+      "name": "타일",
+      "classes": ["tile"],
+      "count": 4,
+      "spawn": { "on": "tile_supply" },
+      "size": { "w": 170, "h": 170 },
+      "layer": 10,
+      "faces": [
+        {
+          "draw": [
+            { "shape": "rect", "fill": "#14213d", "stroke": "#e5e5e5", "strokeWidth": 3, "radius": 10 },
+            {
+              "shape": "pixel",
+              "x": 37, "y": 37, "w": 96, "h": 96,
+              "palette": ["#7bdff2", "#2a9d8f", "#ffffff", "#e9c46a"],
+              "rows": ["..3.....", "...0000.", "..000110", ".0001100", ".0110000", "0110000.", ".0000...", "......3."]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stack_slot",
+      "extends": "zone",
+      "name": "쌓는 자리",
+      "size": { "w": 160, "h": 160 },
+      "spawn": { "x": 1620, "y": 460 },
+      "layout": "stack"
+    },
+    {
+      "id": "chip",
+      "name": "칩",
+      "classes": ["token"],
+      "count": 4,
+      "size": { "w": 110, "h": 110 },
+      "spawn": { "on": "stack_slot" },
+      "layer": 20,
+      "faces": [{ "draw": [{ "shape": "ellipse", "fill": "#3a86ff", "stroke": "#ffffff", "strokeWidth": 4 }, { "shape": "text", "text": "칩", "fontSize": 28, "color": "#ffffff" }] }]
+    },
+    {
+      "id": "star",
+      "name": "별 토큰",
+      "classes": ["token"],
+      "size": { "w": 90, "h": 90 },
+      "spawn": { "on": "stack_slot" },
+      "layer": 21,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "pixel",
+              "palette": ["#ffd60a", "#ff9f1c"],
+              "rows": ["....0....", "....0....", "...000...", "000010000", ".0001110.", "..01110..", "..00.00..", ".00...00.", ".0.....0."]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pawn",
+      "name": "말",
+      "classes": ["token"],
+      "count": 3,
+      "size": { "w": 48, "h": 48 },
+      "spawn": { "on": "tile_supply" },
+      "layer": 22,
+      "faces": [{ "draw": [{ "shape": "ellipse", "fill": "#ef476f", "stroke": "#ffffff", "strokeWidth": 3 }] }]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 /** 그리기 단위(Shape) 하나를 Konva 로 — 테이블과 검색 드로어 미리보기가 함께 쓴다 */
 import { useMemo } from 'react'
-import { Ellipse, Group, Image as KImage, Line, Rect, Shape as KShape, Text } from 'react-konva'
-import type { HitRegion } from '../engine/hit.ts'
+import { Ellipse, Group, Image as KImage, Line, Path, Rect, Shape as KShape, Text } from 'react-konva'
+import { ringData, type HitRegion } from '../engine/hit.ts'
 import type { Shape } from '../schema/game.ts'
 import { pixelCanvas } from './pixel.ts'
 
@@ -17,6 +17,8 @@ export function ShapeNode({ shape: sh, w, h, text }: { shape: Shape; w: number; 
   if (sh.shape === 'polygon') {
     return <Line points={sh.points} closed fill={sh.fill} stroke={sh.stroke} strokeWidth={sh.strokeWidth} />
   }
+  if (sh.shape === 'path') return <Path data={sh.d} fillRule="evenodd" fill={sh.fill} stroke={sh.stroke} strokeWidth={sh.strokeWidth} />
+  if (sh.shape === 'ring') return <Path data={ringData(sh, { w, h })} fillRule="evenodd" fill={sh.fill} stroke={sh.stroke} strokeWidth={sh.strokeWidth} />
   const x = sh.x ?? 0
   const y = sh.y ?? 0
   const bw = sh.w ?? w
@@ -48,6 +50,7 @@ export function HitNode({ region: r }: { region: HitRegion }) {
   return (
     <KShape
       fill="#000"
+      fillRule="evenodd"
       sceneFunc={() => {}}
       hitFunc={(ctx, shape) => {
         ctx.beginPath()
@@ -57,6 +60,12 @@ export function HitNode({ region: r }: { region: HitRegion }) {
           ctx.moveTo(r.points[0], r.points[1])
           for (let i = 2; i < r.points.length; i += 2) ctx.lineTo(r.points[i], r.points[i + 1])
           ctx.closePath()
+        } else if (r.kind === 'paths') {
+          for (const p of r.rings) {
+            ctx.moveTo(p[0], p[1])
+            for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1])
+            ctx.closePath()
+          }
         } else
           r.cells.forEach((row, y) =>
             row.forEach((on, x) => {

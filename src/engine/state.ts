@@ -99,6 +99,23 @@ export function sizeOf(inst: Instance, defs: ReadonlyMap<string, ObjectDef>): { 
 }
 
 /**
+ * 가운데를 축으로 돌린 배치 — 회전은 늘 오브젝트 가운데가 제자리에 있게 한다(원판·카드 눕히기).
+ * 배치의 x·y 는 왼쪽 위라서, 돌리면서 그만큼 옮겨 준다.
+ * @param rot 새 각도(도). 0~360 으로 맞춘다
+ */
+export function turnAboutCenter(inst: Instance, size: { w: number; h: number }, rot: number): Instance {
+  const next = ((rot % 360) + 360) % 360
+  const off = (deg: number): [number, number] => {
+    const r = (deg * Math.PI) / 180
+    return [(size.w / 2) * Math.cos(r) - (size.h / 2) * Math.sin(r), (size.w / 2) * Math.sin(r) + (size.h / 2) * Math.cos(r)]
+  }
+  const [ax, ay] = off(inst.rot)
+  const [bx, by] = off(next)
+  const round = (v: number) => Math.round(v * 100) / 100
+  return { ...inst, rot: next, x: round(inst.x + ax - bx), y: round(inst.y + ay - by) }
+}
+
+/**
  * 게임 정의로 첫 상태를 만든다.
  * - 각 정의를 count 개 (perPlayer 면 플레이어마다 count 개) 깐다
  * - spawn.on 이 있으면 그 정의의 배치 위에 붙인다 (perPlayer 끼리는 같은 주인에게)

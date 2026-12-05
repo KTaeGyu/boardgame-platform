@@ -33,6 +33,28 @@ const PolygonShape = z
     points: z.array(z.number()).min(6).max(200).describe('[x1,y1, x2,y2, …] 오브젝트 왼쪽 위 기준 pt. 마지막 점은 첫 점과 자동으로 이어진다'),
   })
   .describe('다각형')
+const PathShape = z
+  .strictObject({
+    shape: z.literal('path'),
+    ...paint,
+    d: z.string().min(1).max(8000).describe('SVG 경로 글 (M·L·H·V·C·S·Q·T·A·Z, 소문자는 상대 좌표). 오브젝트 왼쪽 위 기준 pt'),
+  })
+  .describe(
+    '자유 모양 (SVG 경로). 곡선·구멍·들쭉날쭉한 가장자리를 그린다. 칠하기는 짝홀 규칙 — 하위 경로(M) 안에 든 하위 경로는 구멍이 된다. ' +
+      '첫 그리기 단위면 누르기·놓기도 이 모양대로(구멍은 통과)',
+  )
+const RingShape = z
+  .strictObject({
+    shape: z.literal('ring'),
+    ...paint,
+    cx: z.number().optional().describe('중심 x pt. 생략하면 오브젝트 가운데'),
+    cy: z.number().optional().describe('중심 y pt. 생략하면 오브젝트 가운데'),
+    r: z.number().positive().optional().describe('바깥 반지름 pt. 생략하면 오브젝트 짧은 변의 절반'),
+    inner: z.number().min(0).default(0).describe('안쪽 반지름 pt — 0 이면 가운데가 찬 원·부채꼴'),
+    from: z.number().default(0).describe('시작 각도 — 12시가 0, 시계방향 도'),
+    to: z.number().default(360).describe('끝 각도 — from 보다 크게. from+360 이상이면 한 바퀴'),
+  })
+  .describe('고리·고리 조각·부채꼴 — 도는 원판과 그 칸을 그릴 때. 첫 그리기 단위면 누르기·놓기도 이 모양대로(가운데 구멍은 통과)')
 const TextShape = z
   .strictObject({
     shape: z.literal('text'),
@@ -77,7 +99,7 @@ const PixelShape = z
   .describe('픽셀아트 (확대해도 번지지 않는다)')
 
 /** 그리기 단위 하나. `shape` 값으로 갈린다. */
-export const Shape = z.discriminatedUnion('shape', [RectShape, EllipseShape, PolygonShape, TextShape, ImageShape, PixelShape])
+export const Shape = z.discriminatedUnion('shape', [RectShape, EllipseShape, PolygonShape, PathShape, RingShape, TextShape, ImageShape, PixelShape])
 export type Shape = z.output<typeof Shape>
 
 /** 면 하나. 그리기 단위를 아래부터 위로 겹친다. */
@@ -183,6 +205,12 @@ export const ObjectDef = z.strictObject({
     .max(10)
     .optional()
     .describe('이 위에 놓일 수 있는 클래스. 생략하면 전부. 안 맞는 것은 이 아래 오브젝트에 놓인다'),
+  max: z
+    .int()
+    .min(1)
+    .max(1000)
+    .optional()
+    .describe('이 위에 바로 붙을 수 있는 개수. 생략하면 끝없음. 다 차면 놓을 자리로 안 잡히고 이 아래 오브젝트에 놓인다 — 한 칸에 하나(max: 1)인 자리·끼우는 판에'),
   layout: z
     .enum(['free', 'stack', 'row'])
     .default('free')
