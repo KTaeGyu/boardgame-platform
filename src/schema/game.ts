@@ -278,12 +278,12 @@ export const gameShape = {
   players: z.int().min(1).max(8).default(1).describe('플레이어 수'),
   table: z
     .strictObject({
-      w: z.int().min(320).max(8000).default(1920),
-      h: z.int().min(180).max(8000).default(1080),
+      w: z.literal(1920).default(1920).describe('가로 pt — 모든 게임 1920 고정(화면 너비에 맞춘다)'),
+      h: z.int().min(180).max(8000).default(1080).describe('세로 pt — 만드는 사람이 판 크기만큼 늘린다. 화면을 넘치면 스크롤'),
       grid: z.number().min(1).max(200).default(40).describe('격자 한 칸 pt — 화면에 긋는 선이고, 끌어 놓으면 이 선에 맞춘다'),
     })
     .default({ w: 1920, h: 1080, grid: 40 })
-    .describe('공용 테이블 크기 pt. 모든 사람에게 같다. 가로 1920 이 기본, 판이 크면 세로를 늘린다'),
+    .describe('공용 테이블 크기 pt. 모든 사람에게 같다. 가로는 1920 고정, 세로는 자유 — 격자도 같은 크기로 그어진다'),
   vars: z.record(PropName, PropValue).default({}).describe('게임 변수 첫 값. $game 으로 읽고 바꾼다 (예: 점수, 단계)'),
   objects: z.array(ObjectDef).min(1).max(500).describe('오브젝트 정의 목록'),
 }

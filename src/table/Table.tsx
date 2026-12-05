@@ -2,7 +2,7 @@
  * 테이블 화면 — 게임 하나를 Konva 캔버스에 그리고 사람의 손짓을 엔진에 넘긴다.
  *
  * 카메라: 테이블 좌표(pt)는 고정이고, 화면은 그 위를 보는 카메라(배율 s · 위치 x,y)다.
- * - PC: 테이블 전체가 들어오게 · 빈 곳 왼쪽 끌기 = 여러 개 고르기 · 오른쪽 끌기 = 스크롤 · 휠 = 확대
+ * - 가로폭은 화면 너비에 고정, 세로는 자유 — 넘치면 휠·오른쪽 끌기로 스크롤(Ctrl+휠 = 확대) · 안 넘치면 휠 = 확대 · 빈 곳 왼쪽 끌기 = 여러 개 고르기
  * - 폰: 너비에 맞추고 세로는 스크롤 · 두 손가락 확대 · 세로로 들면 「가로로 돌려 주세요」
  *
  * 고르기와 단축키:
@@ -145,7 +145,9 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     })
   }, [game])
 
-  const base = coarse ? vp.w / game.table.w : Math.min(vp.w / game.table.w, vp.h / game.table.h)
+  // 가로폭은 화면 너비에 고정, 세로는 자유 — 넘치는 만큼 아래로 스크롤한다
+  const base = vp.w / game.table.w
+  const tall = game.table.h * base > vp.h
   const [cam, setCam] = useState<Cam>(() => clampCam({ x: 0, y: 0, s: base }, vp, game.table))
   useEffect(() => setCam(clampCam({ x: 0, y: 0, s: base }, vp, game.table)), [base, vp, game.table])
   const camRef = useRef(cam)
@@ -661,6 +663,12 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
           onMouseUp={onStageUp}
           onWheel={(e) => {
             e.evt.preventDefault()
+            // 세로가 넘치면 휠 = 스크롤, Ctrl(터치패드 집기)+휠 = 확대
+            if (tall && !e.evt.ctrlKey && !e.evt.metaKey) {
+              const { deltaX: dx, deltaY: dy } = e.evt
+              setCam((c) => clampCam({ ...c, x: c.x - dx, y: c.y - dy }, vp, game.table))
+              return
+            }
             const pt = e.target.getStage()!.getPointerPosition()
             if (pt) zoomAt(pt, e.evt.deltaY < 0 ? 1.1 : 1 / 1.1)
           }}

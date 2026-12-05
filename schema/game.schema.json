@@ -30,17 +30,18 @@
         "h": 1080,
         "grid": 40
       },
-      "description": "공용 테이블 크기 pt. 모든 사람에게 같다. 가로 1920 이 기본, 판이 크면 세로를 늘린다",
+      "description": "공용 테이블 크기 pt. 모든 사람에게 같다. 가로는 1920 고정, 세로는 자유 — 격자도 같은 크기로 그어진다",
       "type": "object",
       "properties": {
         "w": {
           "default": 1920,
-          "type": "integer",
-          "minimum": 320,
-          "maximum": 8000
+          "description": "가로 pt — 모든 게임 1920 고정(화면 너비에 맞춘다)",
+          "type": "number",
+          "const": 1920
         },
         "h": {
           "default": 1080,
+          "description": "세로 pt — 만드는 사람이 판 크기만큼 늘린다. 화면을 넘치면 스크롤",
           "type": "integer",
           "minimum": 180,
           "maximum": 8000

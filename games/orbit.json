@@ -1,0 +1,357 @@
+{
+  "$schema": "../schema/game.schema.json",
+  "id": "orbit",
+  "name": "궤도 탐사 (가칭) — 판 시안",
+  "players": 4,
+  "table": {
+    "w": 1920,
+    "h": 3200,
+    "grid": 40
+  },
+  "objects": [
+    {
+      "id": "space",
+      "name": "우주",
+      "size": {
+        "w": 1920,
+        "h": 3200
+      },
+      "spawn": {
+        "x": 0,
+        "y": 0
+      },
+      "layer": -100,
+      "lock": {
+        "move": true,
+        "pick": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:bc06286c32d956b9cb4025ffa8098e8310df8a45f12fe84e7fe028989fb86478"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "top_board",
+      "name": "상판",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 1800,
+        "h": 1274
+      },
+      "spawn": {
+        "x": 60,
+        "y": 60
+      },
+      "layer": -50,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:be9d4be3c4c90485533cd718db4502cd7a79edb86b13f3f0577ece668f0a9c08"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alien_slot_1",
+      "name": "숨은 외계인 1",
+      "size": {
+        "w": 420,
+        "h": 700
+      },
+      "spawn": {
+        "x": 280,
+        "y": 120
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "rect",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alien_slot_2",
+      "name": "숨은 외계인 2",
+      "size": {
+        "w": 420,
+        "h": 700
+      },
+      "spawn": {
+        "x": 1220,
+        "y": 120
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "rect",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_1",
+      "name": "흔적 구역 1",
+      "size": {
+        "w": 510,
+        "h": 224
+      },
+      "spawn": {
+        "x": 235,
+        "y": 840
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "rect",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_2",
+      "name": "흔적 구역 2",
+      "size": {
+        "w": 510,
+        "h": 224
+      },
+      "spawn": {
+        "x": 1175,
+        "y": 840
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "rect",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alien_cover_1",
+      "name": "봉인된 외계인",
+      "classes": [
+        "alien"
+      ],
+      "size": {
+        "w": 420,
+        "h": 700
+      },
+      "spawn": {
+        "on": "alien_slot_1"
+      },
+      "layer": 10,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:de1ba8f5d1490b08329a44752dd7af6eab0ede7c520a75fda46f566a0e852598"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alien_cover_2",
+      "name": "봉인된 외계인",
+      "classes": [
+        "alien"
+      ],
+      "size": {
+        "w": 420,
+        "h": 700
+      },
+      "spawn": {
+        "on": "alien_slot_2"
+      },
+      "layer": 10,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:de1ba8f5d1490b08329a44752dd7af6eab0ede7c520a75fda46f566a0e852598"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alien_token",
+      "name": "외계인 (자원)",
+      "classes": [
+        "resource"
+      ],
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "spawn": {
+        "x": 928,
+        "y": 1374
+      },
+      "layer": 20,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:a7db87b78cb212243b07ddb625316299452be36afc681f55e776a07991f4f9bc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_token_red",
+      "name": "외계인 흔적 (빨강)",
+      "classes": [
+        "trace"
+      ],
+      "size": {
+        "w": 56,
+        "h": 56
+      },
+      "spawn": {
+        "x": 1010,
+        "y": 1374
+      },
+      "layer": 20,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:2e44ee37e8eab77dd40a20b79673b23b19f580ed78b1721e662f2da626973c24"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_token_yellow",
+      "name": "외계인 흔적 (노랑)",
+      "classes": [
+        "trace"
+      ],
+      "size": {
+        "w": 56,
+        "h": 56
+      },
+      "spawn": {
+        "x": 1080,
+        "y": 1374
+      },
+      "layer": 20,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:a8821f256c7e7cad48b376e8a9fb638c2a74d0fa49217089ded9ba5a87ea517c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_token_blue",
+      "name": "외계인 흔적 (파랑)",
+      "classes": [
+        "trace"
+      ],
+      "size": {
+        "w": 56,
+        "h": 56
+      },
+      "spawn": {
+        "x": 1150,
+        "y": 1374
+      },
+      "layer": 20,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:40ce0a03097d105accb04c8dc128fa7186ea43689e487e39634853705ada7dff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marker",
+      "name": "플레이어 마커 (견본)",
+      "classes": [
+        "marker"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1230,
+        "y": 1384
+      },
+      "layer": 20,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:e9f6c4156cae8ae252cb90d5ae4fa37cc90bb2c8df29aa44ae5deb1dd34358e3"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

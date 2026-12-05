@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
+    "asset": "node scripts/add-asset.ts",
     "validate": "node scripts/validate.ts",
     "docs": "node scripts/gen-docs.ts"
   },

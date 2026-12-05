@@ -1,8 +1,9 @@
 /** 그리기 단위(Shape) 하나를 Konva 로 — 테이블과 검색 드로어 미리보기가 함께 쓴다 */
-import { useMemo } from 'react'
+import { useMemo, useReducer } from 'react'
 import { Ellipse, Group, Image as KImage, Line, Path, Rect, Shape as KShape, Text } from 'react-konva'
 import { ringData, type HitRegion } from '../engine/hit.ts'
 import type { Shape } from '../schema/game.ts'
+import { assetImage } from './assets.ts'
 import { pixelCanvas } from './pixel.ts'
 
 /** 캔버스 글꼴 — 화면 글꼴과 같게 (main.tsx 가 주아를 들여온다) */
@@ -31,12 +32,7 @@ export function ShapeNode({ shape: sh, w, h, text }: { shape: Shape; w: number; 
     case 'text':
       return <Text x={x} y={y} width={bw} height={bh} text={text(sh.text)} fontSize={sh.fontSize} fontFamily={FONT} fill={sh.color} align={sh.align} verticalAlign="middle" />
     case 'image':
-      return (
-        <Group x={x} y={y}>
-          <Rect width={bw} height={bh} fill="#888888" />
-          <Text width={bw} height={bh} text="image" fontFamily={FONT} align="center" verticalAlign="middle" fill="#ffffff" />
-        </Group>
-      )
+      return <AssetNode asset={sh.asset} x={x} y={y} w={bw} h={bh} />
     case 'pixel':
       return <PixelNode rows={sh.rows} palette={sh.palette} x={x} y={y} w={bw} h={bh} />
   }
@@ -81,4 +77,17 @@ export function HitNode({ region: r }: { region: HitRegion }) {
 function PixelNode(p: { rows: string[]; palette: string[]; x: number; y: number; w: number; h: number }) {
   const img = useMemo(() => pixelCanvas(p.rows, p.palette), [p.rows, p.palette])
   return <KImage image={img} x={p.x} y={p.y} width={p.w} height={p.h} />
+}
+
+/** 에셋 그림 — 읽히는 동안·없는 해시는 회색 자리표시 */
+function AssetNode(p: { asset: string; x: number; y: number; w: number; h: number }) {
+  const [, loaded] = useReducer((n: number) => n + 1, 0)
+  const img = assetImage(p.asset, loaded)
+  if (img?.complete && img.naturalWidth > 0) return <KImage image={img} x={p.x} y={p.y} width={p.w} height={p.h} />
+  return (
+    <Group x={p.x} y={p.y}>
+      <Rect width={p.w} height={p.h} fill="#88888855" />
+      <Text width={p.w} height={p.h} text={img ? '' : '그림 없음'} fontFamily={FONT} align="center" verticalAlign="middle" fill="#ffffff" />
+    </Group>
+  )
 }
