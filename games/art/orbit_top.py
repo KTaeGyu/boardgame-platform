@@ -9,6 +9,8 @@ os.makedirs(OUT, exist_ok=True)
 W, H = 1800, 1274
 rnd = random.Random(7)
 
+# 가운데 비워 둔 공간 — 카드(120×168) 더미 넷(위2·아래2) + 지름 54 토큰이 놓일 만큼. UI 없음
+CENTER_SPACE = (736, 72, 328, 640)   # x, y, w, h (상판 좌표)
 ALIEN = [(220, 60, 420, 700), (1160, 60, 420, 700)]   # 세로로 길게 — 외계인별 특징이 들어갈 자리
 TRACE = [(175, 780, 510, 224), (1115, 780, 510, 224)]
 
@@ -284,7 +286,7 @@ for _ in range(3):  # 빛 갈래 있는 밝은 별
 b += '<rect x="34" y="34" width="%d" height="%d" fill="#fff" filter="url(#grain)"/>' % (W - 68, H - 68)
 b += '</g>'
 
-# 가운데 — 비워 둔다 (외계인 카드 자리)
+# 가운데 — 그리지 않는다. 외계인이 공개되면 CENTER_SPACE 에 카드·카드 더미가 깔린다
 
 # 외계인 숨은 칸 둘 + 흔적 화면 둘
 for i, (x, y, w, h) in enumerate(ALIEN):
