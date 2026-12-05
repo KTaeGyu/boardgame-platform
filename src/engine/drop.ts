@@ -3,7 +3,7 @@
  * 어디에 놓였는지는 «손을 뗀 지점» 한 점으로 잰다 (모르면 오브젝트 중심). 받는 쪽은 판정 모양(`hit.ts`)으로 잰다.
  * - 카드·더미를 카드·더미 위에 놓으면 합치거나(같은 면) 옆에 비켜 놓는다(`piles.ts`)
  * - 그 밖에는 sticky 면 아래 오브젝트에 붙는다
- * - 놓인 자리가 자유 배치면 격자(table.grid)에 맞춘다
+ * - 놓인 자리가 자유 배치면 테이블 격자선(table.grid)에 맞춘다 — 감싸는 네모의 왼쪽 위를 교차점에
  * 화면(Konva)과 무관한 순수 계산이라 테스트에서 그대로 부른다.
  * 이벤트(land·drop)까지 돌리려면 `rules.ts` 의 `playerDrop` 을 쓴다.
  */
@@ -28,6 +28,18 @@ export type DropResult = {
 
 const round = (v: number) => Math.round(v * 100) / 100
 const normDeg = (d: number) => round(((((d + 180) % 360) + 360) % 360) - 180)
+
+/**
+ * 격자에 맞춘 자리 — 오브젝트를 감싸는 네모(돌린 것은 돌린 채로)의 왼쪽 위를 가장 가까운 격자선 교차점에 붙인다.
+ * @param size 오브젝트 크기 pt
+ */
+export function snapPose(pose: WorldPose, size: { w: number; h: number }, grid: number): WorldPose {
+  const m = placement(pose.x, pose.y, pose.rot)
+  const cs = [apply(m, 0, 0), apply(m, size.w, 0), apply(m, 0, size.h), apply(m, size.w, size.h)]
+  const minX = Math.min(...cs.map((c) => c[0]))
+  const minY = Math.min(...cs.map((c) => c[1]))
+  return { rot: pose.rot, x: pose.x + Math.round(minX / grid) * grid - minX, y: pose.y + Math.round(minY / grid) * grid - minY }
+}
 
 /**
  * 한 점 바로 아래에서 가장 위에 그려진 오브젝트를 찾는다 — 판정 모양 안에 그 점이 든 것.
@@ -83,19 +95,14 @@ export function drop(game: Game, state: State, iid: string, pose: WorldPose, poi
     return { state: placeCard(game, state, iid, tInst.iid), target: tInst.iid }
   }
 
-  let { x, y, rot } = pose
-  let parent: string | null = null
-  if (target && def.sticky) {
-    const tm = worldMatrix(objs, target)
-    ;[x, y] = apply(invert(tm), pose.x, pose.y)
-    rot = pose.rot - rotationOf(tm)
-    parent = target
-  }
+  const parent = target && def.sticky ? target : null
   const host = parent ? objs.find((o) => o.iid === parent)! : null
-  if (!host || defs.get(host.def)!.layout === 'free') {
-    const g = game.table.grid
-    x = Math.round(x / g) * g
-    y = Math.round(y / g) * g
+  // 자유 배치 자리면 테이블 격자선에 맞춘다 — 붙는 그릇이 격자에서 비켜 있어도 화면의 격자선에 맞게, 붙이기 전에
+  let { x, y, rot } = !host || defs.get(host.def)!.layout === 'free' ? snapPose(pose, ms, game.table.grid) : pose
+  if (parent) {
+    const tm = worldMatrix(objs, parent)
+    ;[x, y] = apply(invert(tm), x, y)
+    rot -= rotationOf(tm)
   }
   const moved = { ...me, x: round(x), y: round(y), rot: normDeg(rot), parent }
   const next = [...objs.filter((i) => i.iid !== iid), moved]

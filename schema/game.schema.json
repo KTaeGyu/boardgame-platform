@@ -28,7 +28,7 @@
       "default": {
         "w": 1920,
         "h": 1080,
-        "grid": 10
+        "grid": 40
       },
       "description": "공용 테이블 크기 pt. 모든 사람에게 같다. 가로 1920 이 기본, 판이 크면 세로를 늘린다",
       "type": "object",
@@ -46,8 +46,8 @@
           "maximum": 8000
         },
         "grid": {
-          "default": 10,
-          "description": "끌어 놓을 때 맞추는 격자 pt",
+          "default": 40,
+          "description": "격자 한 칸 pt — 화면에 긋는 선이고, 끌어 놓으면 이 선에 맞춘다",
           "type": "number",
           "minimum": 1,
           "maximum": 200

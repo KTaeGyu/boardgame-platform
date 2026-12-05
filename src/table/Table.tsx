@@ -14,7 +14,7 @@
 import Konva from 'konva'
 import type { KonvaEventObject } from 'konva/lib/Node'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Group, Layer, Rect, Shape, Stage, Text } from 'react-konva'
+import { Group, Layer, Line, Rect, Shape, Stage, Text } from 'react-konva'
 import {
   destroyCmd,
   extractCmd,
@@ -36,7 +36,8 @@ import { hitRegion } from '../engine/hit.ts'
 import { apply as applyMat } from '../engine/geometry.ts'
 import { isPile, rootOf } from '../engine/piles.ts'
 import { endTurnBy, playerClick, playerDrop, startGame, type Outcome } from '../engine/rules.ts'
-import { childrenOf, indexDefs, sizeOf, worldMatrix, type Instance, type State } from '../engine/state.ts'
+import { drop } from '../engine/drop.ts'
+import { childrenOf, indexDefs, isSelfOrDescendant, sizeOf, worldMatrix, type Instance, type State } from '../engine/state.ts'
 import { seenBy } from '../engine/view.ts'
 import type { Game } from '../schema/game.ts'
 import { screenAnchor } from '../engine/anchor.ts'
@@ -118,6 +119,8 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
   const [logs, setLogs] = useState<string[]>(first.logs.slice(-LOG_LINES))
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [box, setBox] = useState<{ a: Pt; b: Pt; onEmpty: boolean } | null>(null)
+  /** 끄는 동안 놓일 자리 미리보기 — 놓일 오브젝트 테두리(테이블 좌표 꼭짓점 넷)와 받을 쪽 테두리 */
+  const [ghost, setGhost] = useState<{ spots: number[][]; target: number[] | null } | null>(null)
   const [menu, setMenu] = useState<{ x: number; y: number; title?: string; items: MenuItem[] } | null>(null)
   const [drawer, setDrawer] = useState<{ pile: string; query: string } | null>(null)
   /** Esc 메뉴 — 열렸으면 처음 펼칠 칸 */
@@ -444,6 +447,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
       return
     }
     const others = selected.has(inst.iid) && selected.size > 1 ? [...selected].filter((i) => i !== inst.iid).flatMap((i) => (nodeOf(i) ? [nodeOf(i)!] : [])) : []
+    lastMoves.current = null
     group.current = { lead: inst.iid, start: node.getAbsolutePosition(), others: others.map((n) => ({ node: n, start: n.getAbsolutePosition() })) }
   }
   const onObjDragMove = (inst: Instance) => (e: KonvaEventObject<DragEvent>) => {
@@ -451,18 +455,17 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     if (e.target !== e.currentTarget || !g || g.lead !== inst.iid) return
     const p0 = e.currentTarget.getAbsolutePosition()
     for (const o of g.others) o.node.setAbsolutePosition({ x: o.start.x + p0.x - g.start.x, y: o.start.y + p0.y - g.start.y })
+    lastMoves.current = movesOf(inst, e.currentTarget)
+    updateGhost(inst)
   }
-  const onObjDragEnd = (inst: Instance) => (e: KonvaEventObject<DragEvent>) => {
-    const node = e.currentTarget
-    if (e.target !== node) return
-    e.cancelBubble = true
+  /** 끄는 중인 것들의 놓일 자세와 손 뗀 지점 — 함께 끈 것들은 잡은 것과 같은 만큼 비킨 점으로 잰다 */
+  const movesOf = (inst: Instance, node: Konva.Node) => {
     const st = node.getStage()!
     const inv = st.getAbsoluteTransform().copy().invert()
     const pose = (n: Konva.Node) => {
       const pt = inv.point(n.getAbsolutePosition())
       return { x: pt.x, y: pt.y, rot: n.getAbsoluteRotation() }
     }
-    // 손을 뗀 지점 — 함께 끈 것들은 잡은 것과 같은 만큼 비킨 점으로 잰다
     const ptr = st.getPointerPosition()
     const at = ptr ? inv.point(ptr) : null
     const lead = pose(node)
@@ -473,6 +476,53 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
         const op = pose(o.node)
         moves.push({ iid: o.node.id(), pose: op, point: at ? [at.x + op.x - lead.x, at.y + op.y - lead.y] : undefined })
       }
+    return moves
+  }
+
+  /** 오브젝트 테두리 꼭짓점 넷 (테이블 좌표, Line 의 points 꼴) */
+  const outline = (objs: readonly Instance[], iid: string) => {
+    const o = objs.find((i) => i.iid === iid)!
+    const sz = sizeOf(o, defs)
+    const m = worldMatrix(objs, iid)
+    return [applyMat(m, 0, 0), applyMat(m, sz.w, 0), applyMat(m, sz.w, sz.h), applyMat(m, 0, sz.h)].flat()
+  }
+
+  // 미리보기는 그림 한 장에 한 번만 잰다
+  const ghostFrame = useRef(0)
+  /** 마지막으로 미리보기한 놓기 — 손을 떼면 이것을 그대로 쓴다(보인 대로 놓이게). 뗄 때 잰 손 위치는 믿지 못한다 */
+  const lastMoves = useRef<ReturnType<typeof movesOf> | null>(null)
+  const updateGhost = (inst: Instance) => {
+    cancelAnimationFrame(ghostFrame.current)
+    ghostFrame.current = requestAnimationFrame(() => {
+      const moves = lastMoves.current
+      if (!moves) return
+      let s = state
+      let target: string | null = null
+      for (const m of moves) {
+        const r = drop(game, s, m.iid, m.pose, m.point)
+        s = r.state
+        if (m.iid === inst.iid) target = r.target
+      }
+      const spots = moves.flatMap((m) => (s.objects.some((o) => o.iid === m.iid) ? [outline(s.objects, m.iid)] : []))
+      // 노란 테두리는 «이 안에 들어간다» 일 때만 — 카드를 앞뒤가 다른 덱에 놓으면 옆에 비켜 놓이니 칠하지 않는다
+      const t = target && isSelfOrDescendant(s.objects, inst.iid, target) ? target : null
+      // 보드처럼 넓은 바닥은 테두리를 그리지 않는다 — 판 전체가 번쩍인다
+      const tDef = t ? defs.get(s.objects.find((o) => o.iid === t)!.def)! : null
+      setGhost({ spots, target: t && !(tDef!.lock.move && tDef!.layout === 'free') ? outline(s.objects, t) : null })
+    })
+  }
+  const clearGhost = () => {
+    cancelAnimationFrame(ghostFrame.current)
+    setGhost(null)
+  }
+
+  const onObjDragEnd = (inst: Instance) => (e: KonvaEventObject<DragEvent>) => {
+    const node = e.currentTarget
+    if (e.target !== node) return
+    e.cancelBubble = true
+    clearGhost()
+    const moves = lastMoves.current ?? movesOf(inst, node)
+    lastMoves.current = null
     group.current = null
     let s = state
     const out: string[] = []
@@ -621,6 +671,9 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
             <Rect width={game.table.w} height={game.table.h} fill="#1f2a24" listening={false} />
             <Grid w={game.table.w} h={game.table.h} snap={game.table.grid} />
             {top.map((o) => renderObj(o, top))}
+            {/* 놓일 자리 미리보기 — 판보다 위에 그려야 보인다 */}
+            {ghost?.target && <Line points={ghost.target} closed stroke="#facc15" strokeWidth={3} dash={[10, 6]} strokeScaleEnabled={false} listening={false} />}
+            {ghost?.spots.map((pts, i) => <Line key={i} points={pts} closed fill="#ffffff1f" stroke="#ffffffcc" strokeWidth={2} dash={[8, 6]} strokeScaleEnabled={false} listening={false} />)}
             {box && (
               <Rect
                 x={Math.min(box.a.x, box.b.x)}

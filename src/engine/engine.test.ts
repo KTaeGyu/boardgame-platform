@@ -8,7 +8,7 @@ import { parseGame } from './parse.ts'
 import { hitRegion, inHit } from './hit.ts'
 import { flipCmd, gatherCmd, numberCmd, rotateCmd, shuffleCmd, spawnPrefabCmd } from './commands.ts'
 import { dispatch, endTurnBy, MAX_CALL_DEPTH, playerClick, playerDrop, startGame } from './rules.ts'
-import { childrenOf, indexDefs, spawn, worldMatrix, type State } from './state.ts'
+import { childrenOf, indexDefs, sizeOf, spawn, worldMatrix, type State } from './state.ts'
 import { seenBy } from './view.ts'
 
 const rawDemo = () => JSON.parse(readFileSync(new URL('../../games/demo.json', import.meta.url), 'utf8'))
@@ -324,7 +324,7 @@ describe('손 명령', () => {
     const out = spawnPrefabCmd(g, startGame(g, 1).state, 'dice_d12', 503, 297, 1)
     expect(out.game!.objects.some((o) => o.id === 'lib_dice_d12')).toBe(true)
     const d = find(out.state, 'lib_dice_d12-1')
-    expect([d.x, d.y]).toEqual([500, 300])
+    expect([d.x, d.y]).toEqual([520, 280])
     expect(find(numberCmd(out.game!, out.state, d.iid, 11, 1).state, d.iid).props.value).toBe(11)
   })
 })
@@ -336,9 +336,27 @@ describe('놓기 · sticky', () => {
     s = drop(g, s, 'pawn-1', { x: 1200, y: 600, rot: 0 }).state
     expect(find(s, 'pawn-1').parent).toBe('tray-1')
     s = drop(g, s, 'tray-1', { x: 100, y: 100, rot: 90 }).state
+    // 쟁반은 격자에 맞춰 조금 비킨다 — 토큰은 쟁반 왼쪽 위에서 같은 만큼 떨어져 있다
+    const [tx, ty] = apply(worldMatrix(s.objects, 'tray-1'), 0, 0)
     const [wx, wy] = apply(worldMatrix(s.objects, 'pawn-1'), 0, 0)
-    expect(wx).toBeCloseTo(100 - 40)
-    expect(wy).toBeCloseTo(100 + 50)
+    expect(wx).toBeCloseTo(tx - 40)
+    expect(wy).toBeCloseTo(ty + 50)
+  })
+  it('자유 배치면 감싸는 네모의 왼쪽 위가 격자선에 맞는다 — 돌린 것도', () => {
+    const g = demo()
+    const grid = g.table.grid
+    for (const rot of [0, 90, 45]) {
+      const s = drop(g, startGame(g, 1).state, 'pawn-1', { x: 23, y: 17, rot }).state
+      const p = find(s, 'pawn-1')
+      expect(p.parent).toBe(null)
+      const sz = sizeOf(p, indexDefs(g))
+      const m = worldMatrix(s.objects, 'pawn-1')
+      const cs = [apply(m, 0, 0), apply(m, sz.w, 0), apply(m, 0, sz.h), apply(m, sz.w, sz.h)]
+      const minX = Math.min(...cs.map((c) => c[0]))
+      const minY = Math.min(...cs.map((c) => c[1]))
+      expect(Math.abs(minX / grid - Math.round(minX / grid))).toBeLessThan(0.01)
+      expect(Math.abs(minY / grid - Math.round(minY / grid))).toBeLessThan(0.01)
+    }
   })
   it('sticky 꺼진 메모는 붙지 않는다', () => {
     const g = demo()
