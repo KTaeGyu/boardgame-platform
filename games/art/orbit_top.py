@@ -506,5 +506,17 @@ svg('bg_tall', BW, BH, g, d)
 for col in TRACE_COLORS:
     svg('gem_' + col, 64, 64, '<g transform="translate(32 30)" filter="url(#gs)">%s</g>' % gem(col, 26),
         '<filter id="gs" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="1.5" flood-opacity=".45"/></filter>')
-svg('marker', 36, 36, '<circle cx="18" cy="18" r="16.5" fill="#e9edf5" stroke="#5d6880" stroke-width="2"/><circle cx="14" cy="13" r="5" fill="#fff" opacity=".7"/>')
+# 플레이어 마커 — 네 색. 테두리와 가운데 점은 같은 색, 면은 그보다 아주 조금 옅게
+PLAYER_COLORS = {'green': '#3fa66b', 'purple': '#8a5fcf', 'orange': '#e8843a', 'teal': '#2aa8a8'}
+
+
+def _lighten(hx, t):
+    r, g, b = (int(hx[i:i + 2], 16) for i in (1, 3, 5))
+    return '#%02x%02x%02x' % tuple(round(c + (255 - c) * t) for c in (r, g, b))
+
+
+for name, c in PLAYER_COLORS.items():
+    svg('marker_' + name, 36, 36,
+        f'<circle cx="18" cy="18" r="15.5" fill="{_lighten(c, .22)}" stroke="{c}" stroke-width="3"/>'
+        f'<circle cx="18" cy="18" r="4.5" fill="{c}"/>')
 print('ok')

@@ -328,8 +328,8 @@
       ]
     },
     {
-      "id": "marker",
-      "name": "플레이어 마커 (견본)",
+      "id": "marker_green",
+      "name": "플레이어 마커 (초록)",
       "classes": [
         "marker"
       ],
@@ -347,7 +347,85 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:e9f6c4156cae8ae252cb90d5ae4fa37cc90bb2c8df29aa44ae5deb1dd34358e3"
+              "asset": "sha256:dc5fa6d39812fefa4e7f8e3429330da6808d09667ade29e932f8277f4eecf5a5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marker_purple",
+      "name": "플레이어 마커 (보라)",
+      "classes": [
+        "marker"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1280,
+        "y": 1384
+      },
+      "layer": 20,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:64160e205970fc39d2a084310716118444961a2c4e8c14495b3fccb69ffa08b5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marker_orange",
+      "name": "플레이어 마커 (주황)",
+      "classes": [
+        "marker"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1330,
+        "y": 1384
+      },
+      "layer": 20,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:9872488173e73509f3854a1923370c42230cf042a99cadb985dd723bc9804399"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marker_teal",
+      "name": "플레이어 마커 (청록)",
+      "classes": [
+        "marker"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1380,
+        "y": 1384
+      },
+      "layer": 20,
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:703f77de706716e811aac6b6fc874865ef885f2bf2b65a6a82e02ad31bdb5a9b"
             }
           ]
         }
