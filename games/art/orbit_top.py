@@ -382,7 +382,7 @@ b += text(86, LY + 16, 'SURVEY BELT', 10, '#7fe3ff', 'start', 700, 5, .55)
 
 PLANETS = [
     # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
-    dict(name='MERCURY', kind='rock', r=78, slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), c=['#c9c4bd', '#8d8780', '#3e3a36']),
+    dict(name='MERCURY', kind='rock', r=78, slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), c=['#c9c4bd', '#8d8780', '#3e3a36']),
     dict(name='VENUS', kind='veil', r=36, c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
     dict(name='MARS', kind='rock', r=30, cap=True, c=['#f0a070', '#c0582c', '#5a2210']),
     dict(name='JUPITER', kind='gas', r=62, c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
@@ -487,7 +487,7 @@ def planet(k, cx, cy, p):
         g += '<g clip-path="url(#rf%d)">%s</g>' % (k, rg)
     if slots:
         # 궤도 탐사 구역(행성 바깥) · 착륙 구역(행성 안) — 같은 모양: 첫 칸 원 + 두 줄 꼬리
-        g += orbit_slot(cx, cy, r + MR + 16) + orbit_slot(cx, cy, r - MR - 10, under=True, bonus=p.get('land_first'))
+        g += orbit_slot(cx, cy, r + MR + 16, bonus=p.get('orbit_first')) + orbit_slot(cx, cy, r - MR - 10, under=True, bonus=p.get('land_first'))
     if p.get('land'):
         g += land_reward(cx, cy, p['land'])
     return d, g
@@ -576,6 +576,8 @@ def bonus_icon(kind, n):
     if kind == 'data':
         if n == 1: return data_mark(12)
         return '<g transform="translate(3 0)">%s</g>' % data_mark(13.5) + count_num(-11, 0, n, 15)   # 숫자가 마크 왼쪽 끝에 살짝 겹친다
+    if kind == 'vp':     # 점수 — 착륙 보상과 같은 표시
+        return vp_mark(0, 0, n)
     return ''
 
 
