@@ -487,16 +487,16 @@ def planet(k, cx, cy, p):
     return d, g
 
 
-RW = 42   # 착륙 보상 한 칸 간격
+RW = 34   # 착륙 보상 한 칸 간격
 
 
 WING = [(-6, 16), (-3, 14.5), (0, 13), (3, 11.5), (6, 10)]   # 날개 — 가로줄 다섯 (높이, 원 중심에서 끝까지). 숫자 뒤에서 나와 원을 살짝 벗어난다 · 아래로 갈수록 짧다
 
 
-def vp_mark(x, y, n, r=MR):
+def vp_mark(x, y, n, r=14):
     """점수 — 청록 원 · 숫자 뒤로 지나가는 날개 줄 · 숫자"""
     k = r / 13; t = 2 * k
-    o = '<circle cx="%s" cy="%s" r="%s" fill="#538176" stroke="#cfe6df" stroke-width="1.6"/>' % (f(x), f(y), f(r))
+    o = '<circle cx="%s" cy="%s" r="%s" fill="#538176"/>' % (f(x), f(y), f(r))
     o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#cfe6df" stroke-width="%s" opacity=".8"/>' % (f(x), f(y), f(r * .68), f(.6 * k))   # 안쪽 얇은 원
     for py, L in WING:
         o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#d6ebe5" stroke="#1e3631" stroke-width=".7"/>' % (
@@ -513,7 +513,7 @@ def land_reward(cx, cy, items):
         if kind == 'vp':
             o += vp_mark(x, cy, v)
         elif kind == 'trace':
-            o += '<g transform="translate(%s %s)">%s</g>' % (f(x), f(cy - 1), gem(v, 11))
+            o += '<g transform="translate(%s %s)">%s</g>' % (f(x), f(cy - 1), gem(v, 14))
     return o
 
 
@@ -545,29 +545,31 @@ def orbit_slot(cx, cy, R, start=180, sweep=185, under=False, bonus=None):
     return o
 
 
+DATA_BG = '#5bb4e8'   # 데이터 — 하늘색 바탕 · 흰 글자·테두리 두 색만
+
+
 def data_mark(s):
-    """데이터 — 파란 마름모(반대각선 s) 안 원, 원 안에 0101/1010/0101. 원점 중심"""
+    """데이터 — 하늘색 마름모(반대각선 s, 바깥 테두리 없음) 안 흰 원, 원 안에 흰 0101/1010/0101. 원점 중심"""
     fs = s * .24
-    o = '<path d="M0 %s L%s 0 L0 %s L%s 0 Z" fill="#3d7fe6" stroke="#173a78" stroke-width="%s" stroke-linejoin="round"/>' % (
-        f(-s), f(s), f(s), f(-s), f(s * .08))
-    o += '<circle r="%s" fill="#0b1a3c" stroke="#cfe6ff" stroke-width="%s"/>' % (f(s * .55), f(s * .06))
+    o = '<path d="M0 %s L%s 0 L0 %s L%s 0 Z" fill="%s"/>' % (f(-s), f(s), f(s), f(-s), DATA_BG)
+    o += '<circle r="%s" fill="%s" stroke="#ffffff" stroke-width="%s"/>' % (f(s * .55), DATA_BG, f(s * .07))
     for n, row in enumerate(('0101', '1010', '0101')):
-        o += '<text x="0" y="%s" text-anchor="middle" font-family="Consolas, monospace" font-size="%s" font-weight="700" fill="#9fd0ff">%s</text>' % (
+        o += '<text x="0" y="%s" text-anchor="middle" font-family="Consolas, monospace" font-size="%s" font-weight="700" fill="#ffffff">%s</text>' % (
             f((n - 1) * fs * 1.1 + fs * .36), f(fs), row)
     return o
 
 
-def count_badge(x, y, n, r=5.5):
-    """개수 — 마크 옆에 살짝 겹치는 숫자"""
-    return ('<circle cx="%s" cy="%s" r="%s" fill="#f2f4f8" stroke="#0a1022" stroke-width="1.2"/>' % (f(x), f(y), f(r)) +
-            text(x, y + r * .62, str(n), r * 1.65, '#10131c', 'middle', 800, 0))
+def count_num(x, y, n, size=11):
+    """개수 — 바탕 없이 테두리 두른 숫자 (x, y 는 숫자 가운데)"""
+    return text(x, y + size * .36, str(n), size, '#ffffff', 'middle', 800, 0).replace(
+        '<text ', '<text stroke="#0a1022" stroke-width="2.6" paint-order="stroke" ', 1)
 
 
 def bonus_icon(kind, n):
-    """첫 칸 원(반지름 MR) 안에 들어가는 보너스 표시 — 원점 중심. 개수는 마크 오른쪽 위 숫자"""
+    """첫 칸 원(반지름 MR) 안에 들어가는 보너스 표시 — 원점 중심. 개수는 마크 왼쪽(9시) 숫자"""
     if kind == 'data':
-        o = '<g transform="translate(-2 1)">%s</g>' % data_mark(12)
-        return o + (count_badge(9, -8, n) if n > 1 else '')
+        if n == 1: return data_mark(12)
+        return '<g transform="translate(4 0)">%s</g>' % data_mark(11) + count_num(-10, 0, n)
     return ''
 
 
