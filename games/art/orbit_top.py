@@ -497,11 +497,11 @@ def vp_mark(x, y, n, r=14):
     """점수 — 청록 원 · 숫자 뒤로 지나가는 날개 줄 · 숫자"""
     k = r / 13; t = 2 * k
     o = '<circle cx="%s" cy="%s" r="%s" fill="#538176"/>' % (f(x), f(y), f(r))
-    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#cfe6df" stroke-width="%s" opacity=".8"/>' % (f(x), f(y), f(r * .68), f(.6 * k))   # 안쪽 얇은 원
+    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#cfe6df" stroke-width="%s" opacity=".8"/>' % (f(x), f(y), f(r * .8), f(.6 * k))   # 안쪽 얇은 원
     for py, L in WING:
         o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#d6ebe5" stroke="#1e3631" stroke-width=".7"/>' % (
             f(x - L * k), f(y + py * k - t / 2), f(2 * L * k), f(t), f(t / 2))
-    return o + text(x, y + r * .34, str(n), r * .95, '#ffffff', 'middle', 800, 0).replace(
+    return o + text(x, y + r * .41, str(n), r * 1.15, '#ffffff', 'middle', 800, 0).replace(
         '<text ', '<text stroke="#24413a" stroke-width="%s" paint-order="stroke" ' % f(3 * k), 1)
 
 
