@@ -376,7 +376,7 @@ b += text(86, LY + 16, 'SURVEY BELT', 10, '#7fe3ff', 'start', 700, 5, .55)
 
 PLANETS = [
     # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
-    dict(name='MERCURY', kind='rock', r=24, c=['#c9c4bd', '#8d8780', '#3e3a36']),
+    dict(name='MERCURY', kind='rock', r=26, slots=True, c=['#c9c4bd', '#8d8780', '#3e3a36']),
     dict(name='VENUS', kind='veil', r=36, c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
     dict(name='MARS', kind='rock', r=30, cap=True, c=['#f0a070', '#c0582c', '#5a2210']),
     dict(name='JUPITER', kind='gas', r=62, c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
@@ -393,11 +393,13 @@ def planet(k, cx, cy, p):
     d += '<radialGradient id="t%d" cx="30%%" cy="28%%" r="95%%"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity=".92"/></radialGradient>' % k
     d += '<clipPath id="pc%d"><circle cx="%s" cy="%s" r="%s"/></clipPath>' % (k, f(cx), f(cy), f(r))
     g = ''
+    slots = p.get('slots')   # 새 자리 디자인(궤도 꼬리 원 · 착륙 원) — 행성마다 하나씩 옮기는 중
     # 착륙 받침 — 판에 찍힌 원형 패드
-    g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="url(#pad)" stroke="#3b4668" stroke-width="1.5"/>' % (f(cx), f(cy + r * .95), f(r * 1.55), f(r * .32))
-    g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="#7fe3ff" stroke-width="1" stroke-dasharray="2 4" opacity=".55"/>' % (f(cx), f(cy + r * .95), f(r * 1.35), f(r * .25))
-    # 궤도선
-    g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="#9fb4e0" stroke-width="1.2" opacity=".35" transform="rotate(-8 %s %s)"/>' % (f(cx), f(cy), f(r + 34), f((r + 34) * .3), f(cx), f(cy))
+    if not slots:
+        g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="url(#pad)" stroke="#3b4668" stroke-width="1.5"/>' % (f(cx), f(cy + r * .95), f(r * 1.55), f(r * .32))
+        g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="#7fe3ff" stroke-width="1" stroke-dasharray="2 4" opacity=".55"/>' % (f(cx), f(cy + r * .95), f(r * 1.35), f(r * .25))
+        # 궤도선
+        g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="#9fb4e0" stroke-width="1.2" opacity=".35" transform="rotate(-8 %s %s)"/>' % (f(cx), f(cy), f(r + 34), f((r + 34) * .3), f(cx), f(cy))
     ring = p.get('ring')
     if ring is not None:
         ra = ring
@@ -477,7 +479,38 @@ def planet(k, cx, cy, p):
         f(cx - r * .94), f(cy + r * .3), f(r), f(r), f(cx + r * .3), f(cy - r * .94), atm)
     if ring is not None:
         g += '<g clip-path="url(#rf%d)">%s</g>' % (k, rg)
+    if slots:
+        g += orbit_slot(cx, cy, r + MR + 14, -50) + land_slot(cx, cy)
     return d, g
+
+
+SLOT = '#cfe0ff'   # 자리 테두리 색 — 마커 색과 겹치지 않는 옅은 하늘색
+
+
+def orbit_slot(cx, cy, R, deg, sweep=250):
+    """궤도 자리 — 마커 크기 원 하나 + 그 원이 궤도를 따라 끌고 가는 원형 꼬리(뒤로 갈수록 가늘고 옅게).
+    시계 방향으로 도는 모양: 꼬리는 원의 반시계 쪽 뒤에 남는다"""
+    a0 = math.radians(deg)
+    gap = (MR + 3) / R               # 원 테두리에서 꼬리가 시작하는 각
+    n = 36
+    o = ''
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        b0 = a0 - gap - math.radians(sweep) * t0
+        b1 = a0 - gap - math.radians(sweep) * t1
+        w = 5.5 * (1 - t0) + .6
+        o += '<path d="M%s %s A%s %s 0 0 0 %s %s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="butt" opacity="%s"/>' % (
+            f(cx + R * math.cos(b0)), f(cy + R * math.sin(b0)), f(R), f(R), f(cx + R * math.cos(b1)), f(cy + R * math.sin(b1)),
+            SLOT, f(w), f(.85 * (1 - t0) ** 1.3 + .04))
+    sx, sy = cx + R * math.cos(a0), cy + R * math.sin(a0)
+    o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" stroke="%s" stroke-width="2.5"/>' % (f(sx), f(sy), f(MR), SLOT)
+    return o
+
+
+def land_slot(cx, cy):
+    """착륙 자리 — 행성 몸 위 마커 크기 원(행성이 비쳐 보이게 테두리만)"""
+    return ('<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#0a1022" stroke-width="5" opacity=".55"/>'
+            '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="2.5"/>') % (f(cx), f(cy), f(MR), f(cx), f(cy), f(MR), SLOT)
 
 
 for k, p in enumerate(PLANETS):
