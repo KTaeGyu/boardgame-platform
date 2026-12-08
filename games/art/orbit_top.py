@@ -569,7 +569,7 @@ def bonus_icon(kind, n):
     """첫 칸 원(반지름 MR) 안에 들어가는 보너스 표시 — 원점 중심. 개수는 마크 왼쪽(9시) 숫자"""
     if kind == 'data':
         if n == 1: return data_mark(12)
-        return '<g transform="translate(4 0)">%s</g>' % data_mark(11) + count_num(-10, 0, n)
+        return '<g transform="translate(3 0)">%s</g>' % data_mark(13.5) + count_num(-11, 0, n, 15)   # 숫자가 마크 왼쪽 끝에 살짝 겹친다
     return ''
 
 
