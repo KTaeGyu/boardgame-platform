@@ -487,18 +487,19 @@ def planet(k, cx, cy, p):
     return d, g
 
 
-RW = 36   # 착륙 보상 한 칸 간격
+RW = 40   # 착륙 보상 한 칸 간격
 
 
-WING = [(6, -8), (21, -13), (17, -8), (21, -6), (15, -3), (18, 0), (8, 4)]   # 오른쪽 날개 — 깃 셋, 원 뒤에서 삐져나온다
+WING = [(-5, 24), (0, 20), (5, 16)]   # 날개 — 가로줄 셋 (높이, 원 중심에서 끝까지), 아래로 갈수록 짧다
 
 
 def vp_mark(x, y, n, r=13):
     """점수 — 보라 원 안 숫자 + 뒤로 살짝 나온 날개(휘장)"""
     o = ''
-    for sd in (-1, 1):
-        o += '<path d="M%s Z" fill="#d9deea" stroke="#2a2f45" stroke-width="1.2" stroke-linejoin="round"/>' % ' L'.join(
-            '%s %s' % (f(x + sd * px * r / 13), f(y + py * r / 13)) for px, py in WING)
+    k = r / 13; t = 3.4 * k
+    for py, L in WING:   # 원 뒤 한 줄로 양쪽 끝까지
+        o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#d9deea" stroke="#2a2f45" stroke-width="1"/>' % (
+            f(x - L * k), f(y + py * k - t / 2), f(2 * L * k), f(t), f(t / 2))
     o += '<circle cx="%s" cy="%s" r="%s" fill="#7a4fc4" stroke="#e3d6ff" stroke-width="1.6"/>' % (f(x), f(y), f(r))
     return o + text(x, y + r * .38, str(n), r * 1.05, '#ffffff', 'middle', 800, 0)
 
