@@ -6,7 +6,7 @@ import math, os, random, re as _re, sys
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
-W, H = 1800, 1274
+W, H = 1800, 1468
 rnd = random.Random(7)
 
 # 가운데 비워 둔 공간 — 카드(120×168) 더미 넷(위2·아래2) + 지름 54 토큰이 놓일 만큼. UI 없음
@@ -369,7 +369,7 @@ for i, (x, y, w, h) in enumerate(ALIEN):
     b += text(tx + tw - 12, ty + 18, 'RX %s' % ('-12.4dB', '-9.8dB')[i], 10, '#7fe3ff', 'end', 500, 1.5, .6)
 
 # 행성 줄 — 움푹한 띠
-LY, LH = 1054, 186
+LY, LH = 1054, 380   # 행성 줄 — 지그재그(아래·위)라 두 층
 b += well(60, LY, W - 120, LH, 16, 'url(#lane)')
 b += '<path d="M76 %d H%d" stroke="#7fe3ff" stroke-width="1" opacity=".25"/>' % (LY + 22, W - 76)
 b += text(86, LY + 16, 'SURVEY BELT', 10, '#7fe3ff', 'start', 700, 5, .55)
@@ -513,13 +513,14 @@ def land_slot(cx, cy):
             '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="2.5"/>') % (f(cx), f(cy), f(MR), f(cx), f(cy), f(MR), SLOT)
 
 
+ROW_Y = (LY + 292, LY + 150)   # 지그재그 — 첫 행성(수성)이 아래, 다음이 위 …
 for k, p in enumerate(PLANETS):
     cx = 180 + k * 240
-    cy = LY + (112 if p.get('slots') else 88)
+    cy = ROW_Y[k % 2]
     d_, g_ = planet(k, cx, cy, p)
     defs += d_
     b += g_
-    b += text(cx, LY + LH - 10.5, p['name'], 10, '#9fb4e0', 'middle', 700, 3, .7)
+    b += text(cx, cy + max(p['r'] * 1.3, MR) + 26, p['name'], 10, '#9fb4e0', 'middle', 700, 3, .7)
 
 svg('top_board', W, H, b, defs)
 
