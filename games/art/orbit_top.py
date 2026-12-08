@@ -533,19 +533,29 @@ def orbit_slot(cx, cy, R, start=180, sweep=185, under=False, bonus=None):
     return o
 
 
-DATA = ('#7fe3ff', '#0a3a48')   # 데이터 — 하늘색 마름모 칩
+def data_mark(s):
+    """데이터 — 파란 마름모(반대각선 s) 안 원, 원 안에 0101/1010/0101. 원점 중심"""
+    fs = s * .24
+    o = '<path d="M0 %s L%s 0 L0 %s L%s 0 Z" fill="#3d7fe6" stroke="#173a78" stroke-width="%s" stroke-linejoin="round"/>' % (
+        f(-s), f(s), f(s), f(-s), f(s * .08))
+    o += '<circle r="%s" fill="#0b1a3c" stroke="#cfe6ff" stroke-width="%s"/>' % (f(s * .55), f(s * .06))
+    for n, row in enumerate(('0101', '1010', '0101')):
+        o += '<text x="0" y="%s" text-anchor="middle" font-family="Consolas, monospace" font-size="%s" font-weight="700" fill="#9fd0ff">%s</text>' % (
+            f((n - 1) * fs * 1.1 + fs * .36), f(fs), row)
+    return o
 
 
-def data_chip(x, y, s):
-    return '<path d="M%s %s L%s %s L%s %s L%s %s Z" fill="%s" stroke="%s" stroke-width="1.2" stroke-linejoin="round"/>' % (
-        f(x), f(y - s), f(x + s), f(y), f(x), f(y + s), f(x - s), f(y), DATA[0], DATA[1])
+def count_badge(x, y, n, r=5.5):
+    """개수 — 마크 옆에 살짝 겹치는 숫자"""
+    return ('<circle cx="%s" cy="%s" r="%s" fill="#f2f4f8" stroke="#0a1022" stroke-width="1.2"/>' % (f(x), f(y), f(r)) +
+            text(x, y + r * .62, str(n), r * 1.65, '#10131c', 'middle', 800, 0))
 
 
 def bonus_icon(kind, n):
-    """첫 칸 원(반지름 MR) 안에 들어가는 보너스 표시 — 원점 중심"""
-    if kind == 'data':   # 칩 n 개를 둥글게
-        if n == 1: return data_chip(0, 0, 7)
-        return ''.join(data_chip(8 * math.sin(2 * math.pi * i / n), -8 * math.cos(2 * math.pi * i / n), 5.5) for i in range(n))
+    """첫 칸 원(반지름 MR) 안에 들어가는 보너스 표시 — 원점 중심. 개수는 마크 오른쪽 위 숫자"""
+    if kind == 'data':
+        o = '<g transform="translate(-2 1)">%s</g>' % data_mark(12)
+        return o + (count_badge(9, -8, n) if n > 1 else '')
     return ''
 
 
