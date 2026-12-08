@@ -306,6 +306,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
     const c = camRef.current
     pan.current = { sx: e.clientX, sy: e.clientY, cx: c.x, cy: c.y, moved: false, hit: hovered() }
     lastRight.current = pan.current
+    st.container().style.cursor = 'grab'
   }
   const onContextMenu = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -317,11 +318,16 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
       if (!pp) return
       const dx = e.clientX - pp.sx
       const dy = e.clientY - pp.sy
-      if (Math.hypot(dx, dy) > 4) pp.moved = true
+      if (!pp.moved && Math.hypot(dx, dy) > 4) {
+        pp.moved = true
+        stageRef.current?.container().style.setProperty('cursor', 'grabbing')
+      }
       if (pp.moved) setCam((c) => clampCam({ ...c, x: pp.cx + dx, y: pp.cy + dy }, vp, game.table))
     }
     const up = (e: MouseEvent) => {
-      if (e.button === 2) pan.current = null
+      if (e.button !== 2) return
+      pan.current = null
+      stageRef.current?.container().style.removeProperty('cursor')
     }
     addEventListener('mousemove', move)
     addEventListener('mouseup', up)
