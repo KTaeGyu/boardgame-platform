@@ -59,7 +59,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:352fe2eefbbca650fec8070598b2e22bc0a0aba0cbb40f0bf40f87feafe74617"
+              "asset": "sha256:20c9dfc4620b6f274496c488af8b22ac19f4ea7886685162976a3eac8017c3ca"
             }
           ]
         }
@@ -126,7 +126,7 @@
       "name": "흔적 구역 1",
       "size": {
         "w": 510,
-        "h": 224
+        "h": 236
       },
       "spawn": {
         "x": 235,
@@ -152,7 +152,7 @@
       "name": "흔적 구역 2",
       "size": {
         "w": 510,
-        "h": 224
+        "h": 236
       },
       "spawn": {
         "x": 1175,

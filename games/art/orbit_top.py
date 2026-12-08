@@ -12,7 +12,7 @@ rnd = random.Random(7)
 # 가운데 비워 둔 공간 — 카드(120×168) 더미 넷(위2·아래2) + 지름 54 토큰이 놓일 만큼. UI 없음
 CENTER_SPACE = (736, 72, 328, 640)   # x, y, w, h (상판 좌표)
 ALIEN = [(220, 60, 420, 700), (1160, 60, 420, 700)]   # 세로로 길게 — 외계인별 특징이 들어갈 자리
-TRACE = [(175, 780, 510, 224), (1115, 780, 510, 224)]
+TRACE = [(175, 780, 510, 236), (1115, 780, 510, 236)]
 
 
 def flat(defs, body):
@@ -237,9 +237,12 @@ MR = 18
 S3 = 76          # 넘침 역삼각형 — 마커 3개(위2·아래1)가 12pt 간격으로 들어간다 (너비 152)
 
 
+S3_TOP, S3_BOT = .72, 1.04   # 넘침 역삼각형 — 위 변·아래 꼭짓점 (너비 2s 대비 세로로 조금 길게)
+
+
 def recycle_tri(s, rc, col, sw, gap, head):
     """재사용 화살표 테두리 — 둥근 역삼각형 둘레를 꼭짓점마다 한 토막씩, 시계 방향 화살표 셋"""
-    V = [(-s, -.62 * s), (s, -.62 * s), (0, .98 * s)]
+    V = [(-s, -S3_TOP * s), (s, -S3_TOP * s), (0, S3_BOT * s)]
     def lerp(a, b_, t): return (a[0] + (b_[0] - a[0]) * t, a[1] + (b_[1] - a[1]) * t)
     def toward(a, b_, d):
         L = math.hypot(b_[0] - a[0], b_[1] - a[1]); return lerp(a, b_, d / L)
@@ -361,8 +364,8 @@ for i, (x, y, w, h) in enumerate(ALIEN):
         b += '<circle cx="%s" cy="%s" r="%s" fill="#041419" filter="url(#inset)"/>' % (f(sx), f(cy1), f(MR))
         b += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="2"/>' % (f(sx), f(cy1), f(MR), mid)
         b += '<g transform="translate(%s %s)">%s</g>' % (f(sx), f(cy1 + 2), gem(col, 10.5))
-        oy2 = cy1 + MR + 16 + .62 * S3
-        tri = [(-S3, -.62 * S3), (S3, -.62 * S3), (0, .98 * S3)]
+        oy2 = cy1 + MR + 16 + S3_TOP * S3
+        tri = [(-S3, -S3_TOP * S3), (S3, -S3_TOP * S3), (0, S3_BOT * S3)]
         b += '<path transform="translate(%s %s)" d="%s" fill="%s" fill-opacity=".28"/>' % (f(sx), f(oy2), _round_poly(tri, S3 * .5), mid)
         b += '<g transform="translate(%s %s)" opacity=".9">%s</g>' % (f(sx), f(oy2), recycle_tri(S3, S3 * .5, mid, 3, 7, 9))
     b += text(tx + 12, ty + 18, 'TRACE ' + tag, 10, '#7fe3ff', 'start', 700, 3, .8)
