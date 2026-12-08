@@ -3,9 +3,9 @@
  * 어떤 게임이 깔려도 화면 위 가운데에 시스템 메뉴(게임 불러오기 | 방 코드 | 나가기)가 붙는다(`system.ts`). Esc 메뉴에도 불러오기·나가기가 있다.
  * 방 코드는 늘 보이지 않는다 — «방 코드» 를 누르면 복사하고 창으로 보여 준다.
  * 왼쪽 위 «전체화면» — 폰에서 주소창을 걷는다. 못 하는 브라우저(아이폰)는 홈 화면에 추가하는 법을 알려 준다.
- * 지금은 혼자 쓰는 방이다 — 멀티플레이(Realtime) 단계에서 같은 코드로 여럿이 들어온다.
+ * 같은 코드로 들어온 사람은 같은 테이블을 보고, 새로고침해도 남는다(`sync.ts`). 자리·관전자 권한은 아직 — 누구나 움직인다.
  */
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { logout } from '../auth/session.ts'
 import { parseGame } from '../engine/parse.ts'
@@ -13,7 +13,9 @@ import { games } from '../games.ts'
 import type { Game } from '../schema/game.ts'
 import { Table } from '../table/Table.tsx'
 import { canFullscreen, standalone, useFullscreen } from './fullscreen.ts'
+import { useRoomSync } from './sync.ts'
 import { withSystem } from './system.ts'
+import type { State } from '../engine/state.ts'
 
 /** 빈 테이블 — 오브젝트 없이 격자만 */
 const EMPTY = (() => {
@@ -25,9 +27,31 @@ const EMPTY = (() => {
 export function Room() {
   const { code = '' } = useParams()
   const nav = useNavigate()
+  const sync = useRoomSync(code)
   const [playing, setPlaying] = useState<Game>(() => withSystem(EMPTY))
+  /** 이어 받을 상태 — 저장된 방·다른 사람이 새로 깐 게임 */
+  const [init, setInit] = useState<State | undefined>()
+  /** 이 화면에서 «게임 불러오기» 로 막 깔았나 — 그때만 방에 알린다 */
+  const [announce, setAnnounce] = useState(false)
   // 같은 게임을 다시 불러와도 테이블을 새로 깔도록
   const [round, setRound] = useState(0)
+  // 저장된 방을 다 읽으면 그 모습으로 깐다
+  useEffect(() => {
+    if (sync.loading || !sync.saved) return
+    setPlaying(withSystem(sync.saved.game))
+    setInit(sync.saved.state)
+    setAnnounce(false)
+    setRound((r) => r + 1)
+  }, [sync.loading, sync.saved])
+  // 다른 사람이 다른 게임을 깔았으면 새로 깔고, 같은 게임이면 테이블이 덮는다
+  const remote = useMemo(() => (sync.remote ? { ...sync.remote, game: withSystem(sync.remote.game) } : undefined), [sync.remote])
+  useEffect(() => {
+    if (!remote || remote.game.id === playing.id) return
+    setPlaying(remote.game)
+    setInit(remote.state)
+    setAnnounce(false)
+    setRound((r) => r + 1)
+  }, [remote]) // eslint-disable-line react-hooks/exhaustive-deps
   // 멀티플레이 전까지는 한 화면에서 보는 사람을 바꿔 가며 시험한다
   const [viewer, setViewer] = useState(1)
   // 방 코드 창 — 복사가 됐나(브라우저가 막으면 false)
@@ -42,8 +66,12 @@ export function Room() {
   const [homeHint, setHomeHint] = useState(false)
   const load = (g: Game) => {
     setPlaying(withSystem(g))
+    setInit(undefined)
+    setAnnounce(true)
     setRound((r) => r + 1)
   }
+
+  if (sync.loading) return <main className="page">방 불러오는 중…</main>
 
   return (
     <>
@@ -52,6 +80,10 @@ export function Room() {
         game={playing}
         viewer={viewer}
         games={games}
+        init={init}
+        announce={announce}
+        onChange={sync.push}
+        remote={remote && remote.game.id === playing.id ? remote : undefined}
         onLoad={load}
         onCode={() => void showCode()}
         onLeave={() => nav('/')}

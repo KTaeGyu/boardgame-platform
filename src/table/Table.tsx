@@ -107,14 +107,30 @@ function clampCam(c: Cam, vp: Size, table: Size): Cam {
 /**
  * @param viewer 이 화면을 보는 플레이어 번호(1부터) — 손패 앞면·뒷면과 「행동한 사람」이 이것으로 정해진다
  * @param games Esc → 게임 불러오기 목록
+ * @param init 이어 받을 테이블 상태(방에 저장된 것) — 없으면 새로 깐다
+ * @param onChange 상태가 바뀔 때마다 — 방이 저장·전달한다
+ * @param announce 깔자마자 onChange 를 한 번 — 사람이 «게임 불러오기» 로 새로 깐 때만 (들어오며 깔린 빈 테이블이 남의 테이블을 덮지 않게)
+ * @param remote 다른 사람이 바꾼 모습 — n 이 바뀌면 그대로 덮는다
  */
-export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g: Game) => void; onCode: () => void; onLeave: () => void; onLogout: () => void }) {
+export function Table(p: {
+  game: Game
+  viewer: number
+  games: Game[]
+  init?: State
+  announce?: boolean
+  onChange?: (game: Game, state: State) => void
+  remote?: { game: Game; state: State; n: number }
+  onLoad: (g: Game) => void
+  onCode: () => void
+  onLeave: () => void
+  onLogout: () => void
+}) {
   const { viewer } = p
   const vp = useViewport()
   // 빈 곳 우클릭 → 새 오브젝트 로 정의가 늘 수 있어서 게임도 상태로 든다
   const [game, setGame] = useState(p.game)
   const defs = useMemo(() => indexDefs(game), [game])
-  const [first] = useState<Outcome>(() => startGame(p.game, Math.floor(Math.random() * 2 ** 32)))
+  const [first] = useState<Outcome>(() => (p.init ? { state: p.init, logs: [] } : startGame(p.game, Math.floor(Math.random() * 2 ** 32))))
   const [state, setState] = useState<State>(first.state)
   const [logs, setLogs] = useState<string[]>(first.logs.slice(-LOG_LINES))
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
@@ -133,6 +149,21 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
   // 타이머·창 이벤트에서 최신 값을 읽으려고
   const live = useRef({ game, state, selected })
   live.current = { game, state, selected }
+
+  // 새로 깐 테이블은 방에 한 번 알린다
+  useEffect(() => {
+    if (p.announce) p.onChange?.(p.game, first.state)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // 다른 사람이 바꾼 모습 — 그대로 덮고, 사라진 것은 고른 목록에서 뺀다
+  const remoteN = p.remote?.n
+  useEffect(() => {
+    const r = p.remote
+    if (!r) return
+    setGame(r.game)
+    setState(r.state)
+    const alive = new Set(r.state.objects.map((o) => o.iid))
+    setSelected((s) => new Set([...s].filter((i) => alive.has(i))))
+  }, [remoteN]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 글꼴은 글자 범위별로 나뉘어 늦게 온다 — 게임에 쓰인 글자를 먼저 불러오고, 오면 캔버스 글자를 다시 잰다
   useEffect(() => {
@@ -169,6 +200,7 @@ export function Table(p: { game: Game; viewer: number; games: Game[]; onLoad: (g
   const apply = (out: CmdResult) => {
     setState(out.state)
     if (out.game) setGame(out.game)
+    if (out.state !== live.current.state || out.game) p.onChange?.(out.game ?? live.current.game, out.state)
     if (out.logs.length) setLogs((l) => [...l, ...out.logs].slice(-LOG_LINES))
     // 방 메뉴 버튼(openMenu) — 누른 이 화면에만
     if (out.ui?.includes('leave')) p.onLeave()
