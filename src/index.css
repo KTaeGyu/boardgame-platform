@@ -760,9 +760,25 @@ button.danger:not(.link) {
 .menu.start .tile {
   min-height: 180px;
 }
-/* 방 — 가운데 위는 시스템 메뉴 자리라 시점 버튼은 왼쪽 위로 */
+/* 방 — 가운데 위는 시스템 메뉴 자리라 왼쪽 위(Esc · 전체화면) · 오른쪽 위(플레이어 자리)로 나눈다 */
 .topbar.room-bar {
   left: 12px;
   transform: none;
   align-items: center;
+}
+.seat-bar {
+  position: fixed;
+  top: 8px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.seat-bar button {
+  padding: 6px 12px;
+  background: #000c;
+  border: 1px solid #555;
+}
+.seat-bar button:not(.ghost) {
+  background: #3b82f6;
 }

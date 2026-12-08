@@ -64,13 +64,17 @@ export function Room() {
             {fs.on ? '전체화면 끄기' : '전체화면'}
           </button>
         )}
-        {playing.players > 1 &&
-          Array.from({ length: playing.players }, (_, i) => i + 1).map((p) => (
+      </div>
+      {/* 플레이어 자리 — 오른쪽 위 세로. 멀티플레이에서는 «누구를 몇 번째 자리에 앉힌다» 로 바뀐다 */}
+      {playing.players > 1 && (
+        <div className="seat-bar">
+          {Array.from({ length: playing.players }, (_, i) => i + 1).map((p) => (
             <button key={p} className={p === viewer ? '' : 'ghost'} onClick={() => setViewer(p)}>
               P{p} 시점
             </button>
           ))}
-      </div>
+        </div>
+      )}
       {codeShown !== null && (
         <div className="menu-veil" onPointerDown={() => setCodeShown(null)}>
           <div className="menu" onPointerDown={(e) => e.stopPropagation()}>
