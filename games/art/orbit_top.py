@@ -352,7 +352,6 @@ for i, (x, y, w, h) in enumerate(ALIEN):
                    for k in range(121))
     b += '<polyline points="%s" fill="none" stroke="#7fe3ff" stroke-width="1.6" filter="url(#glow)" opacity=".3"/>' % pts
     b += '<rect x="%d" y="%d" width="%d" height="%d" fill="url(#scan)"/>' % (tx, ty, tw, th)
-    b += '<ellipse cx="%d" cy="%d" rx="%d" ry="%d" fill="#fff" opacity=".06"/>' % (tx + tw * .3, ty + th * .2, tw * .35, th * .25)
     b += '</g>'
     # 흔적 자리 셋 — 위: 마커 1개 원(안에 흔적 표시) · 아래: 넘칠 때 마커 3개 놓는 역삼각형(재사용 화살표 테두리)
     for k, col in enumerate(('red', 'yellow', 'blue')):
@@ -364,7 +363,7 @@ for i, (x, y, w, h) in enumerate(ALIEN):
         b += '<g transform="translate(%s %s)">%s</g>' % (f(sx), f(cy1 + 1.5), gem(col, 12.5))
         oy2 = cy1 + MR + 16 + .62 * S3
         tri = [(-S3, -.62 * S3), (S3, -.62 * S3), (0, .98 * S3)]
-        b += '<path transform="translate(%s %s)" d="%s" fill="%s" fill-opacity=".14"/>' % (f(sx), f(oy2), _round_poly(tri, S3 * .5), mid)
+        b += '<path transform="translate(%s %s)" d="%s" fill="%s" fill-opacity=".28"/>' % (f(sx), f(oy2), _round_poly(tri, S3 * .5), mid)
         b += '<g transform="translate(%s %s)" opacity=".9">%s</g>' % (f(sx), f(oy2), recycle_tri(S3, S3 * .5, mid, 3, 7, 9))
     b += text(tx + 12, ty + 18, 'TRACE ' + tag, 10, '#7fe3ff', 'start', 700, 3, .8)
     b += text(tx + tw - 12, ty + 18, 'RX %s' % ('-12.4dB', '-9.8dB')[i], 10, '#7fe3ff', 'end', 500, 1.5, .6)
