@@ -382,7 +382,7 @@ b += text(86, LY + 16, 'SURVEY BELT', 10, '#7fe3ff', 'start', 700, 5, .55)
 
 PLANETS = [
     # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
-    dict(name='MERCURY', kind='rock', r=78, slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), c=['#c9c4bd', '#8d8780', '#3e3a36']),
+    dict(name='MERCURY', kind='rock', r=78, slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('card', 1), ('signal', 'mercury'), ('signal', 'mercury'), ('income', None)], c=['#c9c4bd', '#8d8780', '#3e3a36']),
     dict(name='VENUS', kind='veil', r=36, c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
     dict(name='MARS', kind='rock', r=30, cap=True, c=['#f0a070', '#c0582c', '#5a2210']),
     dict(name='JUPITER', kind='gas', r=62, c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
@@ -490,6 +490,8 @@ def planet(k, cx, cy, p):
         g += orbit_slot(cx, cy, r + MR + 16, bonus=p.get('orbit_first')) + orbit_slot(cx, cy, r - MR - 10, under=True, bonus=p.get('land_first'))
     if p.get('land'):
         g += land_reward(cx, cy, p['land'])
+    if p.get('orbit'):   # 궤도 탐사 공통 보상 — 행성 위 가운데, 꼬리 바깥 원에 반쯤 걸친다
+        g += orbit_reward(cx, cy - (r + MR + 16 + MR), p['orbit'])
     return d, g
 
 
@@ -516,10 +518,80 @@ def land_reward(cx, cy, items):
     o = ''
     for n, (kind, v) in enumerate(items):
         x = cx + RW * n
-        if kind == 'vp':
-            o += vp_mark(x, cy, v)
-        elif kind == 'trace':
-            o += '<g transform="translate(%s %s)">%s</g>' % (f(x), f(cy - 1.5), gem(v, 17))
+        o += reward_icon(kind, v, x, cy)
+    return o
+
+
+OW = 34   # 궤도 탐사 보상 한 칸 간격
+
+
+def orbit_reward(cx, y, items):
+    """궤도 탐사 공통 보상 — 가운데 정렬 한 줄"""
+    return ''.join(reward_icon(kind, v, cx + (i - (len(items) - 1) / 2) * OW, y) for i, (kind, v) in enumerate(items))
+
+
+def reward_icon(kind, v, x, y):
+    """보상 표시 하나 — (x, y) 가운데"""
+    t = lambda inner: '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y), inner)
+    if kind == 'vp':
+        return vp_mark(x, y, v)
+    if kind == 'trace':
+        return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y - 1.5), gem(v, 17))
+    if kind == 'data':
+        return t(data_mark(13.5) + (count_num(-14, 0, v, 15) if v > 1 else ''))
+    if kind == 'card':
+        return t(card_mark(14) + (count_num(-14, 0, v, 15) if v else ''))
+    if kind == 'signal':
+        return t(signal_mark('gray' if v else 'gray', 12) + (mini_planet(v) if v else ''))
+    if kind == 'income':
+        return t(income_mark(14))
+    return ''
+
+
+DARK = '#1e2233'
+
+
+def card_mark(s):
+    """랜덤 카드 — 검은 마름모 안 카드 한 장, 카드에 물음표"""
+    o = '<path d="M0 %s L%s 0 L0 %s L%s 0 Z" fill="#16171f" stroke="#ffffff" stroke-opacity=".25" stroke-width=".8"/>' % (f(-s), f(s), f(s), f(-s))
+    w, h = s * .62, s * .86
+    o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#f4f6fa" transform="rotate(-8)"/>' % (f(-w / 2), f(-h / 2), f(w), f(h), f(s * .08))
+    o += '<text x="0" y="%s" text-anchor="middle" font-family="Bahnschrift, sans-serif" font-size="%s" font-weight="800" fill="#16171f" transform="rotate(-8)">?</text>' % (f(s * .24), f(s * .66))
+    return o
+
+
+SIGNAL = {'gray': '#8e95a3', 'red': '#d9534f', 'blue': '#4a7fd6', 'yellow': '#e9ad36', 'black': '#1c1c22'}
+
+
+def signal_mark(color, r):
+    """신호 — 색 원 안 흰 세로줄 셋(가운데가 길다)"""
+    o = '<circle r="%s" fill="%s"/>' % (f(r), SIGNAL[color])
+    for dx, hh in ((-.42, .36), (0, .58), (.42, .36)):
+        o += '<path d="M%s %sV%s" stroke="#ffffff" stroke-width="%s" stroke-linecap="round"/>' % (f(dx * r), f(-hh * r), f(hh * r), f(r * .17))
+    return o
+
+
+def mini_planet(name):
+    """신호 마크 오른쪽 아래에 붙는 아주 작은 행성 — 어느 행성으로 보내는 신호인지"""
+    if name == 'mercury':
+        o = '<circle cx="9" cy="9" r="5" fill="#a8a29a" stroke="%s" stroke-width="1"/>' % DARK
+        o += '<circle cx="7.6" cy="8" r="1.1" fill="#5e5952"/><circle cx="10.4" cy="10.6" r=".8" fill="#5e5952"/>'
+        return o
+    return ''
+
+
+def income_mark(s):
+    """수입 — 흰 마름모 안 점점 커지는 막대 셋 + 우상향으로 꺾인 화살표"""
+    o = '<path d="M0 %s L%s 0 L0 %s L%s 0 Z" fill="#f4f6fa"/>' % (f(-s), f(s), f(s), f(-s))
+    base = s * .42
+    for i, hh in enumerate((.22, .36, .5)):
+        bx = (-.36 + i * .25) * s
+        o += '<rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>' % (f(bx), f(base - hh * s), f(s * .17), f(hh * s), DARK)
+    pts = [(-.48, -.02), (-.2, -.24), (-.02, -.12), (.34, -.44)]
+    o += '<polyline points="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"/>' % (
+        ' '.join('%s,%s' % (f(a * s), f(b * s)) for a, b in pts), DARK, f(s * .1))
+    tx, ty = .34 * s, -.44 * s
+    o += '<path d="M%s %s L%s %s L%s %s Z" fill="%s"/>' % (f(tx + s * .06), f(ty - s * .06), f(tx - s * .2), f(ty - s * .02), f(tx + s * .02), f(ty + s * .2), DARK)
     return o
 
 
