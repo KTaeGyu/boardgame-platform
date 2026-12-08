@@ -6,7 +6,7 @@ import math, os, random, re as _re, sys
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
-W, H = 1800, 1468
+W, H = 1800, 1588
 rnd = random.Random(7)
 
 # 가운데 비워 둔 공간 — 카드(120×168) 더미 넷(위2·아래2) + 지름 54 토큰이 놓일 만큼. UI 없음
@@ -369,14 +369,14 @@ for i, (x, y, w, h) in enumerate(ALIEN):
     b += text(tx + tw - 12, ty + 18, 'RX %s' % ('-12.4dB', '-9.8dB')[i], 10, '#7fe3ff', 'end', 500, 1.5, .6)
 
 # 행성 줄 — 움푹한 띠
-LY, LH = 1054, 380   # 행성 줄 — 지그재그(아래·위)라 두 층
+LY, LH = 1054, 500   # 행성 줄 — 지그재그(아래·위)라 두 층
 b += well(60, LY, W - 120, LH, 16, 'url(#lane)')
 b += '<path d="M76 %d H%d" stroke="#7fe3ff" stroke-width="1" opacity=".25"/>' % (LY + 22, W - 76)
 b += text(86, LY + 16, 'SURVEY BELT', 10, '#7fe3ff', 'start', 700, 5, .55)
 
 PLANETS = [
     # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
-    dict(name='MERCURY', kind='rock', r=26, slots=True, c=['#c9c4bd', '#8d8780', '#3e3a36']),
+    dict(name='MERCURY', kind='rock', r=78, slots=True, c=['#c9c4bd', '#8d8780', '#3e3a36']),
     dict(name='VENUS', kind='veil', r=36, c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
     dict(name='MARS', kind='rock', r=30, cap=True, c=['#f0a070', '#c0582c', '#5a2210']),
     dict(name='JUPITER', kind='gas', r=62, c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
@@ -513,14 +513,14 @@ def land_slot(cx, cy):
             '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="2.5"/>') % (f(cx), f(cy), f(MR), f(cx), f(cy), f(MR), SLOT)
 
 
-ROW_Y = (LY + 292, LY + 150)   # 지그재그 — 첫 행성(수성)이 아래, 다음이 위 …
+ROW_Y = (LY + 330, LY + 150)   # 지그재그 — 첫 행성(수성)이 아래, 다음이 위 …
 for k, p in enumerate(PLANETS):
-    cx = 180 + k * 240
+    cx = 230 + k * 223
     cy = ROW_Y[k % 2]
     d_, g_ = planet(k, cx, cy, p)
     defs += d_
     b += g_
-    b += text(cx, cy + max(p['r'] * 1.3, MR) + 26, p['name'], 10, '#9fb4e0', 'middle', 700, 3, .7)
+    b += text(cx, cy + (p['r'] + 26 if p.get('slots') else p['r'] * 1.3 + 26), p['name'], 10, '#9fb4e0', 'middle', 700, 3, .7)
 
 svg('top_board', W, H, b, defs)
 
