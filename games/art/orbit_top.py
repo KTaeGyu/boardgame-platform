@@ -490,7 +490,7 @@ SLOT = '#cfe0ff'   # 자리 테두리 색 — 마커 색과 겹치지 않는 옅
 def orbit_slot(cx, cy, R, start=180, sweep=185):
     """궤도 자리 — 첫 칸(선점 보너스 자리, 마커 원) + 그 원에서 시계 방향으로 도는 두 줄 꼬리.
     두 줄 사이가 두 번째 이후 탐사선이 끝없이 들어오는 길이다 — 끝은 옅어지며 열려 있다"""
-    half = MR + 3                      # 길 너비의 절반 — 마커가 들어간다
+    half = MR                          # 길 너비의 절반 = 마커 반지름 — 첫 칸 원이 길 머리에 딱 맞는다
     a0 = math.radians(start)
     n = 40
     o = ''
@@ -501,10 +501,8 @@ def orbit_slot(cx, cy, R, start=180, sweep=185):
             op = 1 if t0 < .6 else max(.05, 1 - (t0 - .6) / .4)
             o += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="2" opacity="%s"/>' % (
                 f(cx + rr * math.cos(b0)), f(cy + rr * math.sin(b0)), f(rr), f(rr), f(cx + rr * math.cos(b1)), f(cy + rr * math.sin(b1)), SLOT, f(op * .8))
-    # 첫 칸 — 길 머리를 막는 선 + 마커 원
-    o += '<path d="M%s %s L%s %s" stroke="%s" stroke-width="2" opacity=".8"/>' % (
-        f(cx + (R - half) * math.cos(a0)), f(cy + (R - half) * math.sin(a0)), f(cx + (R + half) * math.cos(a0)), f(cy + (R + half) * math.sin(a0)), SLOT)
-    sx, sy = cx + R * math.cos(a0 + (MR + 4) / R), cy + R * math.sin(a0 + (MR + 4) / R)
+    # 첫 칸 — 길 머리에 지름을 맞춘 마커 원(두 줄이 원의 양옆에서 이어진다)
+    sx, sy = cx + R * math.cos(a0), cy + R * math.sin(a0)
     o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" stroke="%s" stroke-width="2.5"/>' % (f(sx), f(sy), f(MR), SLOT)
     return o
 
