@@ -487,20 +487,21 @@ def planet(k, cx, cy, p):
     return d, g
 
 
-RW = 34   # 착륙 보상 한 칸 간격
+RW = 42   # 착륙 보상 한 칸 간격
 
 
-WING = [(-6, 16), (-3, 15.2), (0, 14.4), (3, 13.6), (6, 12.8)]   # 날개 — 가로줄 다섯 (높이, 원 중심에서 끝까지). 숫자 뒤에서 나와 원을 살짝 벗어난다 · 아래로 갈수록 짧다
+WING = [(-6, 16), (-3, 14.5), (0, 13), (3, 11.5), (6, 10)]   # 날개 — 가로줄 다섯 (높이, 원 중심에서 끝까지). 숫자 뒤에서 나와 원을 살짝 벗어난다 · 아래로 갈수록 짧다
 
 
-def vp_mark(x, y, n, r=13):
+def vp_mark(x, y, n, r=MR):
     """점수 — 청록 원 · 숫자 뒤로 지나가는 날개 줄 · 숫자"""
     k = r / 13; t = 2 * k
     o = '<circle cx="%s" cy="%s" r="%s" fill="#538176" stroke="#cfe6df" stroke-width="1.6"/>' % (f(x), f(y), f(r))
+    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#cfe6df" stroke-width="%s" opacity=".8"/>' % (f(x), f(y), f(r * .68), f(.6 * k))   # 안쪽 얇은 원
     for py, L in WING:
         o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#d6ebe5" stroke="#1e3631" stroke-width=".7"/>' % (
             f(x - L * k), f(y + py * k - t / 2), f(2 * L * k), f(t), f(t / 2))
-    return o + text(x, y + r * .46, str(n), r * 1.3, '#ffffff', 'middle', 800, 0).replace(
+    return o + text(x, y + r * .34, str(n), r * .95, '#ffffff', 'middle', 800, 0).replace(
         '<text ', '<text stroke="#24413a" stroke-width="%s" paint-order="stroke" ' % f(3 * k), 1)
 
 
@@ -516,7 +517,7 @@ def land_reward(cx, cy, items):
     return o
 
 
-SLOT = '#cfe0ff'   # 자리 테두리 색 — 마커 색과 겹치지 않는 옅은 하늘색
+SLOT = '#ffd27a'   # 궤도·착륙 자리(원·꼬리) 색 — 노랑
 
 
 def orbit_slot(cx, cy, R, start=180, sweep=185, under=False, bonus=None):
@@ -538,7 +539,7 @@ def orbit_slot(cx, cy, R, start=180, sweep=185, under=False, bonus=None):
             o += '<path d="%s" fill="none" stroke="%s" stroke-width="2" opacity="%s"/>' % (seg, SLOT, f(op * (1 if under else .8)))
     # 첫 칸 — 길 머리에 지름을 맞춘 마커 원(두 줄이 원의 양옆에서 이어진다)
     sx, sy = cx + R * math.cos(a0), cy + R * math.sin(a0)
-    o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" stroke="%s" stroke-width="2.5"/>' % (f(sx), f(sy), f(MR), SLOT)
+    o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" fill-opacity=".45" stroke="%s" stroke-width="2.5"/>' % (f(sx), f(sy), f(MR), SLOT)
     if bonus:   # 선점 보너스 — 첫 칸 원 안에
         o += '<g transform="translate(%s %s)">%s</g>' % (f(sx), f(sy), bonus_icon(*bonus))
     return o
