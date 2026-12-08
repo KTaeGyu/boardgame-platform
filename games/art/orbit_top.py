@@ -186,7 +186,7 @@ def alien_mark(size, fill='#ffffff'):
 # 외계인 흔적 — 빨·노·파, 원색보다 부드럽게. 면마다 밝기만 다르게 (빛 왼쪽 위)
 TRACE_COLORS = {
     'red':    ('#f4a3a3', '#e07a7a', '#c45e5e', '#9a4545'),
-    'yellow': ('#fbe3a0', '#f2cd6e', '#d9b052', '#a88638'),
+    'yellow': ('#f6cf7e', '#e9ad36', '#c98f22', '#9a6a14'),   # rgb(233,173,54)
     'blue':   ('#a9cbf2', '#7aa9e0', '#5d8bc4', '#43689a'),
 }
 
@@ -217,13 +217,19 @@ def _icon(kind, u):
             R = r * u; dx, dy = R * math.sin(math.pi / 4), R * math.cos(math.pi / 4)
             o += '<path d="M%s %s A%s %s 0 0 1 %s %s"/>' % (f(-dx), f(cy - dy), f(R), f(R), f(dx), f(cy - dy))
         o += '<circle cx="0" cy="%s" r="%s" fill="#fff" stroke="none"/>' % (f(cy), f(u * .14))
-    elif kind == 'mineral':
-        P = lambda *q: ' '.join('%s %s' % (f(x * u), f(y * u)) for x, y in q)
-        o += '<path d="M%s Z"/>' % P((0, -1), (.5, -.45), (.5, .6), (0, 1), (-.5, .6), (-.5, -.45)).replace(' ', ' L', 0)
-        o = o.replace('<path d="M', '<path d="M', 1)
-        pts = [(0, -1), (.5, -.45), (.5, .6), (0, 1), (-.5, .6), (-.5, -.45)]
-        o = o[:o.rindex('<path')] + '<path d="M' + ' L'.join('%s %s' % (f(x * u), f(y * u)) for x, y in pts) + ' Z"/>'
-        o += '<path d="M%s %s L0 %s L%s %s M0 %s V%s"/>' % (f(-.5 * u), f(-.45 * u), f(-.2 * u), f(.5 * u), f(-.45 * u), f(-.2 * u), f(1 * u))
+    elif kind == 'mineral':   # 광석 — 둥글지만 울퉁불퉁한 덩어리 + 작은 결
+        R = [1.0, .74, .96, .66, 1.0, .78, .9, .64, .95]
+        n = len(R)
+        pts = [(R[i] * u * math.cos(2 * math.pi * i / n - 1.4) * 1.1, R[i] * u * .92 * math.sin(2 * math.pi * i / n - 1.4)) for i in range(n)]
+        mid = lambda p0, p1: ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+        m0 = mid(pts[-1], pts[0])
+        d = 'M%s %s' % (f(m0[0]), f(m0[1]))
+        for i in range(n):
+            m = mid(pts[i], pts[(i + 1) % n])
+            d += ' Q%s %s %s %s' % (f(pts[i][0]), f(pts[i][1]), f(m[0]), f(m[1]))
+        o += '<path d="%s Z"/>' % d
+        o += '<path d="M%s %s L%s %s L%s %s M%s %s L%s %s"/>' % (   # 깨진 결 — 가장자리에서 Y 자로
+            f(-.75 * u), f(.1 * u), f(-.15 * u), f(0), f(.35 * u), f(-.45 * u), f(-.15 * u), f(0), f(.2 * u), f(.55 * u))
     elif kind == 'server':
         for y0 in (-.9, .1):
             o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s"/>' % (f(-.85 * u), f(y0 * u), f(1.7 * u), f(.8 * u), f(.15 * u))
