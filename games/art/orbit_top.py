@@ -480,29 +480,31 @@ def planet(k, cx, cy, p):
     if ring is not None:
         g += '<g clip-path="url(#rf%d)">%s</g>' % (k, rg)
     if slots:
-        g += orbit_slot(cx, cy, r + MR + 14, -50) + land_slot(cx, cy)
+        g += orbit_slot(cx, cy, r + MR + 16) + land_slot(cx, cy)
     return d, g
 
 
 SLOT = '#cfe0ff'   # 자리 테두리 색 — 마커 색과 겹치지 않는 옅은 하늘색
 
 
-def orbit_slot(cx, cy, R, deg, sweep=250):
-    """궤도 자리 — 마커 크기 원 하나 + 그 원이 궤도를 따라 끌고 가는 원형 꼬리(뒤로 갈수록 가늘고 옅게).
-    시계 방향으로 도는 모양: 꼬리는 원의 반시계 쪽 뒤에 남는다"""
-    a0 = math.radians(deg)
-    gap = (MR + 3) / R               # 원 테두리에서 꼬리가 시작하는 각
-    n = 36
+def orbit_slot(cx, cy, R, start=180, sweep=185):
+    """궤도 자리 — 첫 칸(선점 보너스 자리, 마커 원) + 그 원에서 시계 방향으로 도는 두 줄 꼬리.
+    두 줄 사이가 두 번째 이후 탐사선이 끝없이 들어오는 길이다 — 끝은 옅어지며 열려 있다"""
+    half = MR + 3                      # 길 너비의 절반 — 마커가 들어간다
+    a0 = math.radians(start)
+    n = 40
     o = ''
-    for i in range(n):
-        t0, t1 = i / n, (i + 1) / n
-        b0 = a0 - gap - math.radians(sweep) * t0
-        b1 = a0 - gap - math.radians(sweep) * t1
-        w = 5.5 * (1 - t0) + .6
-        o += '<path d="M%s %s A%s %s 0 0 0 %s %s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="butt" opacity="%s"/>' % (
-            f(cx + R * math.cos(b0)), f(cy + R * math.sin(b0)), f(R), f(R), f(cx + R * math.cos(b1)), f(cy + R * math.sin(b1)),
-            SLOT, f(w), f(.85 * (1 - t0) ** 1.3 + .04))
-    sx, sy = cx + R * math.cos(a0), cy + R * math.sin(a0)
+    for rr in (R - half, R + half):
+        for i in range(n):
+            t0, t1 = i / n, (i + 1) / n
+            b0, b1 = a0 + math.radians(sweep) * t0, a0 + math.radians(sweep) * t1
+            op = 1 if t0 < .6 else max(.05, 1 - (t0 - .6) / .4)
+            o += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="2" opacity="%s"/>' % (
+                f(cx + rr * math.cos(b0)), f(cy + rr * math.sin(b0)), f(rr), f(rr), f(cx + rr * math.cos(b1)), f(cy + rr * math.sin(b1)), SLOT, f(op * .8))
+    # 첫 칸 — 길 머리를 막는 선 + 마커 원
+    o += '<path d="M%s %s L%s %s" stroke="%s" stroke-width="2" opacity=".8"/>' % (
+        f(cx + (R - half) * math.cos(a0)), f(cy + (R - half) * math.sin(a0)), f(cx + (R + half) * math.cos(a0)), f(cy + (R + half) * math.sin(a0)), SLOT)
+    sx, sy = cx + R * math.cos(a0 + (MR + 4) / R), cy + R * math.sin(a0 + (MR + 4) / R)
     o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" stroke="%s" stroke-width="2.5"/>' % (f(sx), f(sy), f(MR), SLOT)
     return o
 
@@ -515,7 +517,7 @@ def land_slot(cx, cy):
 
 for k, p in enumerate(PLANETS):
     cx = 180 + k * 240
-    cy = LY + 88
+    cy = LY + (112 if p.get('slots') else 88)
     d_, g_ = planet(k, cx, cy, p)
     defs += d_
     b += g_
