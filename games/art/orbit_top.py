@@ -487,19 +487,29 @@ def planet(k, cx, cy, p):
     return d, g
 
 
-RW = 30   # 착륙 보상 한 칸 간격
+RW = 36   # 착륙 보상 한 칸 간격
+
+
+WING = [(6, -8), (21, -13), (17, -8), (21, -6), (15, -3), (18, 0), (8, 4)]   # 오른쪽 날개 — 깃 셋, 원 뒤에서 삐져나온다
+
+
+def vp_mark(x, y, n, r=13):
+    """점수 — 보라 원 안 숫자 + 뒤로 살짝 나온 날개(휘장)"""
+    o = ''
+    for sd in (-1, 1):
+        o += '<path d="M%s Z" fill="#d9deea" stroke="#2a2f45" stroke-width="1.2" stroke-linejoin="round"/>' % ' L'.join(
+            '%s %s' % (f(x + sd * px * r / 13), f(y + py * r / 13)) for px, py in WING)
+    o += '<circle cx="%s" cy="%s" r="%s" fill="#7a4fc4" stroke="#e3d6ff" stroke-width="1.6"/>' % (f(x), f(y), f(r))
+    return o + text(x, y + r * .38, str(n), r * 1.05, '#ffffff', 'middle', 800, 0)
 
 
 def land_reward(cx, cy, items):
     """착륙 공통 보상 — 첫 칸(점수)이 행성 한가운데, 다음 보상은 오른쪽으로 이어진다"""
-    x1 = cx + RW * (len(items) - 1)
-    o = '<rect x="%s" y="%s" width="%s" height="32" rx="16" fill="#0a1022" fill-opacity=".82" stroke="%s" stroke-width="1.2" stroke-opacity=".6"/>' % (
-        f(cx - 16), f(cy - 16), f(x1 - cx + 32), SLOT)
+    o = ''
     for n, (kind, v) in enumerate(items):
         x = cx + RW * n
         if kind == 'vp':
-            o += '<circle cx="%s" cy="%s" r="13" fill="#f2f4f8" stroke="#0a1022" stroke-width="1.5"/>' % (f(x), f(cy))
-            o += text(x, cy + 5, str(v), 14, '#10131c', 'middle', 800, 0)
+            o += vp_mark(x, cy, v)
         elif kind == 'trace':
             o += '<g transform="translate(%s %s)">%s</g>' % (f(x), f(cy - 1), gem(v, 11))
     return o
