@@ -2,7 +2,7 @@
 빛은 왼쪽 위 하나. 원작 없는 디자인. 크기 pt, 파일 픽셀은 2배.
   python games/art/orbit_top.py <출력 폴더>  →  npm run asset -- <출력 폴더>/*.svg  →  games/orbit.json 의 해시를 바꾼다
 자리 좌표(ALIEN · TRACE)를 바꾸면 orbit.json 의 자리 오브젝트 spawn 도 (상판 spawn + 좌표)로 맞춘다."""
-import math, os, random, sys
+import math, os, random, re as _re, sys
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
@@ -15,7 +15,39 @@ ALIEN = [(220, 60, 420, 700), (1160, 60, 420, 700)]   # 세로로 길게 — 외
 TRACE = [(175, 780, 510, 224), (1115, 780, 510, 224)]
 
 
+def flat(defs, body):
+    """선·면만 남긴다 — 화면이 SVG 를 그릴 때마다 다시 계산하는 효과를 걷는다.
+    필터(흐림·잡결·빛번짐·안쪽 그림자)는 떼고, 그라데이션은 가운데 색 한 가지로,
+    투명해지는 그라데이션(반사광·밤 그림자)과 그림자 사본·성운은 지운다."""
+    src = defs + body
+    solid, fade = {}, set()
+    for m in _re.finditer(r'<(linear|radial)Gradient id="([^"]+)"[^>]*>(.*?)</(?:linear|radial)Gradient>', src, _re.S):
+        stops = _re.findall(r'<stop[^>]*?stop-color="([^"]+)"([^>]*)/>', m.group(3))
+        if any('stop-opacity' in a for _, a in stops):
+            fade.add(m.group(2))
+        else:
+            solid[m.group(2)] = stops[len(stops) // 2][0]
+    drop_f = r'url\(#(?:grain|brushed|haze|blur80|blur2)\)'
+
+    def el(m):
+        t = m.group(0)
+        if _re.search(r'filter="' + drop_f + '"', t):
+            return ''
+        if _re.search(r'filter="url\(#soft\d\)"', t) and 'fill="#000"' in t:
+            return ''   # 흐린 그림자 사본
+        if any('url(#%s)' % g in t for g in fade):
+            return ''
+        t = _re.sub(r' filter="url\(#[^)]+\)"', '', t)
+        return _re.sub(r'url\(#([^)]+)\)', lambda u: solid.get(u.group(1), u.group(0)), t)
+
+    tag = r'<[a-zA-Z]+\b[^<>]*?/?>'
+    defs = _re.sub(r'<filter\b.*?</filter>|<(?:linear|radial)Gradient\b.*?</(?:linear|radial)Gradient>', '', defs, flags=_re.S)
+    body = _re.sub(r'<filter\b.*?</filter>|<(?:linear|radial)Gradient\b.*?</(?:linear|radial)Gradient>', '', body, flags=_re.S)
+    return _re.sub(tag, el, defs), _re.sub(tag, el, body)
+
+
 def svg(name, w, h, body, defs=''):
+    defs, body = flat(defs, body)
     open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8').write(
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><defs>%s</defs>%s</svg>'
         % (w * 2, h * 2, w, h, defs, body))

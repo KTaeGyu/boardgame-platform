@@ -30,7 +30,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:bc06286c32d956b9cb4025ffa8098e8310df8a45f12fe84e7fe028989fb86478"
+              "asset": "sha256:31f66b160132fe11ceed4328373238001da89de32889f6f2648a9489674dd39b"
             }
           ]
         }
@@ -59,7 +59,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:be9d4be3c4c90485533cd718db4502cd7a79edb86b13f3f0577ece668f0a9c08"
+              "asset": "sha256:fa5b1162d056a74e6b0f058ba1910def0e57627d1213100b2278d5eb2d453d52"
             }
           ]
         }
@@ -192,7 +192,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:de1ba8f5d1490b08329a44752dd7af6eab0ede7c520a75fda46f566a0e852598"
+              "asset": "sha256:6703c538dd63a9c3b75567abcccb83b8badb46a7ddf0b49cca22f474511fdbe0"
             }
           ]
         }
@@ -217,7 +217,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:de1ba8f5d1490b08329a44752dd7af6eab0ede7c520a75fda46f566a0e852598"
+              "asset": "sha256:6703c538dd63a9c3b75567abcccb83b8badb46a7ddf0b49cca22f474511fdbe0"
             }
           ]
         }
@@ -269,7 +269,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:2e44ee37e8eab77dd40a20b79673b23b19f580ed78b1721e662f2da626973c24"
+              "asset": "sha256:987d0979550e3cbc2f24cd7f8fd0ef2bab8bef608d21536eacd2ca951a174611"
             }
           ]
         }
@@ -295,7 +295,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:a8821f256c7e7cad48b376e8a9fb638c2a74d0fa49217089ded9ba5a87ea517c"
+              "asset": "sha256:37f76af6c5e0e709d814d25e4816bcdbe74895c9cc85bd25cb9e1cbaaf526d75"
             }
           ]
         }
@@ -321,7 +321,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:40ce0a03097d105accb04c8dc128fa7186ea43689e487e39634853705ada7dff"
+              "asset": "sha256:15df44b7cf2b253aebc598f26628a7ec1839f859ea17447fde8cbb866481b258"
             }
           ]
         }

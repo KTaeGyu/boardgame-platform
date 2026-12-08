@@ -40,7 +40,7 @@
 | `supabase/migrations/` | DB SQL — 번호 순서로 **사용자가** 대시보드 SQL Editor 에서 실행한다. 이미 돌린 파일은 고치지 않고 새 번호로 더한다. 새 표는 GRANT 를 함께 (이 프로젝트는 저절로 안 열린다) |
 | `games/` | 게임 정의 JSON |
 | `games/assets/` | 내장 그림 — 이름이 내용의 sha256. `npm run asset -- <파일>` 로 더하고 JSON 에는 `"asset": "sha256:…"` 로 쓴다(`npm run validate` 가 없는 에셋을 잡는다). 화면은 `src/table/assets.ts` 가 읽는다. 원작 그림은 쓰지 않고 직접 그린다 |
-| `games/art/` | 그림 생성기(Python → SVG). 다시 찍으면 해시가 바뀌니 JSON 도 함께 바꾸고 안 쓰는 에셋은 지운다 |
+| `games/art/` | 그림 생성기(Python → SVG). 다시 찍으면 해시가 바뀌니 JSON 도 함께 바꾸고 안 쓰는 에셋은 지운다. **선·면만** — 필터(흐림·잡결·빛번짐)·그라데이션은 캔버스가 그릴 때마다 다시 계산해 판 하나에 0.5초씩 멈췄다(`flat()` 이 걷는다) |
 | `docs/` · `schema/` | 자동 생성물 — 손으로 고치지 않는다 |
 
 ## 규칙
