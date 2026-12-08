@@ -545,7 +545,7 @@ def orbit_slot(cx, cy, R, start=180, sweep=185, under=False, bonus=None):
     return o
 
 
-DATA_BG = '#5bb4e8'   # 데이터 — 하늘색 바탕 · 흰 글자·테두리 두 색만
+DATA_BG = '#7581ab'   # 데이터 — 회청색 바탕 · 흰 글자·테두리 두 색만
 
 
 def data_mark(s):
