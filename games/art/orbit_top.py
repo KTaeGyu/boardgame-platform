@@ -376,7 +376,7 @@ b += text(86, LY + 16, 'SURVEY BELT', 10, '#7fe3ff', 'start', 700, 5, .55)
 
 PLANETS = [
     # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
-    dict(name='MERCURY', kind='rock', r=78, slots=True, c=['#c9c4bd', '#8d8780', '#3e3a36']),
+    dict(name='MERCURY', kind='rock', r=78, slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), c=['#c9c4bd', '#8d8780', '#3e3a36']),
     dict(name='VENUS', kind='veil', r=36, c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
     dict(name='MARS', kind='rock', r=30, cap=True, c=['#f0a070', '#c0582c', '#5a2210']),
     dict(name='JUPITER', kind='gas', r=62, c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
@@ -481,14 +481,34 @@ def planet(k, cx, cy, p):
         g += '<g clip-path="url(#rf%d)">%s</g>' % (k, rg)
     if slots:
         # 궤도 탐사 구역(행성 바깥) · 착륙 구역(행성 안) — 같은 모양: 첫 칸 원 + 두 줄 꼬리
-        g += orbit_slot(cx, cy, r + MR + 16) + orbit_slot(cx, cy, r - MR - 10, under=True)
+        g += orbit_slot(cx, cy, r + MR + 16) + orbit_slot(cx, cy, r - MR - 10, under=True, bonus=p.get('land_first'))
+    if p.get('land'):
+        g += land_reward(cx, cy, p['land'])
     return d, g
+
+
+RW = 30   # 착륙 보상 한 칸 간격
+
+
+def land_reward(cx, cy, items):
+    """착륙 공통 보상 — 첫 칸(점수)이 행성 한가운데, 다음 보상은 오른쪽으로 이어진다"""
+    x1 = cx + RW * (len(items) - 1)
+    o = '<rect x="%s" y="%s" width="%s" height="32" rx="16" fill="#0a1022" fill-opacity=".82" stroke="%s" stroke-width="1.2" stroke-opacity=".6"/>' % (
+        f(cx - 16), f(cy - 16), f(x1 - cx + 32), SLOT)
+    for n, (kind, v) in enumerate(items):
+        x = cx + RW * n
+        if kind == 'vp':
+            o += '<circle cx="%s" cy="%s" r="13" fill="#f2f4f8" stroke="#0a1022" stroke-width="1.5"/>' % (f(x), f(cy))
+            o += text(x, cy + 5, str(v), 14, '#10131c', 'middle', 800, 0)
+        elif kind == 'trace':
+            o += '<g transform="translate(%s %s)">%s</g>' % (f(x), f(cy - 1), gem(v, 11))
+    return o
 
 
 SLOT = '#cfe0ff'   # 자리 테두리 색 — 마커 색과 겹치지 않는 옅은 하늘색
 
 
-def orbit_slot(cx, cy, R, start=180, sweep=185, under=False):
+def orbit_slot(cx, cy, R, start=180, sweep=185, under=False, bonus=None):
     """궤도 자리 — 첫 칸(선점 보너스 자리, 마커 원) + 그 원에서 시계 방향으로 도는 두 줄 꼬리.
     두 줄 사이가 두 번째 이후 탐사선이 끝없이 들어오는 길이다 — 끝은 옅어지며 열려 있다"""
     half = MR                          # 길 너비의 절반 = 마커 반지름 — 첫 칸 원이 길 머리에 딱 맞는다
@@ -508,7 +528,25 @@ def orbit_slot(cx, cy, R, start=180, sweep=185, under=False):
     # 첫 칸 — 길 머리에 지름을 맞춘 마커 원(두 줄이 원의 양옆에서 이어진다)
     sx, sy = cx + R * math.cos(a0), cy + R * math.sin(a0)
     o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" stroke="%s" stroke-width="2.5"/>' % (f(sx), f(sy), f(MR), SLOT)
+    if bonus:   # 선점 보너스 — 첫 칸 원 안에
+        o += '<g transform="translate(%s %s)">%s</g>' % (f(sx), f(sy), bonus_icon(*bonus))
     return o
+
+
+DATA = ('#7fe3ff', '#0a3a48')   # 데이터 — 하늘색 마름모 칩
+
+
+def data_chip(x, y, s):
+    return '<path d="M%s %s L%s %s L%s %s L%s %s Z" fill="%s" stroke="%s" stroke-width="1.2" stroke-linejoin="round"/>' % (
+        f(x), f(y - s), f(x + s), f(y), f(x), f(y + s), f(x - s), f(y), DATA[0], DATA[1])
+
+
+def bonus_icon(kind, n):
+    """첫 칸 원(반지름 MR) 안에 들어가는 보너스 표시 — 원점 중심"""
+    if kind == 'data':   # 칩 n 개를 둥글게
+        if n == 1: return data_chip(0, 0, 7)
+        return ''.join(data_chip(8 * math.sin(2 * math.pi * i / n), -8 * math.cos(2 * math.pi * i / n), 5.5) for i in range(n))
+    return ''
 
 
 ROW_Y = (LY + 330, LY + 150)   # 지그재그 — 첫 행성(수성)이 아래, 다음이 위 …
