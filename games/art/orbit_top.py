@@ -375,13 +375,14 @@ b += '<path d="M76 %d H%d" stroke="#7fe3ff" stroke-width="1" opacity=".25"/>' % 
 b += text(86, LY + 16, 'SURVEY BELT', 10, '#7fe3ff', 'start', 700, 5, .55)
 
 PLANETS = [
-    # 이름은 원작 없음 — 종류만 다름
-    dict(kind='rock', r=40, c=['#e2b48a', '#a5643a', '#4a2410']),
-    dict(kind='gas', r=62, c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
-    dict(kind='ocean', r=46, c=['#9fe2ff', '#2b7fc2', '#0c2f5a']),
-    dict(kind='ringed', r=50, c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
-    dict(kind='ice', r=42, c=['#f2fbff', '#a9d6ef', '#3d6f96']),
-    dict(kind='lava', r=38, c=['#5a2b22', '#2a1210', '#ff7a2a']),
+    # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
+    dict(name='MERCURY', kind='rock', r=24, c=['#c9c4bd', '#8d8780', '#3e3a36']),
+    dict(name='VENUS', kind='veil', r=36, c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
+    dict(name='MARS', kind='rock', r=30, cap=True, c=['#f0a070', '#c0582c', '#5a2210']),
+    dict(name='JUPITER', kind='gas', r=62, c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
+    dict(name='SATURN', kind='ringed', r=46, ring=-16, c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
+    dict(name='URANUS', kind='smooth', r=40, ring=-78, c=['#cdf3f4', '#8fd6dc', '#3f8f9a', '#bfe8ea', '#9fd4d8']),
+    dict(name='NEPTUNE', kind='deep', r=39, c=['#8fb4ff', '#3a64d8', '#13286e', '#6f95f0', '#2a4cb0']),
 ]
 
 
@@ -397,18 +398,19 @@ def planet(k, cx, cy, p):
     g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="#7fe3ff" stroke-width="1" stroke-dasharray="2 4" opacity=".55"/>' % (f(cx), f(cy + r * .95), f(r * 1.35), f(r * .25))
     # 궤도선
     g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="#9fb4e0" stroke-width="1.2" opacity=".35" transform="rotate(-8 %s %s)"/>' % (f(cx), f(cy), f(r + 34), f((r + 34) * .3), f(cx), f(cy))
-    ring = kind == 'ringed'
-    if ring:
-        rg = '<g transform="rotate(-16 %s %s)">' % (f(cx), f(cy))
-        for rr, w_, col, op in ((2.05, 7, c[3], .75), (1.8, 5, c[4], .8), (1.55, 3, c[3], .6)):
+    ring = p.get('ring')
+    if ring is not None:
+        ra = ring
+        rg = '<g transform="rotate(%s %s %s)">' % (f(ra), f(cx), f(cy))
+        for rr, w_, col, op in (((2.05, 7, c[3], .75), (1.8, 5, c[4], .8), (1.55, 3, c[3], .6)) if kind == 'ringed' else ((1.6, 1.5, c[3], .7), (1.45, 1, c[4], .5))):
             rg += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="%s" stroke-width="%s" opacity="%s"/>' % (f(cx), f(cy), f(r * rr), f(r * rr * .26), col, w_, op)
         rg += '</g>'
-        d += '<clipPath id="rb%d"><rect x="%s" y="%s" width="%s" height="%s" transform="rotate(-16 %s %s)"/></clipPath>' % (k, f(cx - r * 3), f(cy - r * 3), f(r * 6), f(r * 3), f(cx), f(cy))
-        d += '<clipPath id="rf%d"><rect x="%s" y="%s" width="%s" height="%s" transform="rotate(-16 %s %s)"/></clipPath>' % (k, f(cx - r * 3), f(cy), f(r * 6), f(r * 3), f(cx), f(cy))
+        d += '<clipPath id="rb%d"><rect x="%s" y="%s" width="%s" height="%s" transform="rotate(%s %s %s)"/></clipPath>' % (k, f(cx - r * 3), f(cy - r * 3), f(r * 6), f(r * 3), f(ra), f(cx), f(cy))
+        d += '<clipPath id="rf%d"><rect x="%s" y="%s" width="%s" height="%s" transform="rotate(%s %s %s)"/></clipPath>' % (k, f(cx - r * 3), f(cy), f(r * 6), f(r * 3), f(ra), f(cx), f(cy))
         g += '<g clip-path="url(#rb%d)">%s</g>' % (k, rg)
     # 대기 테 · 그림자
     g += '<circle cx="%s" cy="%s" r="%s" fill="#000" opacity=".55" filter="url(#soft6)" transform="translate(5 7)"/>' % (f(cx), f(cy), f(r))
-    atm = {'ocean': '#7fd2ff', 'gas': '#ffcf8a', 'ice': '#d8f2ff', 'lava': '#ff6a2a', 'rock': '#ffb07a', 'ringed': '#ffe2a0'}[kind]
+    atm = c[0]
     g += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="5" opacity=".35" filter="url(#soft6)"/>' % (f(cx), f(cy), f(r + 1), atm)
     g += '<circle cx="%s" cy="%s" r="%s" fill="url(#b%d)"/>' % (f(cx), f(cy), f(r), k)
     g += '<g clip-path="url(#pc%d)">' % k
@@ -423,6 +425,17 @@ def planet(k, cx, cy, p):
         if kind == 'gas':  # 폭풍 눈
             g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s" stroke="%s" stroke-width="1.5" opacity=".85" transform="rotate(-8 %s %s)"/>' % (
                 f(cx + r * .25), f(cy + r * .28), f(r * .22), f(r * .1), c[2], c[3], f(cx), f(cy))
+    if kind in ('veil', 'deep'):
+        yy = cy - r
+        while yy < cy + r:
+            hh = pr.uniform(r * .1, r * .26)
+            g += '<rect x="%s" y="%s" width="%s" height="%s" fill="%s" opacity="%s" transform="rotate(%s %s %s)"/>' % (
+                f(cx - r * 1.2), f(yy), f(r * 2.4), f(hh), pr.choice(c[3:]), f(pr.uniform(.2, .45)), -14 if kind == 'veil' else 0, f(cx), f(cy))
+            yy += hh + pr.uniform(r * .04, r * .14)
+        if kind == 'deep':  # 어두운 폭풍
+            g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s" opacity=".8"/>' % (f(cx - r * .2), f(cy - r * .15), f(r * .2), f(r * .11), c[2])
+    if kind == 'rock' and p.get('cap'):
+        g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="#fff4ee" opacity=".9"/>' % (f(cx), f(cy - r * .9), f(r * .38), f(r * .16))
     if kind == 'rock':
         for _ in range(16):
             a = pr.uniform(0, 2 * math.pi); dd = pr.uniform(0, r * .9); cr = pr.uniform(r * .04, r * .16)
@@ -462,19 +475,18 @@ def planet(k, cx, cy, p):
     # 빛 받는 가장자리 초승달
     g += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="1.6" opacity=".7"/>' % (
         f(cx - r * .94), f(cy + r * .3), f(r), f(r), f(cx + r * .3), f(cy - r * .94), atm)
-    if ring:
+    if ring is not None:
         g += '<g clip-path="url(#rf%d)">%s</g>' % (k, rg)
     return d, g
 
 
 for k, p in enumerate(PLANETS):
-    cx = 210 + k * 276
-    cy = LY + 92
+    cx = 180 + k * 240
+    cy = LY + 88
     d_, g_ = planet(k, cx, cy, p)
     defs += d_
     b += g_
-    b += engraved(cx, LY + LH - 10, 'P-%02d' % (k + 1), 10, spacing=3)
-    b += text(cx, LY + LH - 10.5, 'P-%02d' % (k + 1), 10, '#9fb4e0', 'middle', 700, 3, .7)
+    b += text(cx, LY + LH - 10.5, p['name'], 10, '#9fb4e0', 'middle', 700, 3, .7)
 
 svg('top_board', W, H, b, defs)
 
