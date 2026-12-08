@@ -279,7 +279,7 @@ TRACE_ICON = {'red': 'bars', 'yellow': 'mineral', 'blue': 'server'}
 def gem(color, s, op=1.0):
     """외계인 흔적 — 모서리 둥근 역삼각형(너비 2s) + 안쪽 흰 표시"""
     hi, mid, lo, edge = TRACE_COLORS[color]
-    tri = [(-s, -.62 * s), (s, -.62 * s), (0, .98 * s)]
+    tri = [(-s, -.8 * s), (s, -.8 * s), (0, .98 * s)]   # 위 변을 올려 안쪽 표시 위에 여백
     path = _round_poly(tri, s * .5)
     o = '<g opacity="%s">' % f(op)
     o += '<path d="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (path, mid, edge, f(s * .06))
@@ -487,7 +487,7 @@ def planet(k, cx, cy, p):
     return d, g
 
 
-RW = 34   # 착륙 보상 한 칸 간격
+RW = 38   # 착륙 보상 한 칸 간격
 
 
 WING = [(-6, 16), (-3, 14.5), (0, 13), (3, 11.5), (6, 10)]   # 날개 — 가로줄 다섯 (높이, 원 중심에서 끝까지). 숫자 뒤에서 나와 원을 살짝 벗어난다 · 아래로 갈수록 짧다
@@ -513,7 +513,7 @@ def land_reward(cx, cy, items):
         if kind == 'vp':
             o += vp_mark(x, cy, v)
         elif kind == 'trace':
-            o += '<g transform="translate(%s %s)">%s</g>' % (f(x), f(cy - 1), gem(v, 14))
+            o += '<g transform="translate(%s %s)">%s</g>' % (f(x), f(cy - 1.5), gem(v, 17))
     return o
 
 
@@ -550,12 +550,12 @@ DATA_BG = '#5bb4e8'   # 데이터 — 하늘색 바탕 · 흰 글자·테두리 
 
 def data_mark(s):
     """데이터 — 하늘색 마름모(반대각선 s, 바깥 테두리 없음) 안 흰 원, 원 안에 흰 0101/1010/0101. 원점 중심"""
-    fs = s * .24
+    fs = s * .22
     o = '<path d="M0 %s L%s 0 L0 %s L%s 0 Z" fill="%s"/>' % (f(-s), f(s), f(s), f(-s), DATA_BG)
     o += '<circle r="%s" fill="%s" stroke="#ffffff" stroke-width="%s"/>' % (f(s * .55), DATA_BG, f(s * .07))
-    for n, row in enumerate(('0101', '1010', '0101')):
+    for n, row in enumerate(('0101', '1010', '0101', '1010')):   # 네 줄 · 줄 간격 좁게
         o += '<text x="0" y="%s" text-anchor="middle" font-family="Consolas, monospace" font-size="%s" font-weight="700" fill="#ffffff">%s</text>' % (
-            f((n - 1) * fs * 1.1 + fs * .36), f(fs), row)
+            f((n - 1.5) * fs * .88 + fs * .36), f(fs), row)
     return o
 
 
