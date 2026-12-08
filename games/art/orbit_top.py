@@ -566,8 +566,8 @@ SIGNAL = {'gray': '#8e95a3', 'red': '#d9534f', 'blue': '#4a7fd6', 'yellow': '#e9
 def signal_mark(color, r):
     """신호 — 색 원 안 흰 세로줄 셋(가운데가 길다)"""
     o = '<circle r="%s" fill="%s"/>' % (f(r), SIGNAL[color])
-    for dx, hh in ((-.42, .36), (0, .58), (.42, .36)):
-        o += '<path d="M%s %sV%s" stroke="#ffffff" stroke-width="%s" stroke-linecap="round"/>' % (f(dx * r), f(-hh * r), f(hh * r), f(r * .17))
+    for dx, hh in ((-.4, .28), (0, .46), (.4, .28)):
+        o += '<path d="M%s %sV%s" stroke="#ffffff" stroke-width="%s" stroke-linecap="round"/>' % (f(dx * r), f(-hh * r), f(hh * r), f(r * .24))
     return o
 
 
