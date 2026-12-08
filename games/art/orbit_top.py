@@ -351,9 +351,6 @@ for i, (x, y, w, h) in enumerate(ALIEN):
     b += plate(tx - 14, ty - 10, tw + 28, th + 20, 14, 'url(#gunmetal)')
     b += well(tx, ty, tw, th, 8, 'url(#screen)')
     b += '<clipPath id="sc%d"><rect x="%d" y="%d" width="%d" height="%d" rx="8"/></clipPath><g clip-path="url(#sc%d)">' % (i, tx, ty, tw, th, i)
-    pts = ' '.join('%s,%s' % (f(tx + 12 + k * (tw - 24) / 120), f(ty + th / 2 + (math.sin(k * .45 + i * 2) * 9 + math.sin(k * 1.7) * 4) * math.sin(k / 120 * math.pi) ** 2 * (1 + 1.4 * math.exp(-((k - 70 + i * 20) / 8) ** 2))))
-                   for k in range(121))
-    b += '<polyline points="%s" fill="none" stroke="#7fe3ff" stroke-width="1.6" filter="url(#glow)" opacity=".3"/>' % pts
     b += '<rect x="%d" y="%d" width="%d" height="%d" fill="url(#scan)"/>' % (tx, ty, tw, th)
     b += '</g>'
     # 흔적 자리 셋 — 위: 마커 1개 원(안에 흔적 표시) · 아래: 넘칠 때 마커 3개 놓는 역삼각형(재사용 화살표 테두리)
@@ -460,7 +457,6 @@ def planet(k, cx, cy, p):
             g += '<path d="%s" fill="none" stroke="%s" stroke-width="%s" filter="url(#glow)" opacity=".9"/>' % (pts, c[2], f(pr.uniform(1, 2.2)))
     # 밤 쪽 그림자 + 빛 반사
     g += '<circle cx="%s" cy="%s" r="%s" fill="url(#t%d)"/>' % (f(cx), f(cy), f(r), k)
-    g += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="#fff" opacity=".28" filter="url(#soft6)"/>' % (f(cx - r * .35), f(cy - r * .4), f(r * .35), f(r * .22))
     g += '<circle cx="%s" cy="%s" r="%s" fill="#fff" filter="url(#grain)"/>' % (f(cx), f(cy), f(r))
     g += '</g>'
     # 빛 받는 가장자리 초승달
@@ -541,7 +537,7 @@ for col in TRACE_COLORS:
     svg('gem_' + col, 64, 64, '<g transform="translate(32 30)" filter="url(#gs)">%s</g>' % gem(col, 26),
         '<filter id="gs" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="1.5" flood-opacity=".45"/></filter>')
 # 플레이어 마커 — 네 색. 테두리와 가운데 점은 같은 색, 면은 그보다 아주 조금 옅게
-PLAYER_COLORS = {'green': '#3fa66b', 'purple': '#8a5fcf', 'orange': '#e8843a', 'teal': '#2aa8a8'}
+PLAYER_COLORS = {'white': '#e6eaf2', 'purple': '#8a5fcf', 'green': '#3fa66b', 'orange': '#e8843a'}
 
 
 def _lighten(hx, t):

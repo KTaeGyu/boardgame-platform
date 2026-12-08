@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/game.schema.json",
   "id": "orbit",
-  "name": "궤도 탐사 (가칭) — 판 시안",
+  "name": "궤도 탐사 (가칭) — 판 시안 · 2~4인",
   "players": 4,
   "table": {
     "w": 1920,
@@ -59,7 +59,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:20c9dfc4620b6f274496c488af8b22ac19f4ea7886685162976a3eac8017c3ca"
+              "asset": "sha256:5fa42df3c710842eee8ddf4ab5ae3bdfebbd32c02405291cc743bcac9239be42"
             }
           ]
         }
@@ -328,8 +328,8 @@
       ]
     },
     {
-      "id": "marker_green",
-      "name": "플레이어 마커 (초록)",
+      "id": "marker_white",
+      "name": "플레이어 마커 (흰색)",
       "classes": [
         "marker"
       ],
@@ -347,7 +347,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:dc5fa6d39812fefa4e7f8e3429330da6808d09667ade29e932f8277f4eecf5a5"
+              "asset": "sha256:12ebd69806926ed954dd122650a044221c7c9154e761650d97fcc944b6391b56"
             }
           ]
         }
@@ -380,8 +380,8 @@
       ]
     },
     {
-      "id": "marker_orange",
-      "name": "플레이어 마커 (주황)",
+      "id": "marker_green",
+      "name": "플레이어 마커 (초록)",
       "classes": [
         "marker"
       ],
@@ -399,15 +399,15 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:9872488173e73509f3854a1923370c42230cf042a99cadb985dd723bc9804399"
+              "asset": "sha256:dc5fa6d39812fefa4e7f8e3429330da6808d09667ade29e932f8277f4eecf5a5"
             }
           ]
         }
       ]
     },
     {
-      "id": "marker_teal",
-      "name": "플레이어 마커 (청록)",
+      "id": "marker_orange",
+      "name": "플레이어 마커 (주황)",
       "classes": [
         "marker"
       ],
@@ -425,7 +425,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:703f77de706716e811aac6b6fc874865ef885f2bf2b65a6a82e02ad31bdb5a9b"
+              "asset": "sha256:9872488173e73509f3854a1923370c42230cf042a99cadb985dd723bc9804399"
             }
           ]
         }
