@@ -480,14 +480,15 @@ def planet(k, cx, cy, p):
     if ring is not None:
         g += '<g clip-path="url(#rf%d)">%s</g>' % (k, rg)
     if slots:
-        g += orbit_slot(cx, cy, r + MR + 16) + land_slot(cx, cy)
+        # 궤도 탐사 구역(행성 바깥) · 착륙 구역(행성 안) — 같은 모양: 첫 칸 원 + 두 줄 꼬리
+        g += orbit_slot(cx, cy, r + MR + 16) + orbit_slot(cx, cy, r - MR - 10, under=True)
     return d, g
 
 
 SLOT = '#cfe0ff'   # 자리 테두리 색 — 마커 색과 겹치지 않는 옅은 하늘색
 
 
-def orbit_slot(cx, cy, R, start=180, sweep=185):
+def orbit_slot(cx, cy, R, start=180, sweep=185, under=False):
     """궤도 자리 — 첫 칸(선점 보너스 자리, 마커 원) + 그 원에서 시계 방향으로 도는 두 줄 꼬리.
     두 줄 사이가 두 번째 이후 탐사선이 끝없이 들어오는 길이다 — 끝은 옅어지며 열려 있다"""
     half = MR                          # 길 너비의 절반 = 마커 반지름 — 첫 칸 원이 길 머리에 딱 맞는다
@@ -499,18 +500,15 @@ def orbit_slot(cx, cy, R, start=180, sweep=185):
             t0, t1 = i / n, (i + 1) / n
             b0, b1 = a0 + math.radians(sweep) * t0, a0 + math.radians(sweep) * t1
             op = 1 if t0 < .6 else max(.05, 1 - (t0 - .6) / .4)
-            o += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="2" opacity="%s"/>' % (
-                f(cx + rr * math.cos(b0)), f(cy + rr * math.sin(b0)), f(rr), f(rr), f(cx + rr * math.cos(b1)), f(cy + rr * math.sin(b1)), SLOT, f(op * .8))
+            seg = 'M%s %s A%s %s 0 0 1 %s %s' % (
+                f(cx + rr * math.cos(b0)), f(cy + rr * math.sin(b0)), f(rr), f(rr), f(cx + rr * math.cos(b1)), f(cy + rr * math.sin(b1)))
+            if under:   # 행성 표면 위 — 어두운 밑줄로 떼어 낸다
+                o += '<path d="%s" fill="none" stroke="#0a1022" stroke-width="5" opacity="%s"/>' % (seg, f(op * .45))
+            o += '<path d="%s" fill="none" stroke="%s" stroke-width="2" opacity="%s"/>' % (seg, SLOT, f(op * (1 if under else .8)))
     # 첫 칸 — 길 머리에 지름을 맞춘 마커 원(두 줄이 원의 양옆에서 이어진다)
     sx, sy = cx + R * math.cos(a0), cy + R * math.sin(a0)
     o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" stroke="%s" stroke-width="2.5"/>' % (f(sx), f(sy), f(MR), SLOT)
     return o
-
-
-def land_slot(cx, cy):
-    """착륙 자리 — 행성 몸 위 마커 크기 원(행성이 비쳐 보이게 테두리만)"""
-    return ('<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#0a1022" stroke-width="5" opacity=".55"/>'
-            '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="2.5"/>') % (f(cx), f(cy), f(MR), f(cx), f(cy), f(MR), SLOT)
 
 
 ROW_Y = (LY + 330, LY + 150)   # 지그재그 — 첫 행성(수성)이 아래, 다음이 위 …
