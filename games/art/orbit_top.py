@@ -360,7 +360,7 @@ for i, (x, y, w, h) in enumerate(ALIEN):
         cy1 = ty + 30 + MR
         b += '<circle cx="%s" cy="%s" r="%s" fill="#041419" filter="url(#inset)"/>' % (f(sx), f(cy1), f(MR))
         b += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="2"/>' % (f(sx), f(cy1), f(MR), mid)
-        b += '<g transform="translate(%s %s)">%s</g>' % (f(sx), f(cy1 + 1.5), gem(col, 12.5))
+        b += '<g transform="translate(%s %s)">%s</g>' % (f(sx), f(cy1 + 2), gem(col, 10.5))
         oy2 = cy1 + MR + 16 + .62 * S3
         tri = [(-S3, -.62 * S3), (S3, -.62 * S3), (0, .98 * S3)]
         b += '<path transform="translate(%s %s)" d="%s" fill="%s" fill-opacity=".28"/>' % (f(sx), f(oy2), _round_poly(tri, S3 * .5), mid)
