@@ -490,18 +490,18 @@ def planet(k, cx, cy, p):
 RW = 34   # 착륙 보상 한 칸 간격
 
 
-WING = [(-5, 17), (0, 15.5), (5, 14)]   # 날개 — 가로줄 셋 (높이, 원 중심에서 끝까지). 숫자 뒤에서 나와 원을 살짝 벗어난다 · 아래로 갈수록 짧다
+WING = [(-6, 16), (-3, 15.2), (0, 14.4), (3, 13.6), (6, 12.8)]   # 날개 — 가로줄 다섯 (높이, 원 중심에서 끝까지). 숫자 뒤에서 나와 원을 살짝 벗어난다 · 아래로 갈수록 짧다
 
 
 def vp_mark(x, y, n, r=13):
-    """점수 — 보라 원 · 숫자 뒤로 지나가는 날개 줄 · 숫자"""
-    k = r / 13; t = 2.6 * k
-    o = '<circle cx="%s" cy="%s" r="%s" fill="#7a4fc4" stroke="#e3d6ff" stroke-width="1.6"/>' % (f(x), f(y), f(r))
+    """점수 — 청록 원 · 숫자 뒤로 지나가는 날개 줄 · 숫자"""
+    k = r / 13; t = 2 * k
+    o = '<circle cx="%s" cy="%s" r="%s" fill="#538176" stroke="#cfe6df" stroke-width="1.6"/>' % (f(x), f(y), f(r))
     for py, L in WING:
-        o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#e3d6ff" stroke="#2a1d4f" stroke-width=".8"/>' % (
+        o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#d6ebe5" stroke="#1e3631" stroke-width=".7"/>' % (
             f(x - L * k), f(y + py * k - t / 2), f(2 * L * k), f(t), f(t / 2))
-    return o + text(x, y + r * .38, str(n), r * 1.05, '#ffffff', 'middle', 800, 0).replace(
-        '<text ', '<text stroke="#3a2370" stroke-width="%s" paint-order="stroke" ' % f(2.6 * k), 1)
+    return o + text(x, y + r * .46, str(n), r * 1.3, '#ffffff', 'middle', 800, 0).replace(
+        '<text ', '<text stroke="#24413a" stroke-width="%s" paint-order="stroke" ' % f(3 * k), 1)
 
 
 def land_reward(cx, cy, items):
