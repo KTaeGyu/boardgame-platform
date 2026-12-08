@@ -1,0 +1,11 @@
+{
+  "name": "보드게임 플랫폼",
+  "short_name": "보드게임",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#1b1430",
+  "theme_color": "#3b2a5a",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
