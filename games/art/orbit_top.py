@@ -586,7 +586,7 @@ def income_mark(s):
     base = s * .42
     for i, hh in enumerate((.22, .36, .5)):
         bx = (-.36 + i * .25) * s
-        o += '<rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>' % (f(bx), f(base - hh * s), f(s * .17), f(hh * s), DARK)
+        o += '<rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>' % (f(bx), f(base - hh * s), f(s * .17), f(hh * s), DARK if i == 0 else '#e8892c')
     pts = [(-.48, -.02), (-.2, -.24), (-.02, -.12), (.34, -.44)]
     o += '<polyline points="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"/>' % (
         ' '.join('%s,%s' % (f(a * s), f(b * s)) for a, b in pts), DARK, f(s * .1))
