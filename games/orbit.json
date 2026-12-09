@@ -1394,6 +1394,122 @@
       ]
     },
     {
+      "id": "solar_base",
+      "name": "태양계 원판",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 1104,
+        "h": 1104
+      },
+      "spawn": {
+        "x": 408,
+        "y": 1780
+      },
+      "layer": -50,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:9644dac4b8072936761ad64f0fb96f5c4f9ad5bfd9819dcfbc5e758ce359c4a1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solar_disc3",
+      "name": "공전판 3링",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 862,
+        "h": 862
+      },
+      "spawn": {
+        "x": 529,
+        "y": 1901
+      },
+      "layer": -49,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:57699f383e28cdcf77bf03cdb2942001c7e9cd850441b77d30cd83e59eed7c64"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solar_disc2",
+      "name": "공전판 2링",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 652,
+        "h": 652
+      },
+      "spawn": {
+        "x": 634,
+        "y": 2006
+      },
+      "layer": -48,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:31a4a97292cf788278685c242b81bc10acdefabe29b53b9622fb4be2ec7790fa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solar_disc1",
+      "name": "공전판 1링",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 442,
+        "h": 442
+      },
+      "spawn": {
+        "x": 739,
+        "y": 2111
+      },
+      "layer": -47,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:e312a5e4efbdc4c68b96cad1a5cc3d1dd304a6673f5b50467989198eeaac6a3b"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "alien_cover_1",
       "name": "봉인된 외계인",
       "classes": [

@@ -1,0 +1,249 @@
+"""궤도 탐사(가칭) 태양계 보드 — 고정 원판 하나 + 공전판 셋(3링·2링·1링). 원작 없는 디자인, 점·선·면만.
+  python games/art/orbit_solar.py <출력 폴더>  →  npm run asset -- <출력 폴더>/*.svg  →  games/orbit.json 의 해시를 바꾼다
+구역 1~8 = 12시 선에서 시계 방향으로 45°씩. 링 1 이 태양 쪽.
+공전판은 그림마다 가운데가 원판 가운데와 같아서, 오브젝트를 제자리에서 45°씩 돌리면 된다(공전은 반시계).
+칸: 없는 칸 = 이빨 나간 곳(투명, 아래 판이 보인다) · 'empty' = 빈칸(판은 있고 그림 없음)."""
+import math, os, random, sys
+
+OUT = sys.argv[1]
+os.makedirs(OUT, exist_ok=True)
+
+RING = [110, 215, 320, 425, 530]   # 링 경계 반지름 — 0~110 은 태양
+RIM = 552                          # 원판 테두리 바깥
+PAD = 6                            # 공전판 그림 여백
+
+
+def f(v):
+    return ('%.1f' % v).rstrip('0').rstrip('.')
+
+
+def save(name, size, body):
+    open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8').write(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>'
+        % (size * 2, size * 2, size, size, body))
+
+
+def pt(c, R, deg):   # 12시 = 0°, 시계 방향
+    a = math.radians(deg)
+    return c + R * math.sin(a), c - R * math.cos(a)
+
+
+def cell_path(c, r1, r2, s):
+    a0, a1 = 45 * (s - 1), 45 * s
+    x0, y0 = pt(c, r2, a0); x1, y1 = pt(c, r2, a1); x2, y2 = pt(c, r1, a1); x3, y3 = pt(c, r1, a0)
+    return 'M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z' % (
+        f(x0), f(y0), f(r2), f(r2), f(x1), f(y1), f(x2), f(y2), f(r1), f(r1), f(x3), f(y3))
+
+
+def arc(c, R, a0, a1):
+    x0, y0 = pt(c, R, a0); x1, y1 = pt(c, R, a1)
+    return 'M%s %s A%s %s 0 0 1 %s %s' % (f(x0), f(y0), f(R), f(R), f(x1), f(y1))
+
+
+def radial(c, r1, r2, a):
+    x0, y0 = pt(c, r1, a); x1, y1 = pt(c, r2, a)
+    return 'M%s %s L%s %s' % (f(x0), f(y0), f(x1), f(y1))
+
+
+# ── 칸 안 그림 — 칸 가운데 기준, 위(-y)가 바깥(태양 반대쪽) ──────────────
+PLANET = {   # 반지름 · 종류 · 색(밝은·바탕·어두운·띠1·띠2)
+    'earth':   (25, 'ocean', ['#bfe2ff', '#3a7fd0', '#173a7a']),
+    'mercury': (17, 'rock', ['#c9c4bd', '#8d8780', '#3e3a36']),
+    'venus':   (23, 'veil', ['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
+    'mars':    (20, 'rock', ['#f0a070', '#c0582c', '#5a2210']),
+    'jupiter': (36, 'gas', ['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
+    'saturn':  (28, 'ringed', ['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
+    'uranus':  (27, 'smooth', ['#cdf3f4', '#8fd6dc', '#3f8f9a', '#bfe8ea', '#9fd4d8']),
+    'neptune': (27, 'deep', ['#8fb4ff', '#3a64d8', '#13286e', '#6f95f0', '#2a4cb0']),
+}
+_clip = [0]
+
+
+def planet(name):
+    r, kind, c = PLANET[name]
+    pr = random.Random(name)
+    _clip[0] += 1
+    cid = 'pc%d' % _clip[0]
+    s = '<defs><clipPath id="%s"><circle r="%s"/></clipPath></defs>' % (cid, f(r))
+    if kind == 'ringed':   # 고리 뒤쪽
+        s += '<ellipse rx="%s" ry="%s" fill="none" stroke="%s" stroke-width="5" opacity=".8" transform="rotate(-16)"/>' % (f(r * 1.6), f(r * .42), c[3])
+    s += '<circle r="%s" fill="%s"/>' % (f(r), c[1])
+    s += '<g clip-path="url(#%s)">' % cid
+    if kind in ('gas', 'ringed', 'veil', 'deep'):
+        y = -r
+        while y < r:
+            h = pr.uniform(r * .08, r * .22)
+            s += '<rect x="%s" y="%s" width="%s" height="%s" fill="%s" opacity="%s" transform="rotate(-8)"/>' % (
+                f(-r * 1.3), f(y), f(r * 2.6), f(h), pr.choice(c[3:] if kind in ('veil', 'deep') else c[1:]), f(pr.uniform(.3, .6)))
+            y += h + pr.uniform(r * .03, r * .12)
+    if kind == 'gas':
+        s += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s" stroke="%s" stroke-width="1.2" transform="rotate(-8)"/>' % (
+            f(r * .28), f(r * .3), f(r * .22), f(r * .11), c[2], c[3])
+    if kind == 'deep':
+        s += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s" opacity=".85"/>' % (f(-r * .2), f(-r * .15), f(r * .22), f(r * .12), c[2])
+    if kind == 'rock':
+        for _ in range(9):
+            a = pr.uniform(0, 2 * math.pi); d = pr.uniform(0, r * .85); cr = pr.uniform(r * .07, r * .18)
+            s += '<circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".55"/>' % (f(d * math.cos(a)), f(d * math.sin(a)), f(cr), c[2])
+        if name == 'mars':
+            s += '<ellipse cy="%s" rx="%s" ry="%s" fill="#fff4ee" opacity=".9"/>' % (f(-r * .9), f(r * .4), f(r * .16))
+    if kind == 'ocean':
+        for _ in range(4):
+            a = pr.uniform(0, 2 * math.pi); d = pr.uniform(0, r * .6)
+            x, y = d * math.cos(a), d * math.sin(a)
+            pts = ' '.join('%s,%s' % (f(x + pr.uniform(.5, 1) * r * .32 * math.cos(t / 9 * 2 * math.pi)), f(y + pr.uniform(.5, 1) * r * .24 * math.sin(t / 9 * 2 * math.pi))) for t in range(9))
+            s += '<polygon points="%s" fill="#3f9a5a"/>' % pts
+        for _ in range(4):
+            s += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="#fff" opacity=".6" transform="rotate(-12)"/>' % (
+                f(pr.uniform(-r, r)), f(pr.uniform(-r, r)), f(pr.uniform(r * .25, r * .5)), f(r * .07))
+    # 밤 쪽 — 오른쪽 아래 초승달 그늘
+    s += '<circle cx="%s" cy="%s" r="%s" fill="#000" opacity=".28"/>' % (f(r * .45), f(r * .45), f(r * 1.05))
+    s += '</g>'
+    s += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="1.4" opacity=".8"/>' % (
+        f(-r * .94), f(r * .3), f(r), f(r), f(r * .3), f(-r * .94), c[0])
+    if kind == 'ringed':   # 고리 앞쪽
+        s += '<path d="M%s 0 A%s %s 0 0 0 %s 0" fill="none" stroke="%s" stroke-width="5" opacity=".9" transform="rotate(-16)"/>' % (
+            f(-r * 1.6), f(r * 1.6), f(r * .42), f(r * 1.6), c[3])
+        s += '<path d="M%s 0 A%s %s 0 0 0 %s 0" fill="none" stroke="%s" stroke-width="2" opacity=".9" transform="rotate(-16)"/>' % (
+            f(-r * 1.36), f(r * 1.36), f(r * .34), f(r * 1.36), c[4])
+    return s, r
+
+
+def name_tag(y, label):
+    w = len(label) * 7.6 + 12
+    return ('<rect x="%s" y="%s" width="%s" height="14" rx="7" fill="#000" fill-opacity=".55"/>'
+            '<text x="0" y="%s" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="2" fill="#e6ecf7" text-anchor="middle">%s</text>'
+            % (f(-w / 2), f(y - 7), f(w), f(y + 3.3), label))
+
+
+def asteroids(seed):
+    pr = random.Random(seed)
+    s = ''
+    for _ in range(6):
+        x, y = pr.uniform(-30, 30), pr.uniform(-24, 24)
+        rr = pr.uniform(5, 11)
+        pts = ' '.join('%s,%s' % (f(x + rr * pr.uniform(.7, 1.1) * math.cos(t / 8 * 2 * math.pi)), f(y + rr * pr.uniform(.7, 1.1) * math.sin(t / 8 * 2 * math.pi))) for t in range(8))
+        s += '<polygon points="%s" fill="%s" stroke="#c9bba9" stroke-width=".9" stroke-opacity=".6"/>' % (pts, pr.choice(['#8a7f74', '#766b61', '#9a8e80']))
+        s += '<circle cx="%s" cy="%s" r="%s" fill="#4e463f" opacity=".7"/>' % (f(x + rr * .25), f(y + rr * .2), f(rr * .25))
+    for _ in range(7):   # 부스러기
+        s += '<circle cx="%s" cy="%s" r="%s" fill="#a89a8a" opacity=".7"/>' % (f(pr.uniform(-38, 38)), f(pr.uniform(-30, 30)), f(pr.uniform(1, 2)))
+    return s
+
+
+def comet():
+    # 꼬리는 늘 태양 반대쪽(위)
+    s = '<path d="M-7 12 Q-12 -20 -4 -40 L4 -40 Q12 -20 7 12 Z" fill="#bfe6ff" opacity=".45"/>'
+    s += '<path d="M-3 12 Q-5 -14 0 -34 Q5 -14 3 12 Z" fill="#fff" opacity=".55"/>'
+    s += '<circle cy="14" r="11" fill="#9fd4ff" opacity=".45"/>'
+    s += '<circle cy="14" r="6" fill="#f2fbff"/>'
+    return s
+
+
+def content(kind, seed):
+    if kind == 'asteroid':
+        return asteroids(seed)
+    if kind == 'comet':
+        return comet()
+    if kind in PLANET:
+        s, r = planet(kind)
+        return s + name_tag(r + 4, kind.upper())
+    return ''
+
+
+# ── 판 그리기 ───────────────────────────────────────────────
+def board(cells, c, fill, edge, upright=False):
+    """cells = {(링, 구역): 내용}. 있는 칸만 그린다 — 칸 사이는 옅은 선, 없는 칸과 맞닿은 가장자리는 밝은 선."""
+    s = ''
+    for (ring, sec) in cells:
+        s += '<path d="%s" fill="%s"/>' % (cell_path(c, RING[ring - 1], RING[ring], sec), fill[ring % 2])
+    lines, edges = '', ''
+    for (ring, sec) in cells:
+        r1, r2 = RING[ring - 1], RING[ring]
+        a0, a1 = 45 * (sec - 1), 45 * sec
+        for nb, path in (((ring - 1, sec), arc(c, r1, a0, a1)), ((ring + 1, sec), arc(c, r2, a0, a1)),
+                         ((ring, sec % 8 + 1), radial(c, r1, r2, a1)), ((ring, (sec - 2) % 8 + 1), radial(c, r1, r2, a0))):
+            if nb in cells:
+                if nb > (ring, sec):   # 맞닿은 선은 한 번만
+                    lines += '<path d="%s"/>' % path
+            else:
+                edges += '<path d="%s"/>' % path
+    s += '<g fill="none" stroke="#0b0f1c" stroke-width="1.6" opacity=".55">%s</g>' % lines
+    s += '<g fill="none" stroke="#04060d" stroke-width="7" stroke-linecap="round" opacity=".55">%s</g>' % edges   # 판 두께 그늘
+    s += '<g fill="none" stroke="%s" stroke-width="2.6" stroke-linecap="round">%s</g>' % (edge, edges)
+    for (ring, sec), kind in cells.items():
+        if kind == 'empty':
+            continue
+        mid = 45 * sec - 22.5
+        x, y = pt(c, (RING[ring - 1] + RING[ring]) / 2, mid)
+        rot = mid + (180 if upright and 90 < mid < 270 else 0)
+        s += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x), f(y), f(rot), content(kind, '%d-%d-%s' % (ring, sec, kind)))
+    return s
+
+
+def parse(rows):
+    out = {}
+    for ring, row in rows.items():
+        for sec, kind in row.items():
+            out[(ring, sec)] = kind
+    return out
+
+
+E = 'empty'
+BASE = parse({   # 원판 — 이빨 없음, 안 적은 칸은 빈칸
+    4: {1: E, 2: 'comet', 3: 'uranus', 4: E, 5: E, 6: 'neptune', 7: E, 8: 'comet'},
+    3: {1: E, 2: 'asteroid', 3: E, 4: 'asteroid', 5: 'comet', 6: 'asteroid', 7: 'asteroid', 8: E},
+    2: {1: 'asteroid', 2: E, 3: E, 4: 'comet', 5: 'asteroid', 6: E, 7: 'comet', 8: E},
+    1: {1: 'comet', 2: 'comet', 3: 'asteroid', 4: 'comet', 5: E, 6: 'asteroid', 7: 'asteroid', 8: E},
+})
+DISC3 = parse({
+    3: {1: 'saturn', 4: E, 5: 'jupiter', 6: E},
+    2: {1: 'asteroid', 2: 'comet', 4: E, 6: 'asteroid', 7: E},
+    1: {1: 'asteroid', 2: E, 3: 'comet', 4: 'asteroid', 7: E, 8: 'asteroid'},
+})
+DISC2 = parse({
+    2: {1: 'mars', 4: E, 5: 'asteroid'},
+    1: {1: E, 2: 'asteroid', 3: E, 4: 'asteroid', 5: E},
+})
+DISC1 = parse({
+    1: {1: 'earth', 2: E, 5: 'mercury', 6: E, 7: 'venus'},
+})
+
+
+# 원판 — 테두리 금속 띠 · 링 · 태양
+S = RIM * 2
+c = RIM
+g = '<circle cx="%d" cy="%d" r="%d" fill="#5d6880"/>' % (c, c, RIM)
+g += '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="#9aa6bd" stroke-width="2"/>' % (c, c, RIM - 1)
+g += '<circle cx="%d" cy="%d" r="%d" fill="#0e1222"/>' % (c, c, RING[-1] + 4)
+for k in range(16):
+    x, y = pt(c, (RING[-1] + RIM) / 2 + 2, k * 22.5 + 11.25)
+    g += '<circle cx="%s" cy="%s" r="3.6" fill="#c3cad8"/><circle cx="%s" cy="%s" r="3.6" fill="none" stroke="#20242f" stroke-width="1"/>' % (f(x), f(y), f(x), f(y))
+g += '<circle cx="%d" cy="%d" r="%d" fill="#120f1c"/>' % (c, c, RING[0])
+g += board(BASE, c, ('#1a2139', '#1e2742'), '#4a5578', upright=True)
+# 태양 — 장식
+g += '<circle cx="%d" cy="%d" r="104" fill="#f6a33a" opacity=".16"/>' % (c, c)
+g += '<circle cx="%d" cy="%d" r="90" fill="#f6a33a" opacity=".22"/>' % (c, c)
+for k in range(24):
+    a = k * 15
+    x0, y0 = pt(c, 74, a); x1, y1 = pt(c, 86 if k % 2 else 96, a)
+    g += '<path d="M%s %s L%s %s" stroke="#ffb53a" stroke-width="%s" stroke-linecap="round"/>' % (f(x0), f(y0), f(x1), f(y1), '3' if k % 2 else '4.5')
+g += '<circle cx="%d" cy="%d" r="70" fill="#f39a2a"/>' % (c, c)
+g += '<circle cx="%d" cy="%d" r="62" fill="#ffc94a"/>' % (c, c)
+g += '<circle cx="%d" cy="%d" r="46" fill="#ffe27a"/>' % (c, c)
+sr = random.Random(3)
+for _ in range(7):
+    a = sr.uniform(0, 360); d = sr.uniform(10, 54)
+    x, y = pt(c, d, a)
+    g += '<circle cx="%s" cy="%s" r="%s" fill="#f39a2a" opacity=".55"/>' % (f(x), f(y), f(sr.uniform(2.5, 6)))
+g += '<path d="%s" fill="none" stroke="#fff6c8" stroke-width="2" opacity=".8"/>' % arc(c, 66, 250, 340)
+save('solar_base', S, g)
+
+# 공전판 셋 — 위로 갈수록 조금 밝다
+for name, cells, rings, fill, edge in (
+        ('solar_disc3', DISC3, 3, ('#27375e', '#2b3c66'), '#9aa6bd'),
+        ('solar_disc2', DISC2, 2, ('#364c80', '#3a5287'), '#b4bfd4'),
+        ('solar_disc1', DISC1, 1, ('#4866a6', '#4c6bad'), '#cdd6e8')):
+    R = RING[rings]
+    size = (R + PAD) * 2
+    save(name, size, board(cells, R + PAD, fill, edge))
+print('ok')
