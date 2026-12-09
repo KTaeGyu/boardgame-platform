@@ -2,6 +2,7 @@
 빛은 왼쪽 위 하나. 원작 없는 디자인. 크기 pt, 파일 픽셀은 2배.
   python games/art/orbit_top.py <출력 폴더>  →  npm run asset -- <출력 폴더>/*.svg  →  games/orbit.json 의 해시를 바꾼다
 마커 자리(궤도·착륙 첫 칸, 위성, 흔적 칸)는 이 스크립트가 orbit.json 에 직접 다시 쓴다(write_spots, classes 'spot').
+꼬리 자리는 아직 첫 칸(화성은 둘째 칸)뿐 — 정한 것: 궤도 5칸·착륙 4칸, 넘치면 마지막 칸에 쌓는다(구현은 나중).
 외계인 자리(ALIEN)는 아직 손으로 — 바꾸면 orbit.json 의 alien_slot spawn 도 (상판 spawn + 좌표)로 맞춘다."""
 import math, os, random, re as _re, sys
 
