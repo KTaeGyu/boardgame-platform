@@ -138,6 +138,22 @@ def well(x, y, w, h, rx, fill):
     return s
 
 
+LINE, PANEL = '#5d6880', '#141a2e'   # 일반 테두리 — 금속판 대신 (태양계 판·구역 타일과 같은 선)
+
+
+def arch(x, y, w, h, rb=10):
+    """위가 반원인 판 — 외계인 자리 모양. 아래 모서리만 rb 로 둥글게"""
+    R = w / 2
+    return 'M%s %s A%s %s 0 0 1 %s %s V%s Q%s %s %s %s H%s Q%s %s %s %s Z' % (
+        f(x), f(y + R), f(R), f(R), f(x + w), f(y + R), f(y + h - rb), f(x + w), f(y + h), f(x + w - rb), f(y + h),
+        f(x + rb), f(x), f(y + h), f(x), f(y + h - rb))
+
+
+def box(x, y, w, h, rx, fill=PANEL, stroke=LINE, sw=2.5):
+    return '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % (
+        f(x), f(y), f(w), f(h), f(rx), fill, stroke, f(sw))
+
+
 def engraved(x, y, s, size, anchor='middle', spacing=3):
     return text(x + .8, y + 1.2, s, size, '#fff', anchor, 700, spacing, .22) + text(x, y, s, size, '#10131c', anchor, 700, spacing, .85)
 
@@ -268,30 +284,23 @@ b += '</g>'
 # 외계인 숨은 칸 둘 + 흔적 화면 둘
 for i, (x, y, w, h) in enumerate(ALIEN):
     tag = 'AB'[i]
-    # 바깥 틀판 (해치 둘레)
-    b += plate(x - 26, y - 26, w + 52, h + 52, 22)
-    # 경고 띠 — 위아래 가장자리에만
-    b += '<clipPath id="hz%d"><rect x="%d" y="%d" width="%d" height="%d" rx="16"/></clipPath>' % (i, x - 16, y - 16, w + 32, h + 32)
-    b += '<rect x="%d" y="%d" width="%d" height="%d" rx="16" fill="none" stroke="#0b0e16" stroke-width="1.5"/>' % (x - 16, y - 16, w + 32, h + 32)
-    # 해치 구멍
-    b += well(x - 4, y - 4, w + 8, h + 8, 10, 'url(#pit)')
-    for k, (rx_, ry_) in enumerate([(x - 16, y - 16), (x + w + 16, y - 16), (x - 16, y + h + 16), (x + w + 16, y + h + 16)]):
-        b += rivet(rx_, ry_, 4.6)
+    # 바깥 판 — 위가 반원, 일반 테두리
+    b += '<path d="%s" fill="%s" stroke="%s" stroke-width="2.5"/>' % (arch(x - 16, y - 16, w + 32, h + 32, 16), PANEL, LINE)
+    # 덮개가 놓이는 자리
+    b += '<path d="%s" fill="#07050d" stroke="%s" stroke-width="1.5"/>' % (arch(x, y, w, h, 8), LINE)
     # 이름판
-    px, py = x + w / 2 - 125, y - 46
-    b += plate(px, py, 250, 26, 6, 'url(#gunmetal)')
+    px, py = x + w / 2 - 125, y - 52
+    b += box(px, py, 250, 26, 6)
     b += text(x + w / 2 + 8, py + 18, 'UNKNOWN SIGNAL · ' + tag, 12, '#ffd27a', spacing=4)
-    b += '<circle cx="%d" cy="%d" r="3.5" fill="#ff5a4a" filter="url(#glow)"/>' % (px + 14, py + 13)
-    # 관 — 해치에서 화면으로
+    b += '<circle cx="%d" cy="%d" r="3.5" fill="#ff5a4a"/>' % (px + 14, py + 13)
+    # 잇는 줄 — 자리에서 화면으로
     tx, ty, tw, th = TRACE[i]
     for dx in (-34, 34):
         xx = x + w / 2 + dx
-        b += '<rect x="%d" y="%d" width="14" height="%d" rx="4" fill="#000" opacity=".5" filter="url(#soft2)" transform="translate(3 4)"/>' % (xx - 7, y + h + 26, ty - (y + h + 26) - 8)
-        b += '<rect x="%d" y="%d" width="14" height="%d" rx="4" fill="url(#steel)" stroke="#0b0e16" stroke-width="1"/>' % (xx - 7, y + h + 26, ty - (y + h + 26) - 8)
-        b += '<rect x="%d" y="%d" width="18" height="6" rx="2" fill="url(#gunmetal)" stroke="#0b0e16" stroke-width="1"/>' % (xx - 9, y + h + 34)
-    # 흔적 화면 — 베젤 + 화면
-    b += plate(tx - 14, ty - 10, tw + 28, th + 20, 14, 'url(#gunmetal)')
-    b += well(tx, ty, tw, th, 8, 'url(#screen)')
+        b += box(xx - 6, y + h + 16, 12, ty - (y + h + 16) - 10, 3, sw=1.5)
+    # 흔적 화면 — 테두리 + 화면
+    b += box(tx - 14, ty - 10, tw + 28, th + 20, 14)
+    b += '<rect x="%d" y="%d" width="%d" height="%d" rx="8" fill="#06222c" stroke="%s" stroke-width="1.5"/>' % (tx, ty, tw, th, LINE)
     b += '<clipPath id="sc%d"><rect x="%d" y="%d" width="%d" height="%d" rx="8"/></clipPath><g clip-path="url(#sc%d)">' % (i, tx, ty, tw, th, i)
     b += '<rect x="%d" y="%d" width="%d" height="%d" fill="url(#scan)"/>' % (tx, ty, tw, th)
     b += '</g>'
@@ -575,39 +584,31 @@ for k, p in enumerate(PLANETS):   # 자리는 행성마다 손으로(at), 비정
 svg('top_board', W, H, b, defs)
 write_spots()
 
-# ── 외계인 덮개 — 금속 셔터 ──────────────────────────────────
+# ── 외계인 덮개 — 밤하늘 (자리와 같은 모양: 위가 반원) ──────
 w, h = 420, 700
-defs = COMMON + '''
-<linearGradient id="slat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e6290"/><stop offset=".12" stop-color="#4a3f6a"/><stop offset=".85" stop-color="#2a2342"/><stop offset="1" stop-color="#15111f"/></linearGradient>
-<radialGradient id="core" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#e6d6ff"/><stop offset=".35" stop-color="#9a6cff"/><stop offset="1" stop-color="#2a1660"/></radialGradient>
-<linearGradient id="seam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b18cff" stop-opacity="0"/><stop offset=".5" stop-color="#d9c8ff"/><stop offset="1" stop-color="#b18cff" stop-opacity="0"/></linearGradient>
-'''
-b = '<rect x="0" y="0" width="%d" height="%d" rx="9" fill="#120e1c"/>' % (w, h)
-b += '<clipPath id="cv"><rect x="3" y="3" width="%d" height="%d" rx="7"/></clipPath><g clip-path="url(#cv)">' % (w - 6, h - 6)
-n = round((h - 6) / 28)   # 차폐막 판자 — 한 장 28pt 안팎
-sh = (h - 6) / n
-for k in range(n):
-    yy = 3 + k * sh
-    b += '<rect x="3" y="%s" width="%d" height="%s" fill="url(#slat)"/>' % (f(yy), w - 6, f(sh))
-    b += '<path d="M3 %sH%d" stroke="#fff" stroke-opacity=".28" stroke-width="1"/>' % (f(yy + 1), w - 3)
-b += '<rect x="3" y="3" width="%d" height="%d" fill="#fff" filter="url(#brushed)"/>' % (w - 6, h - 6)
-b += '<rect x="%s" y="3" width="3" height="%d" fill="url(#seam)" opacity=".0"/>' % (f(w / 2 - 1.5), h - 6)
-b += '<path d="M%s 3V%d" stroke="#0a0812" stroke-width="3"/><path d="M%s 3V%d" stroke="#b18cff" stroke-width="1" opacity=".75" filter="url(#glow)"/>' % (f(w / 2), h - 3, f(w / 2), h - 3)
+defs = COMMON
+sky = random.Random(11)
+b = '<clipPath id="cv"><path d="%s"/></clipPath>' % arch(0, 0, w, h, 8)
+b += '<path d="%s" fill="#0b1024"/>' % arch(0, 0, w, h, 8)
+b += '<g clip-path="url(#cv)">'
+for cx_, cy_, rr, col, op in [(120, 210, 150, '#4b2d8f', .22), (300, 470, 170, '#1b5e7d', .2), (210, 620, 120, '#7a2a6a', .14)]:
+    b += '<ellipse cx="%d" cy="%d" rx="%d" ry="%d" fill="%s" opacity="%s"/>' % (cx_, cy_, rr, rr * .6, col, op)
+for _ in range(150):
+    x, y = sky.uniform(6, w - 6), sky.uniform(6, h - 6)
+    r = sky.choice([.5, .6, .8, .8, 1.1, 1.5])
+    col = sky.choice(['#ffffff', '#ffffff', '#cfe2ff', '#ffe7c4'])
+    b += '<circle cx="%s" cy="%s" r="%s" fill="%s" opacity="%s"/>' % (f(x), f(y), f(r), col, f(sky.uniform(.4, .95)))
+for _ in range(5):   # 빛 갈래 있는 밝은 별
+    x, y = sky.uniform(30, w - 30), sky.uniform(40, h - 40)
+    L = sky.uniform(6, 10)
+    b += '<g transform="translate(%s %s)" opacity=".85"><circle r="1.6" fill="#fff"/><path d="M%s 0H%s M0 %sV%s" stroke="#fff" stroke-width=".7" opacity=".7"/></g>' % (f(x), f(y), f(-L), f(L), f(-L), f(L))
 b += '</g>'
-b += '<rect x="1.5" y="1.5" width="%d" height="%d" rx="8" fill="none" stroke="url(#steelEdge)" stroke-width="2.5"/>' % (w - 3, h - 3)
+b += '<path d="%s" fill="none" stroke="%s" stroke-width="2.5"/>' % (arch(1.25, 1.25, w - 2.5, h - 2.5, 8), LINE)
 # 가운데 — 둥근 창 안의 외계인 마크
 cx, cy = w / 2, h / 2
-b += '<circle cx="%s" cy="%s" r="74" fill="#000" opacity=".6" filter="url(#soft6)" transform="translate(4 6)"/>' % (f(cx), f(cy))
-b += '<circle cx="%s" cy="%s" r="72" fill="url(#steel)"/><circle cx="%s" cy="%s" r="72" fill="#fff" filter="url(#brushed)"/>' % (f(cx), f(cy), f(cx), f(cy))
-b += '<circle cx="%s" cy="%s" r="71" fill="none" stroke="url(#steelEdge)" stroke-width="2"/>' % (f(cx), f(cy))
-for k in range(8):
-    a = k / 8 * 2 * math.pi + math.pi / 8
-    b += rivet(cx + 62 * math.cos(a), cy + 62 * math.sin(a), 3.6)
-b += '<circle cx="%s" cy="%s" r="53" fill="#0c0916" filter="url(#inset)"/>' % (f(cx), f(cy))
+b += '<circle cx="%s" cy="%s" r="62" fill="#0c0916" stroke="%s" stroke-width="2.5"/>' % (f(cx), f(cy), LINE)
 b += '<g transform="translate(%s %s)">%s</g>' % (f(cx), f(cy + 2), alien_mark(72))
 b += text(cx, h - 26, 'SEALED', 13, '#d9c8ff', spacing=8, op=.85)
-for (x, y) in [(14, 14), (w - 14, 14), (14, h - 14), (w - 14, h - 14)]:
-    b += rivet(x, y, 4)
 svg('alien_sealed', w, h, b, defs)
 # 자원용 외계인 아이콘 — 64pt 정사각, 선만
 svg('alien_icon', 64, 64, '<g transform="translate(32 32)">' + alien_mark(58) + '</g>')

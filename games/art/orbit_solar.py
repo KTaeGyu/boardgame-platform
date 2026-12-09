@@ -213,15 +213,10 @@ DISC1 = parse({
 })
 
 
-# 원판 — 테두리 금속 띠 · 링 · 태양
+# 원판 — 테두리(일반 선) · 링 · 태양
 S = RIM * 2
 c = RIM
-g = '<circle cx="%d" cy="%d" r="%d" fill="#5d6880"/>' % (c, c, RIM)
-g += '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="#9aa6bd" stroke-width="2"/>' % (c, c, RIM - 1)
-g += '<circle cx="%d" cy="%d" r="%d" fill="#0e1222"/>' % (c, c, RING[-1] + 4)
-for k in range(16):
-    x, y = pt(c, (RING[-1] + RIM) / 2 + 2, k * 22.5 + 11.25)
-    g += '<circle cx="%s" cy="%s" r="3.6" fill="#c3cad8"/><circle cx="%s" cy="%s" r="3.6" fill="none" stroke="#20242f" stroke-width="1"/>' % (f(x), f(y), f(x), f(y))
+g = '<circle cx="%d" cy="%d" r="%s" fill="#0e1222" stroke="#5d6880" stroke-width="2.5"/>' % (c, c, f(RIM - 1.25))
 g += '<circle cx="%d" cy="%d" r="%d" fill="#120f1c"/>' % (c, c, RING[0])
 g += board(BASE, c, ('#1a2139', '#1e2742'), '#4a5578', upright=True)
 # 태양 — 장식
