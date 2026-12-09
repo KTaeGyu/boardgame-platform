@@ -1,9 +1,13 @@
 """궤도 탐사(가칭) 태양계 보드 — 고정 원판 하나 + 공전판 셋(3링·2링·1링). 원작 없는 디자인, 점·선·면만.
   python games/art/orbit_solar.py <출력 폴더>  →  npm run asset -- <출력 폴더>/*.svg  →  games/orbit.json 의 해시를 바꾼다
+구역 보드(바깥 도넛) — 두 구역씩 네 조각, 구역마다 별·색·데이터 칸·보상.
 구역 1~8 = 12시 선에서 시계 방향으로 45°씩. 링 1 이 태양 쪽.
 공전판은 그림마다 가운데가 원판 가운데와 같아서, 오브젝트를 제자리에서 45°씩 돌리면 된다(공전은 반시계).
 칸: 없는 칸 = 이빨 나간 곳(투명, 아래 판이 보인다) · 'empty' = 빈칸(판은 있고 그림 없음)."""
 import math, os, random, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from orbit_marks import MR, SIGNAL, count_num, fame_mark, reward_icon   # noqa: E402
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
@@ -246,4 +250,122 @@ for name, cells, rings, fill, edge in (
     R = RING[rings]
     size = (R + PAD) * 2
     save(name, size, board(cells, R + PAD, fill, edge))
+
+
+# ── 구역 보드 — 원판 바깥 도넛. 두 구역씩 한 조각(조각 k = 구역 2k-1·2k) ────────────
+SR1, SR2 = 560, 740          # 구역 보드 안·밖 반지름
+SPAD = 8
+STAR = {'yellow': '#e9ad36', 'red': '#d9534f', 'blue': '#4a7fd6', 'black': '#1c1c22'}
+SECTORS = [   # 구역 1~8 — 이름 · 색 · 데이터 칸 · 첫 보상 · 이후 보상(None = 매번 같음)
+    ('KEPLER-22', 'yellow', 5, [('trace', 'red')], [('vp', 3)]),
+    ('PROXIMA CENTAURI', 'red', 6, [('trace', 'red')], None),
+    ('61 VIRGINIS', 'yellow', 6, [('trace', 'red')], None),
+    ('BETA PICTORIS', 'black', 5, [('vp', 3), ('trace', 'red')], [('trace', 'red')]),
+    ('PROCYON', 'blue', 5, [('trace', 'red')], [('vp', 3)]),
+    ('VEGA', 'black', 4, [('vp', 2), ('trace', 'red')], [('vp', 5)]),
+    ('SIRIUS A', 'blue', 6, [('trace', 'red')], None),
+    ("BARNARD'S STAR", 'red', 5, [('trace', 'red')], [('vp', 3)]),
+]
+DSTEP = 46   # 데이터 칸 간격
+
+
+def label(x, y, s, size=9, fill='#aeb8d0', anchor='middle'):
+    return ('<text x="%s" y="%s" font-family="Bahnschrift, Arial, sans-serif" font-size="%s" font-weight="700" letter-spacing="2" '
+            'fill="%s" text-anchor="%s">%s</text>' % (f(x), f(y), f(size), fill, anchor, s))
+
+
+def star(col, r=11):
+    c = STAR[col]
+    o = '<circle r="%s" fill="%s" opacity=".25"/>' % (f(r * 1.6), c if col != 'black' else '#cfd6e6')
+    for k in range(4):   # 빛줄기 넷
+        a = math.radians(45 * k)
+        o += '<path d="M%s %s L%s %s" stroke="%s" stroke-width="1.6" stroke-linecap="round"/>' % (
+            f(-r * 1.9 * math.cos(a)), f(-r * 1.9 * math.sin(a)), f(r * 1.9 * math.cos(a)), f(r * 1.9 * math.sin(a)), c if col != 'black' else '#cfd6e6')
+    o += '<circle r="%s" fill="%s"%s/>' % (f(r), c, ' stroke="#cfd6e6" stroke-width="1.6"' if col == 'black' else '')
+    return o
+
+
+def people(s=1):
+    """참여한 사람 모두 — 머리·어깨 둘"""
+    o = ''
+    for dx, op in ((-4.5, .7), (3.5, 1)):
+        o += '<circle cx="%s" cy="-4" r="3.6" fill="#e6ecf7" opacity="%s"/>' % (f(dx * s), op)
+        o += '<path d="M%s 6 Q%s -2 %s 6 Z" fill="#e6ecf7" opacity="%s"/>' % (f((dx - 6.5) * s), f(dx * s), f((dx + 6.5) * s), op)
+    return o
+
+
+def rewards(items, x):
+    """보상 묶음을 x 에서 오른쪽으로 — 끝 x 를 돌려준다"""
+    o = ''
+    for i, (kind, v) in enumerate(items):
+        o += reward_icon(kind, v, x + 15, 0)
+        x += 34
+    return o, x
+
+
+def sector_content(name, col, n, first, after, flip=False):
+    """구역 하나 — 원점이 구역 가운데, 위(-y)가 바깥"""
+    o = ''
+    # 바깥 줄 — 별 + 이름
+    w = len(name) * 9.6
+    o += '<g transform="translate(%s -56)">%s</g>' % (f(-w / 2 - 22), star(col))
+    o += label(-w / 2, -51.5, name, 13, '#e6ecf7', 'start')
+    # 가운데 줄 — 데이터 칸. 호를 따라 놓는다(가운데 반지름)
+    R = (SR1 + SR2) / 2
+    for i in range(n):
+        t = (i - (n - 1) / 2) * DSTEP / R
+        x, y = R * math.sin(t), R * (1 - math.cos(t)) * (-1 if flip else 1)
+        o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" fill-opacity=".6" stroke="%s" stroke-width="2.5"/>' % (
+            f(x), f(y), f(MR), STAR[col] if col != 'black' else '#cfd6e6')
+    # 안쪽 줄 — 첫 보상 | 이후 보상 · 완료하면 참여한 사람 모두 명성 1
+    g, x = '', 0
+    if after:
+        g += label(x, 3.5, '1ST', 9, anchor='start'); x += 26
+        r_, x = rewards(first, x); g += r_
+        g += '<path d="M%s -14 V14" stroke="#4a5578" stroke-width="1.5"/>' % f(x + 6); x += 14
+        g += label(x, 3.5, 'NEXT', 9, anchor='start'); x += 34
+        r_, x = rewards(after, x); g += r_
+    else:
+        r_, x = rewards(first, x); g += r_
+    g += '<path d="M%s -14 V14" stroke="#4a5578" stroke-width="1.5"/>' % f(x + 6); x += 16
+    g += '<g transform="translate(%s 0)">%s</g>' % (f(x + 10), people()); x += 26
+    g += '<g transform="translate(%s 0)">%s%s</g>' % (f(x + 22), fame_mark(13.5), count_num(-11, 0, 1, 17.5)); x += 38
+    o += '<g transform="translate(%s 52)">%s</g>' % (f(-x / 2), g)
+    return o
+
+
+def sector_board(c, k):
+    """구역 보드 조각 k(0~3)를 원판 좌표로 — 조각 사이는 틈, 조각 안 두 구역 사이는 얇은 선"""
+    o = ''
+    gap = math.degrees(3 / SR1)   # 조각 사이 틈 ≈ 3pt
+    a0, a1 = 90 * k + gap, 90 * (k + 1) - gap
+    x0, y0 = pt(c, SR2, a0); x1, y1 = pt(c, SR2, a1); x2, y2 = pt(c, SR1, a1); x3, y3 = pt(c, SR1, a0)
+    o += '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="#141a2e" stroke="#5d6880" stroke-width="2.5"/>' % (
+        f(x0), f(y0), SR2, SR2, f(x1), f(y1), f(x2), f(y2), SR1, SR1, f(x3), f(y3))
+    for s_ in (2 * k + 1, 2 * k + 2):
+        name, col, n, first, after = SECTORS[s_ - 1]
+        a0, a1 = 45 * (s_ - 1), 45 * s_
+        # 별 색 띠 — 바깥 가장자리
+        band = arc(c, SR2 - 9, a0 + (1.2 if s_ % 2 else .3), a1 - (.3 if s_ % 2 else 1.2))
+        if col == 'black':   # 검정 — 어두운 판에 묻히지 않게 밝은 테
+            o += '<path d="%s" fill="none" stroke="#cfd6e6" stroke-width="11"/>' % band
+            o += '<path d="%s" fill="none" stroke="%s" stroke-width="7"/>' % (band, STAR[col])
+        else:
+            o += '<path d="%s" fill="none" stroke="%s" stroke-width="9" opacity=".9"/>' % (band, STAR[col])
+        if s_ % 2 == 0:
+            o += '<path d="%s" stroke="#3a4462" stroke-width="1.5"/>' % radial(c, SR1 + 6, SR2 - 16, a0)
+        mid = a0 + 22.5
+        x, y = pt(c, (SR1 + SR2) / 2, mid)
+        flip = 90 < mid < 270
+        o += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x), f(y), f(mid + (180 if flip else 0)), sector_content(name, col, n, first, after, flip))
+    return o
+
+
+SC = SR2 + SPAD   # 구역 보드 그림의 원판 가운데 — 조각마다 그 사분면만 잘라 낸다
+for k in range(4):
+    vx = SC if k in (0, 1) else 0
+    vy = 0 if k in (0, 3) else SC
+    open(os.path.join(OUT, 'sector_%d.svg' % (k + 1)), 'w', encoding='utf-8').write(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%d %d %d %d">%s</svg>'
+        % (SC * 2, SC * 2, vx, vy, SC, SC, sector_board(SC, k)))
 print('ok')

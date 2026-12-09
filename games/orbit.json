@@ -5,7 +5,7 @@
   "players": 4,
   "table": {
     "w": 1920,
-    "h": 3200,
+    "h": 3360,
     "grid": 40
   },
   "objects": [
@@ -14,7 +14,7 @@
       "name": "우주",
       "size": {
         "w": 1920,
-        "h": 3200
+        "h": 3360
       },
       "spawn": {
         "x": 0,
@@ -30,7 +30,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:31f66b160132fe11ceed4328373238001da89de32889f6f2648a9489674dd39b"
+              "asset": "sha256:e17798a44aad5e2151991daf67da754b40f07dde547c0f82e7c15458eff9a49d"
             }
           ]
         }
@@ -59,7 +59,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:b3d28ce4d3bf46b084186c41f6bac09b34a00c55a49940b9f1c83d7035e2e15a"
+              "asset": "sha256:d929f342fb2ceb373b340b0f1bb7855006e2c4246b21f369e4f4e55426d8dccc"
             }
           ]
         }
@@ -1394,6 +1394,122 @@
       ]
     },
     {
+      "id": "sector_1",
+      "name": "구역 보드 1 (케플러-22 · 프록시마 센타우리)",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 748,
+        "h": 748
+      },
+      "spawn": {
+        "x": 960,
+        "y": 1752
+      },
+      "layer": -51,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:eb51038006d4bab3bda826e2770b2a104f7deac187b234cf73aa027182278ec7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sector_2",
+      "name": "구역 보드 2 (61 처녀자리 · 베타 픽토리스)",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 748,
+        "h": 748
+      },
+      "spawn": {
+        "x": 960,
+        "y": 2500
+      },
+      "layer": -51,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:7d6c31e0b5caa056eafb3f6fd1628838f786bc815df17bb46d78cc0df9b57971"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sector_3",
+      "name": "구역 보드 3 (프로키온 · 베가)",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 748,
+        "h": 748
+      },
+      "spawn": {
+        "x": 212,
+        "y": 2500
+      },
+      "layer": -51,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:ceb2135127756d61bbe078a5f313d540aad2a106dead4b34bf61c308e48bbb26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sector_4",
+      "name": "구역 보드 4 (시리우스 A · 바너드 별)",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 748,
+        "h": 748
+      },
+      "spawn": {
+        "x": 212,
+        "y": 1752
+      },
+      "layer": -51,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:e78ea4792c2f2271f788d838f39986df6dd81b5b3eb43459eaba0862d0bbb78e"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "solar_base",
       "name": "태양계 원판",
       "classes": [
@@ -1405,7 +1521,7 @@
       },
       "spawn": {
         "x": 408,
-        "y": 1860
+        "y": 1948
       },
       "layer": -50,
       "lock": {
@@ -1434,7 +1550,7 @@
       },
       "spawn": {
         "x": 529,
-        "y": 1981
+        "y": 2069
       },
       "layer": -49,
       "lock": {
@@ -1463,7 +1579,7 @@
       },
       "spawn": {
         "x": 634,
-        "y": 2086
+        "y": 2174
       },
       "layer": -48,
       "lock": {
@@ -1492,7 +1608,7 @@
       },
       "spawn": {
         "x": 739,
-        "y": 2191
+        "y": 2279
       },
       "layer": -47,
       "lock": {
@@ -1605,7 +1721,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:987d0979550e3cbc2f24cd7f8fd0ef2bab8bef608d21536eacd2ca951a174611"
+              "asset": "sha256:ea1f0d83d0fc12afe82a301d29fd0bb65c95b25afc5277a2f156d24a598d5769"
             }
           ]
         }
@@ -1631,7 +1747,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:37f76af6c5e0e709d814d25e4816bcdbe74895c9cc85bd25cb9e1cbaaf526d75"
+              "asset": "sha256:5b7c43c73b6e476a686433a3f61c6328d06b3e18fce742e9d561ef1c6b77ecd2"
             }
           ]
         }
@@ -1657,7 +1773,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:15df44b7cf2b253aebc598f26628a7ec1839f859ea17447fde8cbb866481b258"
+              "asset": "sha256:7888cbde96f8c546948eac47ab8848633235f0d72c0c0dec518cf1d2872efdc2"
             }
           ]
         }
