@@ -155,12 +155,12 @@ def box(x, y, w, h, rx, fill=PANEL, stroke=LINE, sw=2.5):
 
 
 def alien_card(s):
-    """외계인 카드 1장 — 카드(세로 2s) 안에 외계인 마크, 왼쪽 위에 개수 1"""
+    """외계인 카드 1장 — 카드(세로 2s) 안에 외계인 마크, 왼쪽 아래 가장자리에 개수 1(다른 보상 숫자와 같은 크기)"""
     w, h = s * 1.44, s * 2
     o = '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#3b2a6e" stroke="#d9c8ff" stroke-width="1.6"/>' % (
         f(-w / 2), f(-h / 2), f(w), f(h), f(s * .18))
     o += '<g transform="translate(0 1)">%s</g>' % alien_mark(s * 1.05)
-    return o + count_num(-w / 2 - 2, -h / 2 + 4, 1, 15)
+    return o + count_num(-w / 2 + 1, h / 2 - 6, 1, CNT_S)
 
 
 def engraved(x, y, s, size, anchor='middle', spacing=3):
