@@ -7,7 +7,7 @@
 import math, os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from orbit_marks import MR, SIGNAL, count_num, fame_mark, reward_icon   # noqa: E402
+from orbit_marks import MR, SIGNAL, alien_mark, count_num, fame_mark, reward_icon   # noqa: E402
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
@@ -349,6 +349,11 @@ for k in range(4):
     save('sector_%d' % (k + 1), SC * 2, sector_board(SC, k))
 
 
+GOLD = (25, 50, 70)   # 노란 바탕·검은 글씨 칸
+ALIEN_CELL = (20, 30)   # 외계인 칸 — 보라 바탕 + 외계인 마크
+ALIEN_BG = '#5b3aa8'
+
+
 # ── 점수 트랙 — 구역 타일 바깥 고리. 1~100, 12시 바로 오른쪽이 1 · 시계 방향 ──────────
 TR1, TR2 = 752, 830
 TPAD = 8
@@ -359,7 +364,9 @@ def score_track(c):
     for n in range(1, 101):
         a0, a1 = 3.6 * (n - 1), 3.6 * n
         x0, y0 = pt(c, TR2, a0); x1, y1 = pt(c, TR2, a1); x2, y2 = pt(c, TR1, a1); x3, y3 = pt(c, TR1, a0)
-        fill = '#3a4670' if n % 10 == 0 else '#252e4c' if n % 5 == 0 else '#171d33'
+        gold = n in GOLD
+        alien = n in ALIEN_CELL
+        fill = ALIEN_BG if alien else '#ffd27a' if gold else '#3a4670' if n % 10 == 0 else '#252e4c' if n % 5 == 0 else '#171d33'
         o += '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="%s" stroke="#5d6880" stroke-width="1.4"/>' % (
             f(x0), f(y0), TR2, TR2, f(x1), f(y1), f(x2), f(y2), TR1, TR1, f(x3), f(y3), fill)
         mid = a0 + 1.8
@@ -367,7 +374,10 @@ def score_track(c):
         rot = mid + (180 if 90 < mid < 270 else 0)   # 판은 돌지 않으니 아래쪽 숫자는 뒤집어 바로 읽히게
         big = n % 10 == 0
         o += '<text x="0" y="%s" transform="translate(%s %s) rotate(%s)" font-family="Bahnschrift, Arial, sans-serif" font-size="%s" font-weight="%s" fill="%s" text-anchor="middle">%d</text>' % (
-            f(4.5 if not big else 5), f(x), f(y), f(rot), 15 if big else 12, 800 if big else 700, '#ffd27a' if big else '#c9d3e8', n)
+            f(4.5 if not big else 5), f(x), f(y), f(rot), 15 if big else 12, 800 if big or gold else 700, '#10131c' if gold else '#ffffff' if alien else '#ffd27a' if big else '#c9d3e8', n)
+        if alien:
+            mx, my = pt(c, TR1 + 22, mid)
+            o += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(mx), f(my), f(rot), alien_mark(24))
     o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#9aa6bd" stroke-width="2"/>' % (f(c), f(c), TR2)
     o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#9aa6bd" stroke-width="2"/>' % (f(c), f(c), TR1)
     return o

@@ -337,3 +337,18 @@ def count_num(x, y, n, size=11):
     """개수 — 바탕 없이 테두리 두른 숫자 (x, y 는 숫자 가운데)"""
     return text(x, y + size * .36, str(n), size, '#ffffff', 'middle', 800, 0).replace(
         '<text ', '<text stroke="#0a1022" stroke-width="2.6" paint-order="stroke" ', 1)
+
+
+import re as _re
+
+# 외계인 마크 — 사용자 스케치(2026-12-05)를 옮김. 1000 칸 기준 · 흰 실루엣 · 눈은 뚫린 구멍(evenodd) · 코·입 없음
+_EYE = 'M232 582 C282 570 362 612 388 672 C398 694 382 701 360 699 C300 695 240 652 226 608 C221 592 222 584 232 582 Z'
+MARK = ('M500 80 C700 80 848 240 848 430 C848 560 762 700 662 810 C602 875 552 910 500 910 '
+        'C448 910 398 875 338 810 C238 700 152 560 152 430 C152 240 300 80 500 80 Z ' + _EYE + ' ' +
+        _re.sub(r'(?<![\d.])(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)', lambda m: '%s %s' % (f(1000 - float(m.group(1))), m.group(2)), _EYE))
+
+
+def alien_mark(size, fill='#ffffff'):
+    """원점 중심 외계인 마크 — size 는 머리 높이(pt)"""
+    k = size / 830
+    return '<path transform="scale(%s) translate(-500 -495)" fill="%s" fill-rule="evenodd" d="%s"/>' % (f(round(k, 4)) if k >= .1 else ('%.4f' % k), fill, MARK)
