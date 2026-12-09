@@ -387,10 +387,10 @@ PLANETS = [
     dict(name='MARS', kind='rock', r=78, cap=True, slots=True, land=[('vp', 6), ('trace', 'yellow')], land_first=('data', 2), land_second=('data', 1), orbit_first=('vp', 3), orbit=[('pick', 1), ('signal', 'mars'), ('income', None)],
          moons=[dict(name='PHOBOS · DEIMOS', look='phobos', deg=40, items=[('vp', 8), ('income', None), ('income', None)])], c=['#f0a070', '#c0582c', '#5a2210']),
     dict(name='JUPITER', kind='gas', r=78, slots=True, land=[('vp', 7), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('data', 1), ('signal', 'jupiter'), ('income', None)],
-         moons=[dict(name='CALLISTO', look='callisto', deg=15, items=[('vp', 13), ('data', 4)]),
-                dict(name='GANYMEDE', look='ganymede', deg=45, items=[('vp', 12), ('fame', 5)]),
-                dict(name='EUROPA', look='europa', deg=75, items=[('vp', 7), ('trace', 'yellow'), ('trace', 'yellow')]),
-                dict(name='IO', look='io', deg=105, items=[('vp', 10), ('energy', 4)])],
+         moons=[dict(name='CALLISTO', look='callisto', deg=116, items=[('vp', 13), ('data', 4)]),
+                dict(name='GANYMEDE', look='ganymede', deg=80, items=[('vp', 12), ('fame', 5)]),
+                dict(name='EUROPA', look='europa', deg=44, items=[('vp', 7), ('trace', 'yellow'), ('trace', 'yellow')]),
+                dict(name='IO', look='io', deg=8, items=[('vp', 10), ('energy', 4)])],
          c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
     dict(name='SATURN', kind='ringed', r=46, ring=-16, c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
     dict(name='URANUS', kind='smooth', r=40, ring=-78, c=['#cdf3f4', '#8fd6dc', '#3f8f9a', '#bfe8ea', '#9fd4d8']),
@@ -533,15 +533,17 @@ def moon(x, y, m, a=math.pi / 2):
         f(x - MOON_R * .94), f(y + MOON_R * .3), MOON_R, MOON_R, f(x + MOON_R * .3), f(y - MOON_R * .94), rim)
     o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" fill-opacity=".45" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), f(MR), SLOT)
     o += '<g transform="translate(%s %s) scale(.667)">%s</g>' % (f(x), f(y), reward_row(m['items']))
-    o += name_tag(x, y, MOON_R, m['name'], 8, 2, right=True)
+    o += name_tag(x, y, MOON_R, m['name'], 8, 2, below=True)
     return o
 
 
-def name_tag(x, y, r, name, size, spacing, right=False):
+def name_tag(x, y, r, name, size, spacing, right=False, below=False):
     """이름표 — 반투명 검은 띠 위 글자. 원(반지름 r)의 왼쪽 아래(right 면 오른쪽 아래)에 살짝 걸친다"""
     w = len(name) * (size * .64 + spacing) + 12; h = size + 8
     ex, ey = x + r * .707 * (1 if right else -1), y + r * .707
     mx = ex + (w / 2 - 14) * (1 if right else -1); my = ey + h * .3
+    if below:   # 원 바로 아래 가운데에 걸친다 — 이웃한 위성 쪽으로 번지지 않게
+        mx, my = x, y + r + h * .1
     o = '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#000000" fill-opacity=".55"/>' % (f(mx - w / 2), f(my - h / 2), f(w), f(h), f(h / 2))
     return o + text(mx + spacing / 2, my + size * .36, name, size, '#c9d3e8', 'middle', 700, spacing, .9)
 
