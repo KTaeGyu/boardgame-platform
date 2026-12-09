@@ -11,7 +11,11 @@ from orbit_marks import _round_poly
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
-W, H = 1800, 1588
+W = 1800
+SOLAR_R = 830                       # 태양계(orbit_solar)의 맨 바깥 — 점수 트랙 반지름
+LY, LH = 1040, 580   # 행성 자리 — 우주 바탕에 그대로 띄운다(띠 없음). 지그재그 두 층
+SOLAR = (W / 2, LY + LH + 30 + SOLAR_R)   # 태양계 가운데(상판 좌표) — 행성 아래, 상판 틀 안(한 판). orbit.json 의 태양계 오브젝트 가운데 = 상판 spawn + SOLAR
+H = int(SOLAR[1] + SOLAR_R + 72)
 rnd = random.Random(7)
 
 # 가운데 비워 둔 공간 — 카드(120×168) 더미 넷(위2·아래2) + 지름 54 토큰이 놓일 만큼. UI 없음
@@ -229,7 +233,6 @@ def write_spots():
 # ── 상판 ────────────────────────────────────────────────────
 defs = COMMON + '''
 <radialGradient id="deep" cx="45%" cy="35%" r="85%"><stop offset="0" stop-color="#18223f"/><stop offset=".6" stop-color="#0c1228"/><stop offset="1" stop-color="#05070f"/></radialGradient>
-<linearGradient id="lane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a16"/><stop offset="1" stop-color="#0d1430"/></linearGradient>
 <radialGradient id="screen" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#0f4a57"/><stop offset=".7" stop-color="#06222c"/><stop offset="1" stop-color="#020b10"/></radialGradient>
 <radialGradient id="pit" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#1d1630"/><stop offset="1" stop-color="#07050d"/></radialGradient>
 <radialGradient id="dish" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f4f7fc"/><stop offset=".45" stop-color="#a9b4c9"/><stop offset="1" stop-color="#3e475d"/></radialGradient>
@@ -249,7 +252,7 @@ b += '<g clip-path="url(#inner)">'
 for cx, cy, r, col, op in [(330, 180, 260, '#4b2d8f', .45), (1500, 160, 300, '#1b5e7d', .42), (900, 560, 360, '#2b3f8f', .35),
                            (620, 420, 200, '#7a2a6a', .22), (1220, 470, 220, '#6a3a9a', .25)]:
     b += '<ellipse cx="%d" cy="%d" rx="%d" ry="%d" fill="%s" opacity="%s" filter="url(#haze)"/>' % (cx, cy, r, r * .6, col, op * .5)
-for _ in range(180):
+for _ in range(round(180 * H / 1588)):   # 별 밀도는 판이 길어져도 같게
     x, y = rnd.uniform(40, W - 40), rnd.uniform(40, H - 40)
     r = rnd.choice([.35, .5, .5, .7, .9, 1.2])
     col = rnd.choice(['#ffffff', '#ffffff', '#cfe2ff', '#ffe7c4'])
@@ -310,30 +313,24 @@ for i, (x, y, w, h) in enumerate(ALIEN):
     b += text(tx + 12, ty + 18, 'TRACE ' + tag, 10, '#7fe3ff', 'start', 700, 3, .8)
     b += text(tx + tw - 12, ty + 18, 'RX %s' % ('-12.4dB', '-9.8dB')[i], 10, '#7fe3ff', 'end', 500, 1.5, .6)
 
-# 행성 줄 — 움푹한 띠
-LY, LH = 1054, 500   # 행성 줄 — 지그재그(아래·위)라 두 층
-b += well(60, LY, W - 120, LH, 16, 'url(#lane)')
-b += '<path d="M76 %d H%d" stroke="#7fe3ff" stroke-width="1" opacity=".25"/>' % (LY + 22, W - 76)
-b += text(86, LY + 16, 'SURVEY BELT', 10, '#7fe3ff', 'start', 700, 5, .55)
-
 PLANETS = [
     # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
-    dict(name='MERCURY', kind='rock', r=64, at=(175, 1420), slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('card', 1), ('signal', 'mercury'), ('signal', 'mercury'), ('income', None)], c=['#c9c4bd', '#8d8780', '#3e3a36']),
-    dict(name='VENUS', kind='veil', r=78, at=(390, 1220), slots=True, land=[('vp', 5), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('vp', 6), ('income', None)], c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
-    dict(name='MARS', kind='rock', r=78, at=(610, 1410), cap=True, slots=True, land=[('vp', 6), ('trace', 'yellow')], land_first=('data', 2), land_second=('data', 1), orbit_first=('vp', 3), orbit=[('pick', 1), ('signal', 'mars'), ('income', None)],
+    dict(name='MERCURY', kind='rock', r=64, at=(175, 1456), slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('card', 1), ('signal', 'mercury'), ('signal', 'mercury'), ('income', None)], c=['#c9c4bd', '#8d8780', '#3e3a36']),
+    dict(name='VENUS', kind='veil', r=78, at=(390, 1256), slots=True, land=[('vp', 5), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('vp', 6), ('income', None)], c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
+    dict(name='MARS', kind='rock', r=78, at=(610, 1446), cap=True, slots=True, land=[('vp', 6), ('trace', 'yellow')], land_first=('data', 2), land_second=('data', 1), orbit_first=('vp', 3), orbit=[('pick', 1), ('signal', 'mars'), ('income', None)],
          moons=[dict(name='PHOBOS · DEIMOS', look='phobos', deg=40, items=[('vp', 8), ('income', None), ('income', None)])], c=['#f0a070', '#c0582c', '#5a2210']),
-    dict(name='JUPITER', kind='gas', r=100, at=(870, 1240), slots=True, land=[('vp', 7), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('data', 1), ('signal', 'jupiter'), ('income', None)],
+    dict(name='JUPITER', kind='gas', r=100, at=(870, 1276), slots=True, land=[('vp', 7), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('data', 1), ('signal', 'jupiter'), ('income', None)],
          moons=[dict(name='CALLISTO', look='callisto', deg=116, items=[('vp', 13), ('data', 4)]),
                 dict(name='GANYMEDE', look='ganymede', deg=80, items=[('vp', 12), ('fame', 5)]),
                 dict(name='EUROPA', look='europa', deg=44, items=[('vp', 7), ('trace', 'yellow'), ('trace', 'yellow')]),
                 dict(name='IO', look='io', deg=8, items=[('vp', 10), ('energy', 4)])],
          c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
-    dict(name='SATURN', kind='ringed', r=92, at=(1160, 1400), ring=-16, slots=True, land=[('vp', 8), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('fame', 2), ('signal', 'saturn'), ('income', None)],
+    dict(name='SATURN', kind='ringed', r=92, at=(1160, 1436), ring=-16, slots=True, land=[('vp', 8), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('fame', 2), ('signal', 'saturn'), ('income', None)],
          moons=[dict(name='TITAN', look='titan', deg=20, items=[('vp', 7), ('trace', 'any'), ('trace', 'any')]),
                 dict(name='ENCELADUS', look='enceladus', deg=54, items=[('vp', 12), ('sig', 'yellow'), ('sig', 'blue'), ('sig', 'red')])], c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
-    dict(name='URANUS', kind='smooth', r=82, at=(1420, 1225), ring=-78, slots=True, land=[('vp', 9), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 8), ('card', 3), ('sig', 'black')],
+    dict(name='URANUS', kind='smooth', r=82, at=(1420, 1261), ring=-78, slots=True, land=[('vp', 9), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 8), ('card', 3), ('sig', 'black')],
          moons=[dict(name='TITANIA', look='titania', deg=100, items=[('vp', 25)])], c=['#cdf3f4', '#8fd6dc', '#3f8f9a', '#bfe8ea', '#9fd4d8']),
-    dict(name='NEPTUNE', kind='deep', r=80, at=(1600, 1400), slots=True, land=[('vp', 10), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 7), ('data', 4), ('sig', 'black')],
+    dict(name='NEPTUNE', kind='deep', r=80, at=(1600, 1436), slots=True, land=[('vp', 10), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 7), ('data', 4), ('sig', 'black')],
          moons=[dict(name='TRITON', look='triton', deg=60, items=[('vp', 26)])], c=['#8fb4ff', '#3a64d8', '#13286e', '#6f95f0', '#2a4cb0']),
 ]
 
@@ -615,8 +612,8 @@ for (x, y) in [(14, 14), (w - 14, 14), (14, h - 14), (w - 14, h - 14)]:
 svg('alien_sealed', w, h, b, defs)
 # 자원용 외계인 아이콘 — 64pt 정사각, 선만
 svg('alien_icon', 64, 64, '<g transform="translate(32 32)">' + alien_mark(58) + '</g>')
-# 세로로 긴 테이블 배경 — 1920×3480 (상판·태양계를 위아래로 쌓고 스크롤)
-BW, BH = 1920, 3480
+# 세로로 긴 테이블 배경 — 1920×3600 (상판·태양계를 위아래로 쌓고 스크롤)
+BW, BH = 1920, 3600
 br = random.Random(21)
 d = ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1430"/>'
      '<stop offset=".5" stop-color="#0a0f24"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
