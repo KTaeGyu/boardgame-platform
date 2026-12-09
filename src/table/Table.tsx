@@ -626,6 +626,9 @@ export function Table(p: {
     // stack 그릇 안에서는 맨 위 한 장만 끌린다
     const buried = host && defs.get(host.def)!.layout === 'stack' && siblings.at(-1)?.iid !== inst.iid
     const locked = inst.lockMove ?? def.lock.move
+    // 시스템 메뉴처럼 못 고치는 것(과 그 안의 것)은 끌리지 않는다 — 누르기만
+    const root = state.objects.find((o) => o.iid === rootOf(state.objects, defs, inst.iid))
+    const frozenRoot = !!root && frozen(root)
     const kids = childrenOf(state.objects, inst.iid, defs)
     return (
       <Group
@@ -634,7 +637,7 @@ export function Table(p: {
         x={inst.x}
         y={inst.y}
         rotation={inst.rot}
-        draggable={seen.interactive && !locked && !buried}
+        draggable={seen.interactive && !locked && !buried && !frozenRoot}
         listening={!def.lock.pick}
         onDragStart={onObjDragStart(inst)}
         onDragMove={onObjDragMove(inst)}
