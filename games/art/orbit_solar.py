@@ -1,6 +1,6 @@
 """궤도 탐사(가칭) 태양계 보드 — 고정 원판 하나 + 공전판 셋(3링·2링·1링). 원작 없는 디자인, 점·선·면만.
   python games/art/orbit_solar.py <출력 폴더>  →  npm run asset -- <출력 폴더>/*.svg  →  games/orbit.json 의 해시를 바꾼다
-구역 보드(바깥 도넛) — 두 구역씩 네 조각, 구역마다 별·색·데이터 칸·보상.
+구역 타일(바깥 도넛) — 1/4 도넛 네 장, 장마다 두 구역(별·색·데이터 칸·보상). 순서·자리(45° 단위)는 섞는다 — 시작할 때 무작위(기능은 나중).
 구역 1~8 = 12시 선에서 시계 방향으로 45°씩. 링 1 이 태양 쪽.
 공전판은 그림마다 가운데가 원판 가운데와 같아서, 오브젝트를 제자리에서 45°씩 돌리면 된다(공전은 반시계).
 칸: 없는 칸 = 이빨 나간 곳(투명, 아래 판이 보인다) · 'empty' = 빈칸(판은 있고 그림 없음)."""
@@ -303,7 +303,7 @@ def rewards(items, x):
     return o, x
 
 
-def sector_content(name, col, n, first, after, flip=False):
+def sector_content(name, col, n, first, after):
     """구역 하나 — 원점이 구역 가운데, 위(-y)가 바깥"""
     o = ''
     # 바깥 줄 — 별 + 이름
@@ -314,7 +314,7 @@ def sector_content(name, col, n, first, after, flip=False):
     R = (SR1 + SR2) / 2
     for i in range(n):
         t = (i - (n - 1) / 2) * DSTEP / R
-        x, y = R * math.sin(t), R * (1 - math.cos(t)) * (-1 if flip else 1)
+        x, y = R * math.sin(t), R * (1 - math.cos(t))
         o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" fill-opacity=".6" stroke="%s" stroke-width="2.5"/>' % (
             f(x), f(y), f(MR), STAR[col] if col != 'black' else '#cfd6e6')
     # 안쪽 줄 — 첫 보상 | 이후 보상 · 완료하면 참여한 사람 모두 명성 1
@@ -335,37 +335,34 @@ def sector_content(name, col, n, first, after, flip=False):
 
 
 def sector_board(c, k):
-    """구역 보드 조각 k(0~3)를 원판 좌표로 — 조각 사이는 틈, 조각 안 두 구역 사이는 얇은 선"""
+    """구역 타일 k(0~3) — 1/4 도넛. 늘 12시~3시 자리(구역 1·2)에 그린다. 판 위 자리는 오브젝트 회전(90°·45° 단위)으로 정한다
+    — 그림이 도넛 전체 크기라 가운데가 원판 가운데와 같아서, 제자리 회전 = 태양 둘레를 도는 것.
+    조각 사이는 틈, 조각 안 두 구역 사이는 얇은 선. 어디에 놓일지 모르니 글자는 뒤집지 않는다(바깥이 위)"""
     o = ''
     gap = math.degrees(3 / SR1)   # 조각 사이 틈 ≈ 3pt
-    a0, a1 = 90 * k + gap, 90 * (k + 1) - gap
+    a0, a1 = gap, 90 - gap
     x0, y0 = pt(c, SR2, a0); x1, y1 = pt(c, SR2, a1); x2, y2 = pt(c, SR1, a1); x3, y3 = pt(c, SR1, a0)
     o += '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="#141a2e" stroke="#5d6880" stroke-width="2.5"/>' % (
         f(x0), f(y0), SR2, SR2, f(x1), f(y1), f(x2), f(y2), SR1, SR1, f(x3), f(y3))
-    for s_ in (2 * k + 1, 2 * k + 2):
-        name, col, n, first, after = SECTORS[s_ - 1]
-        a0, a1 = 45 * (s_ - 1), 45 * s_
+    for j in (0, 1):
+        name, col, n, first, after = SECTORS[2 * k + j]
+        a0, a1 = 45 * j, 45 * (j + 1)
         # 별 색 띠 — 바깥 가장자리
-        band = arc(c, SR2 - 9, a0 + (1.2 if s_ % 2 else .3), a1 - (.3 if s_ % 2 else 1.2))
+        band = arc(c, SR2 - 9, a0 + (1.2 if j == 0 else .3), a1 - (.3 if j == 0 else 1.2))
         if col == 'black':   # 검정 — 어두운 판에 묻히지 않게 밝은 테
             o += '<path d="%s" fill="none" stroke="#cfd6e6" stroke-width="11"/>' % band
             o += '<path d="%s" fill="none" stroke="%s" stroke-width="7"/>' % (band, STAR[col])
         else:
             o += '<path d="%s" fill="none" stroke="%s" stroke-width="9" opacity=".9"/>' % (band, STAR[col])
-        if s_ % 2 == 0:
+        if j == 1:
             o += '<path d="%s" stroke="#3a4462" stroke-width="1.5"/>' % radial(c, SR1 + 6, SR2 - 16, a0)
         mid = a0 + 22.5
         x, y = pt(c, (SR1 + SR2) / 2, mid)
-        flip = 90 < mid < 270
-        o += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x), f(y), f(mid + (180 if flip else 0)), sector_content(name, col, n, first, after, flip))
+        o += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x), f(y), f(mid), sector_content(name, col, n, first, after))
     return o
 
 
-SC = SR2 + SPAD   # 구역 보드 그림의 원판 가운데 — 조각마다 그 사분면만 잘라 낸다
+SC = SR2 + SPAD   # 구역 타일 그림 = 도넛 전체 크기(2·SC) — 가운데가 원판 가운데
 for k in range(4):
-    vx = SC if k in (0, 1) else 0
-    vy = 0 if k in (0, 3) else SC
-    open(os.path.join(OUT, 'sector_%d.svg' % (k + 1)), 'w', encoding='utf-8').write(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%d %d %d %d">%s</svg>'
-        % (SC * 2, SC * 2, vx, vy, SC, SC, sector_board(SC, k)))
+    save('sector_%d' % (k + 1), SC * 2, sector_board(SC, k))
 print('ok')

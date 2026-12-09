@@ -91,6 +91,13 @@ describe('시작', () => {
     expect(order(42)).toEqual(order(42))
     expect([7, 8, 9, 10].some((s) => order(s).join() !== order(42).join())).toBe(true)
   })
+  it('spawn.rot 은 가운데를 축으로 돌린다 — 가운데가 x·y 로 놓은 자리 그대로', () => {
+    const g = parse(game1({ size: { w: 100, h: 40 }, spawn: { x: 200, y: 300, rot: 90 } }))
+    const a = spawn(g, 1).objects.find((o) => o.def === 'a')!
+    expect(a.rot).toBe(90)
+    const [x, y] = apply(worldMatrix(spawn(g, 1).objects, a.iid), 50, 20)
+    expect([Math.round(x), Math.round(y)]).toEqual([250, 320])
+  })
 })
 
 describe('손패 · 공개 범위', () => {

@@ -223,7 +223,7 @@ export const ObjectDef = z.strictObject({
     .strictObject({
       x: z.number().optional().describe('왼쪽 위 x pt (on 이면 생략). 화면에 고정한 것(anchor)은 안 쓴다'),
       y: z.number().optional().describe('왼쪽 위 y pt (on 이면 생략). 화면에 고정한 것(anchor)은 안 쓴다'),
-      rot: z.number().default(0).describe('회전(도, 시계방향)'),
+      rot: z.number().default(0).describe('회전(도, 시계방향) — 가운데를 축으로. x·y 는 돌리기 전 왼쪽 위'),
       face: z.int().min(0).default(0).describe('처음 면 (덱의 카드는 뒷면 = 1)'),
       arrange: z
         .enum(['stack', 'row'])

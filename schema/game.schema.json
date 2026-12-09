@@ -702,7 +702,7 @@
             },
             "rot": {
               "default": 0,
-              "description": "회전(도, 시계방향)",
+              "description": "회전(도, 시계방향) — 가운데를 축으로. x·y 는 돌리기 전 왼쪽 위",
               "type": "number"
             },
             "face": {

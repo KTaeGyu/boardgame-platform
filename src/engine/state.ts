@@ -74,14 +74,14 @@ export const ROW_GAP = 12
 /** row 그릇 안쪽 여백 pt */
 export const ROW_PAD = 8
 
-/** 새 배치 하나 */
+/** 새 배치 하나 — x·y 는 돌리기 전 왼쪽 위, spawn.rot 은 가운데를 축으로 돌린다 */
 export function makeInstance(def: ObjectDef, iid: string, x: number, y: number, owner: number | null): Instance {
-  return {
+  const inst: Instance = {
     iid,
     def: def.id,
     x,
     y,
-    rot: def.spawn?.rot ?? 0,
+    rot: 0,
     face: def.spawn?.face ?? 0,
     parent: null,
     props: { ...def.props },
@@ -91,6 +91,8 @@ export function makeInstance(def: ObjectDef, iid: string, x: number, y: number, 
     size: null,
     auto: false,
   }
+  const rot = def.spawn?.rot ?? 0
+  return rot ? turnAboutCenter(inst, def.size, rot) : inst
 }
 
 /** 배치의 크기 — 배치에 따로 정한 크기가 있으면 그것, 아니면 정의의 size */

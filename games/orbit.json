@@ -1395,17 +1395,18 @@
     },
     {
       "id": "sector_1",
-      "name": "구역 보드 1 (케플러-22 · 프록시마 센타우리)",
+      "name": "구역 타일 1 (케플러-22 · 프록시마 센타우리)",
       "classes": [
         "board"
       ],
       "size": {
-        "w": 748,
-        "h": 748
+        "w": 1496,
+        "h": 1496
       },
       "spawn": {
-        "x": 960,
-        "y": 1752
+        "x": 212,
+        "y": 1752,
+        "rot": 0
       },
       "layer": -51,
       "lock": {
@@ -1416,7 +1417,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:eb51038006d4bab3bda826e2770b2a104f7deac187b234cf73aa027182278ec7"
+              "asset": "sha256:066ebb575572a9f3b1493c84d9fc27a6ee4db54b4e5a2ff77feafe84fb247dad"
             }
           ]
         }
@@ -1424,17 +1425,18 @@
     },
     {
       "id": "sector_2",
-      "name": "구역 보드 2 (61 처녀자리 · 베타 픽토리스)",
+      "name": "구역 타일 2 (61 처녀자리 · 베타 픽토리스)",
       "classes": [
         "board"
       ],
       "size": {
-        "w": 748,
-        "h": 748
+        "w": 1496,
+        "h": 1496
       },
       "spawn": {
-        "x": 960,
-        "y": 2500
+        "x": 212,
+        "y": 1752,
+        "rot": 90
       },
       "layer": -51,
       "lock": {
@@ -1445,7 +1447,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:7d6c31e0b5caa056eafb3f6fd1628838f786bc815df17bb46d78cc0df9b57971"
+              "asset": "sha256:28f1d760e43ce6c8b3fd657cdf93a5ea073a4744abc8a197717e863a6907c867"
             }
           ]
         }
@@ -1453,17 +1455,18 @@
     },
     {
       "id": "sector_3",
-      "name": "구역 보드 3 (프로키온 · 베가)",
+      "name": "구역 타일 3 (프로키온 · 베가)",
       "classes": [
         "board"
       ],
       "size": {
-        "w": 748,
-        "h": 748
+        "w": 1496,
+        "h": 1496
       },
       "spawn": {
         "x": 212,
-        "y": 2500
+        "y": 1752,
+        "rot": 180
       },
       "layer": -51,
       "lock": {
@@ -1474,7 +1477,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:ceb2135127756d61bbe078a5f313d540aad2a106dead4b34bf61c308e48bbb26"
+              "asset": "sha256:ae4402b8570979a3b991a3fd567552717c22a98d92acea56936346d1b7670d12"
             }
           ]
         }
@@ -1482,17 +1485,18 @@
     },
     {
       "id": "sector_4",
-      "name": "구역 보드 4 (시리우스 A · 바너드 별)",
+      "name": "구역 타일 4 (시리우스 A · 바너드 별)",
       "classes": [
         "board"
       ],
       "size": {
-        "w": 748,
-        "h": 748
+        "w": 1496,
+        "h": 1496
       },
       "spawn": {
         "x": 212,
-        "y": 1752
+        "y": 1752,
+        "rot": 270
       },
       "layer": -51,
       "lock": {
@@ -1503,7 +1507,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:e78ea4792c2f2271f788d838f39986df6dd81b5b3eb43459eaba0862d0bbb78e"
+              "asset": "sha256:69c49bbe26b2484367a578513fed10b418c7e0ee65b700522cbfdf0d2b2cd75c"
             }
           ]
         }
