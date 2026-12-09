@@ -292,6 +292,45 @@ def gem(color, s, op=1.0):
     o += '<g transform="translate(0 %s)">%s</g>' % (f(-.14 * s), _icon(TRACE_ICON[color], s * .38))
     return o + '</g>'
 
+_ANY = [0]
+
+
+def gem_any(s):
+    """아무 색 외계인 흔적 — 역삼각형을 우상향 대각선 둘로 세 구역(왼쪽부터 빨강·노랑·파랑), 구역마다 작은 표시"""
+    _ANY[0] += 1
+    cid = 'anyc%d' % _ANY[0]
+    tri = [(-s, -.8 * s), (s, -.8 * s), (0, .98 * s)]
+    path = _round_poly(tri, s * .5)
+    k, y0, cs = 2.4, -.15 * s, (-.4 * s, .14 * s)   # 대각선 — (c, y0) 를 지나고 x 가 1 늘 때 y 가 k 줄어든다
+    xl = lambda c, y: c - (y - y0) / k
+    edges = (-9 * s,) + cs + (9 * s,)
+    o = '<clipPath id="%s"><path d="%s"/></clipPath><g clip-path="url(#%s)">' % (cid, path, cid)
+    for i, col in enumerate(('red', 'yellow', 'blue')):
+        a, b_ = edges[i], edges[i + 1]
+        o += '<path d="M%s %s L%s %s L%s %s L%s %s Z" fill="%s"/>' % (
+            f(xl(a, -2 * s)), f(-2 * s), f(xl(b_, -2 * s)), f(-2 * s), f(xl(b_, 2 * s)), f(2 * s), f(xl(a, 2 * s)), f(2 * s), TRACE_COLORS[col][1])
+    for c in cs:
+        o += '<path d="M%s %s L%s %s" stroke="#ffffff" stroke-width="%s"/>' % (f(xl(c, -2 * s)), f(-2 * s), f(xl(c, 2 * s)), f(2 * s), f(s * .07))
+    o += '</g><path d="%s" fill="none" stroke="#3a3f52" stroke-width="%s" stroke-linejoin="round"/>' % (path, f(s * .06))
+    # 구역마다 표시 — 그 구역이 삼각형 안에서 차지하는 곳의 무게중심에
+    def inside(x, y):
+        (x0, y0_), (x1, y1), (x2, y2) = tri
+        d = lambda ax, ay, bx, by, cx_, cy_: (ax - cx_) * (by - cy_) - (bx - cx_) * (ay - cy_)
+        d1, d2, d3 = d(x, y, x0, y0_, x1, y1), d(x, y, x1, y1, x2, y2), d(x, y, x2, y2, x0, y0_)
+        return not ((d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0))
+    acc = [[0, 0, 0] for _ in range(3)]
+    for i in range(41):
+        for j in range(41):
+            x, y = -s + 2 * s * i / 40, -.8 * s + 1.78 * s * j / 40
+            if not inside(x, y): continue
+            band = sum(1 for c in cs if x > xl(c, y))
+            acc[band][0] += x; acc[band][1] += y; acc[band][2] += 1
+    for band, col in enumerate(('red', 'yellow', 'blue')):
+        sx, sy, n = acc[band]
+        o += '<g transform="translate(%s %s)">%s</g>' % (f(sx / n), f(sy / n), _icon(TRACE_ICON[col], s * .17))
+    return o
+
+
 # ── 상판 ────────────────────────────────────────────────────
 defs = COMMON + '''
 <radialGradient id="deep" cx="45%" cy="35%" r="85%"><stop offset="0" stop-color="#18223f"/><stop offset=".6" stop-color="#0c1228"/><stop offset="1" stop-color="#05070f"/></radialGradient>
@@ -392,7 +431,9 @@ PLANETS = [
                 dict(name='EUROPA', look='europa', deg=44, items=[('vp', 7), ('trace', 'yellow'), ('trace', 'yellow')]),
                 dict(name='IO', look='io', deg=8, items=[('vp', 10), ('energy', 4)])],
          c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
-    dict(name='SATURN', kind='ringed', r=46, ring=-16, c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
+    dict(name='SATURN', kind='ringed', r=78, ring=-16, slots=True, land=[('vp', 8), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('fame', 2), ('signal', 'saturn'), ('income', None)],
+         moons=[dict(name='TITAN', look='titan', deg=20, items=[('vp', 7), ('trace', 'any'), ('trace', 'any')]),
+                dict(name='ENCELADUS', look='enceladus', deg=54, items=[('vp', 12), ('sig', 'yellow'), ('sig', 'blue'), ('sig', 'red')])], c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
     dict(name='URANUS', kind='smooth', r=40, ring=-78, c=['#cdf3f4', '#8fd6dc', '#3f8f9a', '#bfe8ea', '#9fd4d8']),
     dict(name='NEPTUNE', kind='deep', r=39, c=['#8fb4ff', '#3a64d8', '#13286e', '#6f95f0', '#2a4cb0']),
 ]
@@ -416,7 +457,7 @@ def planet(k, cx, cy, p):
     if ring is not None:
         ra = ring
         rg = '<g transform="rotate(%s %s %s)">' % (f(ra), f(cx), f(cy))
-        for rr, w_, col, op in (((2.05, 7, c[3], .75), (1.8, 5, c[4], .8), (1.55, 3, c[3], .6)) if kind == 'ringed' else ((1.6, 1.5, c[3], .7), (1.45, 1, c[4], .5))):
+        for rr, w_, col, op in ((((1.62, 7, c[3], .75), (1.46, 5, c[4], .8), (1.3, 3, c[3], .6)) if slots else ((2.05, 7, c[3], .75), (1.8, 5, c[4], .8), (1.55, 3, c[3], .6))) if kind == 'ringed' else ((1.6, 1.5, c[3], .7), (1.45, 1, c[4], .5))):
             rg += '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="%s" stroke-width="%s" opacity="%s"/>' % (f(cx), f(cy), f(r * rr), f(r * rr * .26), col, w_, op)
         rg += '</g>'
         d += '<clipPath id="rb%d"><rect x="%s" y="%s" width="%s" height="%s" transform="rotate(%s %s %s)"/></clipPath>' % (k, f(cx - r * 3), f(cy - r * 3), f(r * 6), f(r * 3), f(ra), f(cx), f(cy))
@@ -511,6 +552,8 @@ MOON_LOOK = {   # 바탕 · 어두운 점 · 밝은 테
     'ganymede': ('#a39d92', '#6b655c', '#d9d3c8'),
     'europa': ('#ebdfc6', '#a8774c', '#fff8ea'),
     'io': ('#e8cf62', '#c46a2a', '#fff1b0'),
+    'titan': ('#d9a24a', '#a8742a', '#f4d08a'),
+    'enceladus': ('#e9eef2', '#9fb4c4', '#ffffff'),
 }
 
 
@@ -555,6 +598,8 @@ def reward_row(items, step=30):
     """보상 한 줄 — 원점 가운데. 개수 숫자가 붙는 것은 왼쪽에 자리를 더 둔다. 셋이면 삼각(위 하나 · 아래 둘)"""
     if len(items) == 3:
         return ''.join(reward_icon(kind, v, dx, dy) for (dx, dy), (kind, v) in zip(((0, -13), (-15, 12), (15, 12)), items))
+    if len(items) == 4:   # 다이아몬드 — 위 · 왼쪽 · 오른쪽 · 아래
+        return ''.join(reward_icon(kind, v, dx, dy) for (dx, dy), (kind, v) in zip(((0, -17), (-17, 0), (17, 0), (0, 17)), items))
     xs, x = [], 0
     for i, (kind, v) in enumerate(items):
         if i:
@@ -605,7 +650,7 @@ def reward_icon(kind, v, x, y):
     if kind == 'vp':
         return vp_mark(x, y, v)
     if kind == 'trace':
-        return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y - 1.5), gem(v, 15))
+        return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y - 1.5), gem_any(15) if v == 'any' else gem(v, 15))
     if kind == 'data':
         return t(data_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v else ''))
     if kind in ('card', 'pick'):
@@ -614,8 +659,10 @@ def reward_icon(kind, v, x, y):
         return t(fame_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v else ''))
     if kind == 'energy':
         return t(energy_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v else ''))
-    if kind == 'signal':
+    if kind == 'signal':   # 어느 행성으로 보내는 신호 — 회색 + 작은 행성
         return t(signal_mark('gray', 12) + (mini_planet(v) if v else ''))
+    if kind == 'sig':      # 색 신호
+        return t(signal_mark(v, 12))
     if kind == 'income':
         return t(income_mark(14))
     return ''
@@ -677,6 +724,11 @@ def mini_planet(name):
     if name == 'mars':   # 붉은 바탕 + 흰 극관
         o = '<circle cx="9" cy="9" r="5" fill="#c0582c" stroke="%s" stroke-width="1"/>' % DARK
         o += '<path d="M6.6 5.6 Q9 4.6 11.4 5.6" stroke="#fff4ee" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="10.2" cy="10" r=".9" fill="#5a2210"/>'
+        return o
+    if name == 'saturn':   # 고리 한 줄
+        o = '<ellipse cx="9" cy="9" rx="8" ry="2.2" fill="none" stroke="%s" stroke-width="2.6" transform="rotate(-16 9 9)"/>' % DARK
+        o += '<circle cx="9" cy="9" r="4.6" fill="#e3cf98" stroke="%s" stroke-width="1"/>' % DARK
+        o += '<ellipse cx="9" cy="9" rx="8" ry="2.2" fill="none" stroke="#c9a866" stroke-width="1.2" transform="rotate(-16 9 9)"/>'
         return o
     if name == 'jupiter':   # 띠 두 줄
         o = '<circle cx="9" cy="9" r="5" fill="#e6c48e" stroke="%s" stroke-width="1"/>' % DARK
