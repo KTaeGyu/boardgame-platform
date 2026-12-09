@@ -243,13 +243,9 @@ defs = COMMON + '''
 '''
 
 b = ''
-# 바깥 금속 틀
-b += plate(4, 4, W - 8, H - 8, 30)
-for (x, y) in [(22, 22), (W - 22, 22), (22, H - 22), (W - 22, H - 22), (W / 2, 14), (W / 2, H - 14)]:
-    b += rivet(x, y, 5)
-# 안쪽 우주 판 (움푹)
-b += '<clipPath id="inner"><rect x="34" y="34" width="%d" height="%d" rx="18"/></clipPath>' % (W - 68, H - 68)
-b += well(34, 34, W - 68, H - 68, 18, 'url(#deep)')
+# 판 — 우주 바탕 + 일반 테두리(금속 틀 없음)
+b += '<clipPath id="inner"><rect x="6" y="6" width="%d" height="%d" rx="22"/></clipPath>' % (W - 12, H - 12)
+b += '<rect x="6" y="6" width="%d" height="%d" rx="22" fill="url(#deep)"/>' % (W - 12, H - 12)
 b += '<g clip-path="url(#inner)">'
 for cx, cy, r, col, op in [(330, 180, 260, '#4b2d8f', .45), (1500, 160, 300, '#1b5e7d', .42), (900, 560, 360, '#2b3f8f', .35),
                            (620, 420, 200, '#7a2a6a', .22), (1220, 470, 220, '#6a3a9a', .25)]:
@@ -263,8 +259,8 @@ for _ in range(3):  # 빛 갈래 있는 밝은 별
     x, y = rnd.uniform(60, W - 60), rnd.uniform(60, 380)
     L = rnd.uniform(7, 13)
     b += '<g transform="translate(%s %s)" opacity=".85"><circle r="1.6" fill="#fff" filter="url(#glow)"/><path d="M%s 0H%s M0 %sV%s" stroke="#fff" stroke-width=".7" opacity=".7"/></g>' % (f(x), f(y), f(-L), f(L), f(-L), f(L))
-b += '<rect x="34" y="34" width="%d" height="%d" fill="#fff" filter="url(#grain)"/>' % (W - 68, H - 68)
 b += '</g>'
+b += '<rect x="6" y="6" width="%d" height="%d" rx="22" fill="none" stroke="%s" stroke-width="2.5"/>' % (W - 12, H - 12, LINE)
 
 # 가운데 — 그리지 않는다. 외계인이 공개되면 CENTER_SPACE 에 카드·카드 더미가 깔린다
 
@@ -280,23 +276,14 @@ for i, (x, y, w, h) in enumerate(ALIEN):
     b += box(px, py, 250, 26, 6)
     b += text(x + w / 2 + 8, py + 18, 'UNKNOWN SIGNAL · ' + tag, 12, '#ffd27a', spacing=4)
     b += '<circle cx="%d" cy="%d" r="3.5" fill="#ff5a4a"/>' % (px + 14, py + 13)
-    # 잇는 줄 — 자리에서 화면으로
+    # 흔적 자리 — 바탕·구분선 없이 우주 위에 바로
     tx, ty, tw, th = TRACE[i]
-    for dx in (-34, 34):
-        xx = x + w / 2 + dx
-        b += box(xx - 6, y + h + 16, 12, ty - (y + h + 16) - 10, 3, sw=1.5)
-    # 흔적 화면 — 테두리 + 화면
-    b += box(tx - 14, ty - 10, tw + 28, th + 20, 14)
-    b += '<rect x="%d" y="%d" width="%d" height="%d" rx="8" fill="#06222c" stroke="%s" stroke-width="1.5"/>' % (tx, ty, tw, th, LINE)
-    b += '<clipPath id="sc%d"><rect x="%d" y="%d" width="%d" height="%d" rx="8"/></clipPath><g clip-path="url(#sc%d)">' % (i, tx, ty, tw, th, i)
-    b += '<rect x="%d" y="%d" width="%d" height="%d" fill="url(#scan)"/>' % (tx, ty, tw, th)
-    b += '</g>'
     # 흔적 자리 셋 — 위: 마커 1개 원(안에 흔적 표시) · 아래: 넘칠 때 마커 3개 놓는 역삼각형(재사용 화살표 테두리)
     for k, col in enumerate(('red', 'yellow', 'blue')):
         hi, mid, lo, edge = TRACE_COLORS[col]
         sx = tx + tw * (k + .5) / 3
         cy1 = ty + 30 + MR
-        b += '<circle cx="%s" cy="%s" r="%s" fill="#041419" filter="url(#inset)"/>' % (f(sx), f(cy1), f(MR))
+        b += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022"/>' % (f(sx), f(cy1), f(MR))
         b += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="2"/>' % (f(sx), f(cy1), f(MR), mid)
         b += '<g transform="translate(%s %s)">%s</g>' % (f(sx), f(cy1 + 2), gem(col, 10.5))
         oy2 = cy1 + MR + 16 + S3_TOP * S3
@@ -305,8 +292,6 @@ for i, (x, y, w, h) in enumerate(ALIEN):
         b += '<g transform="translate(%s %s)" opacity=".9">%s</g>' % (f(sx), f(oy2), recycle_tri(S3, S3 * .5, mid, 3, 7, 9))
         spot_circle('trace_%d_%s' % (i + 1, col), '흔적 %s %d' % (KO[col], i + 1), sx, cy1)
         spot_tri('trace_%d_%s_more' % (i + 1, col), '흔적 %s %d 넘침' % (KO[col], i + 1), sx, oy2, tri)
-    b += text(tx + 12, ty + 18, 'TRACE ' + tag, 10, '#7fe3ff', 'start', 700, 3, .8)
-    b += text(tx + tw - 12, ty + 18, 'RX %s' % ('-12.4dB', '-9.8dB')[i], 10, '#7fe3ff', 'end', 500, 1.5, .6)
 
 PLANETS = [
     # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
