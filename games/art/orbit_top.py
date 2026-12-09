@@ -315,7 +315,7 @@ for i, (x, y, w, h) in enumerate(ALIEN):
 PLANETS = [
     # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
     dict(name='MERCURY', kind='rock', r=64, at=(170, 1720), slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('card', 1), ('signal', 'mercury'), ('signal', 'mercury'), ('income', None)], c=['#c9c4bd', '#8d8780', '#3e3a36']),
-    dict(name='VENUS', kind='veil', r=78, at=(380, 1200), slots=True, land=[('vp', 5), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('vp', 6), ('income', None)], c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
+    dict(name='VENUS', kind='veil', r=78, at=(320, 1460), slots=True, land=[('vp', 5), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('vp', 6), ('income', None)], c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
     dict(name='MARS', kind='rock', r=78, at=(620, 1430), cap=True, slots=True, land=[('vp', 6), ('trace', 'yellow')], land_first=('data', 2), land_second=('data', 1), orbit_first=('vp', 3), orbit=[('pick', 1), ('signal', 'mars'), ('income', None)],
          moons=[dict(name='PHOBOS · DEIMOS', look='phobos', deg=40, items=[('vp', 8), ('income', None), ('income', None)])], c=['#f0a070', '#c0582c', '#5a2210']),
     dict(name='JUPITER', kind='gas', r=125, at=(900, 1250), slots=True, land=[('vp', 7), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('data', 1), ('signal', 'jupiter'), ('income', None)],
@@ -327,7 +327,7 @@ PLANETS = [
     dict(name='SATURN', kind='ringed', r=92, at=(1200, 1430), ring=-16, slots=True, land=[('vp', 8), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('fame', 2), ('signal', 'saturn'), ('income', None)],
          moons=[dict(name='TITAN', look='titan', deg=20, items=[('vp', 7), ('trace', 'any'), ('trace', 'any')]),
                 dict(name='ENCELADUS', look='enceladus', deg=54, items=[('vp', 12), ('sig', 'yellow'), ('sig', 'blue'), ('sig', 'red')])], c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
-    dict(name='URANUS', kind='smooth', r=82, at=(1440, 1210), ring=-78, slots=True, land=[('vp', 9), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 8), ('card', 3), ('sig', 'black')],
+    dict(name='URANUS', kind='smooth', r=82, at=(1550, 1420), ring=-78, slots=True, land=[('vp', 9), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 8), ('card', 3), ('sig', 'black')],
          moons=[dict(name='TITANIA', look='titania', deg=100, items=[('vp', 25)])], c=['#cdf3f4', '#8fd6dc', '#3f8f9a', '#bfe8ea', '#9fd4d8']),
     dict(name='NEPTUNE', kind='deep', r=80, at=(1630, 1720), slots=True, land=[('vp', 10), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 7), ('data', 4), ('sig', 'black')],
          moons=[dict(name='TRITON', look='triton', deg=60, items=[('vp', 26)])], c=['#8fb4ff', '#3a64d8', '#13286e', '#6f95f0', '#2a4cb0']),
@@ -565,7 +565,7 @@ def bonus_icon(kind, n):
     return ''
 
 
-for k, p in enumerate(PLANETS):   # 자리는 행성마다 손으로(at), 비정형 — 수성·해왕성은 태양계 원판 위 왼쪽·오른쪽 빈 곳
+for k, p in enumerate(PLANETS):   # 자리는 행성마다 손으로(at), 비정형 — 수성·해왕성은 태양계 원판 위 왼쪽·오른쪽 빈 곳, 금성은 수성 1시 · 천왕성은 해왕성 11시 반 쪽
     cx, cy = p['at']
     d_, g_ = planet(k, cx, cy, p)
     defs += d_
