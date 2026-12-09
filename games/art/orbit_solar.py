@@ -238,11 +238,11 @@ for _ in range(7):
 g += '<path d="%s" fill="none" stroke="#fff6c8" stroke-width="2" opacity=".8"/>' % arc(c, 66, 250, 340)
 save('solar_base', S, g)
 
-# 공전판 셋 — 위로 갈수록 조금 밝다
+# 공전판 셋 — 위로 갈수록 조금 밝다 · 테두리 색으로 판을 가른다(3링 주황 · 2링 청록 · 1링 보라)
 for name, cells, rings, fill, edge in (
-        ('solar_disc3', DISC3, 3, ('#27375e', '#2b3c66'), '#9aa6bd'),
-        ('solar_disc2', DISC2, 2, ('#364c80', '#3a5287'), '#b4bfd4'),
-        ('solar_disc1', DISC1, 1, ('#4866a6', '#4c6bad'), '#cdd6e8')):
+        ('solar_disc3', DISC3, 3, ('#27375e', '#2b3c66'), '#e8a23a'),
+        ('solar_disc2', DISC2, 2, ('#364c80', '#3a5287'), '#3fc9a8'),
+        ('solar_disc1', DISC1, 1, ('#4866a6', '#4c6bad'), '#b49bff')):
     R = RING[rings]
     size = (R + PAD) * 2
     save(name, size, board(cells, R + PAD, fill, edge))
