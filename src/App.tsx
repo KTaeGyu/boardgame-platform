@@ -14,7 +14,6 @@ import { Room } from './room/Room.tsx'
 export default function App() {
   const session = useSession()
 
-
   if (session === undefined) return <main className="page">불러오는 중…</main>
   if (!session) return <LoginPage />
   if (session.needsConsent)
