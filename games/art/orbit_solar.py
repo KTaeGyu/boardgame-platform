@@ -261,7 +261,6 @@ SECTORS = [   # 구역 1~8 — 이름 · 색 · 데이터 칸 · 첫 보상 · �
     ('SIRIUS A', 'blue', 6, [('trace', 'red')], None),
     ("BARNARD'S STAR", 'red', 5, [('trace', 'red')], [('vp', 3)]),
 ]
-DSTEP = 46   # 데이터 칸 간격
 
 
 def label(x, y, s, size=9, fill='#aeb8d0', anchor='middle'):
@@ -292,13 +291,6 @@ def sector_content(name, col, n, first, after):
     o = ''
     # 바깥 줄 — 이름(색은 바깥 띠가 말한다)
     o += label(0, -51.5, name, 13, '#e6ecf7', 'middle')
-    # 가운데 줄 — 데이터 칸. 호를 따라 놓는다(가운데 반지름)
-    R = (SR1 + SR2) / 2
-    for i in range(n):
-        t = (i - (n - 1) / 2) * DSTEP / R
-        x, y = R * math.sin(t), R * (1 - math.cos(t))
-        o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" fill-opacity=".6" stroke="%s" stroke-width="2.5"/>' % (
-            f(x), f(y), f(MR), STAR[col] if col != 'black' else '#cfd6e6')
     # 안쪽 줄 — 첫 보상 | 이후 보상 · 완료하면 참여한 사람 모두 명성 1
     g, x = '', 0
     if after:
@@ -312,7 +304,21 @@ def sector_content(name, col, n, first, after):
     g += '<path d="M%s -14 V14" stroke="#4a5578" stroke-width="1.5"/>' % f(x + 6); x += 16
     g += '<g transform="translate(%s 0)">%s</g>' % (f(x + 10), people()); x += 26
     g += '<g transform="translate(%s 0)">%s%s</g>' % (f(x + 22), fame_mark(13.5), count_num(-11, 0, 1, 17.5)); x += 38
-    o += '<g transform="translate(%s 52)">%s</g>' % (f(-x / 2), g)
+    # 데이터 칸 — 궤도 길처럼 이어진 고리 하나를 칸막이로 n 칸(12시부터 시계 방향). 고리는 왼쪽, 보상은 오른쪽
+    ring = STAR[col] if col != 'black' else '#cfd6e6'
+    r = max(36, (2 * MR + 6) / (2 * math.sin(math.pi / n)))
+    W1 = 2 * (r + MR)
+    left = -(W1 + 24 + x) / 2
+    cx, cy = left + W1 / 2, 20
+    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#0a1022" stroke-width="%s"/>' % (f(cx), f(cy), f(r), f(2 * MR))
+    for rr in (r - MR, r + MR):
+        o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="2.5"/>' % (f(cx), f(cy), f(rr), ring)
+    for i in range(n):   # 칸막이 — 칸 사이
+        t = 2 * math.pi * (i + .5) / n - math.pi / 2
+        c_, s_ = math.cos(t), math.sin(t)
+        o += '<path d="M%s %s L%s %s" stroke="%s" stroke-width="2" opacity=".8"/>' % (
+            f(cx + (r - MR) * c_), f(cy + (r - MR) * s_), f(cx + (r + MR) * c_), f(cy + (r + MR) * s_), ring)
+    o += '<g transform="translate(%s %s)">%s</g>' % (f(left + W1 + 24), f(cy), g)
     return o
 
 
