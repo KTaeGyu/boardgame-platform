@@ -385,12 +385,12 @@ PLANETS = [
     dict(name='MERCURY', kind='rock', r=78, slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('card', 1), ('signal', 'mercury'), ('signal', 'mercury'), ('income', None)], c=['#c9c4bd', '#8d8780', '#3e3a36']),
     dict(name='VENUS', kind='veil', r=78, slots=True, land=[('vp', 5), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('vp', 6), ('income', None)], c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
     dict(name='MARS', kind='rock', r=78, cap=True, slots=True, land=[('vp', 6), ('trace', 'yellow')], land_first=('data', 2), land_second=('data', 1), orbit_first=('vp', 3), orbit=[('pick', 1), ('signal', 'mars'), ('income', None)],
-         moons=[dict(name='PHOBOS · DEIMOS', look='phobos', at=(0, -234), items=[('vp', 8), ('income', None), ('income', None)])], c=['#f0a070', '#c0582c', '#5a2210']),
+         moons=[dict(name='PHOBOS · DEIMOS', look='phobos', deg=50, items=[('vp', 8), ('income', None), ('income', None)])], c=['#f0a070', '#c0582c', '#5a2210']),
     dict(name='JUPITER', kind='gas', r=78, slots=True, land=[('vp', 7), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('data', 1), ('signal', 'jupiter'), ('income', None)],
-         moons=[dict(name='CALLISTO', look='callisto', at=(-48, 161), items=[('vp', 13), ('data', 4)]),
-                dict(name='GANYMEDE', look='ganymede', at=(48, 161), items=[('vp', 12), ('fame', 5)]),
-                dict(name='EUROPA', look='europa', at=(-48, 266), items=[('vp', 7), ('trace', 'yellow'), ('trace', 'yellow')]),
-                dict(name='IO', look='io', at=(48, 266), items=[('vp', 10), ('energy', 4)])],
+         moons=[dict(name='CALLISTO', look='callisto', deg=155, items=[('vp', 13), ('data', 4)]),
+                dict(name='GANYMEDE', look='ganymede', deg=123, items=[('vp', 12), ('fame', 5)]),
+                dict(name='EUROPA', look='europa', deg=57, items=[('vp', 7), ('trace', 'yellow'), ('trace', 'yellow')]),
+                dict(name='IO', look='io', deg=25, items=[('vp', 10), ('energy', 4)])],
          c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
     dict(name='SATURN', kind='ringed', r=46, ring=-16, c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
     dict(name='URANUS', kind='smooth', r=40, ring=-78, c=['#cdf3f4', '#8fd6dc', '#3f8f9a', '#bfe8ea', '#9fd4d8']),
@@ -498,8 +498,9 @@ def planet(k, cx, cy, p):
         g += land_reward(cx, cy, p['land'])
     if p.get('orbit'):   # 궤도 탐사 공통 보상 — 행성 위 가운데, 꼬리 바깥 원에 반쯤 걸친다
         g += orbit_reward(cx, cy - (r + MR + 16 + MR), p['orbit'])
-    for m in p.get('moons', ()):
-        g += moon(cx + m['at'][0], cy + m['at'][1], m)
+    for m in p.get('moons', ()):   # 위성 — 궤도 원(궤도 길 가운데)의 아래쪽 반을 따라. 각도는 시계 방향(0=오른쪽, 90=아래)
+        a = math.radians(m['deg']); R = r + MR + 16
+        g += moon(cx + R * math.cos(a), cy + R * math.sin(a), m, a)
     return d, g
 
 
@@ -513,7 +514,7 @@ MOON_LOOK = {   # 바탕 · 어두운 점 · 밝은 테
 }
 
 
-def moon(x, y, m):
+def moon(x, y, m, a=math.pi / 2):
     """위성 — 작은 구 + 가운데 마커 자리(노란 원), 자리 안에 보상(보통의 2/3)"""
     base, dark, rim = MOON_LOOK[m['look']]
     pr = random.Random(m['name'])
@@ -522,17 +523,19 @@ def moon(x, y, m):
         o += '<circle cx="%s" cy="%s" r="13" fill="#7d6a5c"/><circle cx="%s" cy="%s" r="2.4" fill="%s"/>' % (f(x + 26), f(y - 18), f(x + 29), f(y - 21), dark)
     o += '<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (f(x), f(y), MOON_R, base)
     for _ in range(7):
-        a = pr.uniform(0, 2 * math.pi); dd = pr.uniform(MOON_R * .3, MOON_R * .85)
+        t = pr.uniform(0, 2 * math.pi); dd = pr.uniform(MOON_R * .3, MOON_R * .85)
         if m['look'] == 'europa':   # 얼음 줄무늬
             o += '<path d="M%s %s l%s %s" stroke="%s" stroke-width="1.2" opacity=".7" stroke-linecap="round"/>' % (
-                f(x + dd * math.cos(a)), f(y + dd * math.sin(a)), f(pr.uniform(-9, 9)), f(pr.uniform(-5, 5)), dark)
+                f(x + dd * math.cos(t)), f(y + dd * math.sin(t)), f(pr.uniform(-9, 9)), f(pr.uniform(-5, 5)), dark)
         else:
-            o += '<circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".8"/>' % (f(x + dd * math.cos(a)), f(y + dd * math.sin(a)), f(pr.uniform(1.6, 3.4)), dark)
+            o += '<circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".8"/>' % (f(x + dd * math.cos(t)), f(y + dd * math.sin(t)), f(pr.uniform(1.6, 3.4)), dark)
     o += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="1.6" opacity=".8"/>' % (
         f(x - MOON_R * .94), f(y + MOON_R * .3), MOON_R, MOON_R, f(x + MOON_R * .3), f(y - MOON_R * .94), rim)
     o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" fill-opacity=".45" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), f(MR), SLOT)
     o += '<g transform="translate(%s %s) scale(.667)">%s</g>' % (f(x), f(y), reward_row(m['items']))
-    o += text(x, y + MOON_R + 13, m['name'], 8, '#9fb4e0', 'middle', 700, 2, .7)
+    lx, ly = x + (MOON_R + 11) * math.cos(a), y + (MOON_R + 11) * math.sin(a)   # 이름 — 위성 바깥쪽(행성 반대편)
+    side = 'start' if math.cos(a) > .5 else 'end' if math.cos(a) < -.5 else 'middle'   # 옆을 보면 바깥으로 붙여 쓴다
+    o += text(lx, ly + 3, m['name'], 8, '#9fb4e0', side, 700, 2, .7)
     return o
 
 
@@ -749,9 +752,9 @@ def bonus_icon(kind, n):
     return ''
 
 
-ROW_Y = (LY + 344, LY + 164)   # 지그재그 — 첫 행성(수성)이 아래, 다음이 위 …
+ROW_Y = (LY + 362, LY + 164)   # 지그재그 — 첫 행성(수성)이 아래, 다음이 위 …
 for k, p in enumerate(PLANETS):
-    cx = 230 + k * 223
+    cx = 200 + k * 233
     cy = ROW_Y[k % 2]
     d_, g_ = planet(k, cx, cy, p)
     defs += d_
