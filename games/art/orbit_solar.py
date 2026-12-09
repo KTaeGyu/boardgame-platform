@@ -1,6 +1,6 @@
 """궤도 탐사(가칭) 태양계 보드 — 고정 원판 하나 + 공전판 셋(3링·2링·1링). 원작 없는 디자인, 점·선·면만.
   python games/art/orbit_solar.py <출력 폴더>  →  npm run asset -- <출력 폴더>/*.svg  →  games/orbit.json 의 해시를 바꾼다
-구역 타일(바깥 도넛) — 1/4 도넛 네 장, 장마다 두 구역(별·색·데이터 칸·보상). 순서·자리(45° 단위)는 섞는다 — 시작할 때 무작위(기능은 나중).
+점수 트랙(1~100, 맨 바깥 고리) · 구역 타일(바깥 도넛) — 1/4 도넛 네 장, 장마다 두 구역(별·색·데이터 칸·보상). 순서·자리(45° 단위)는 섞는다 — 시작할 때 무작위(기능은 나중).
 구역 1~8 = 12시 선에서 시계 방향으로 45°씩. 링 1 이 태양 쪽.
 공전판은 그림마다 가운데가 원판 가운데와 같아서, 오브젝트를 제자리에서 45°씩 돌리면 된다(공전은 반시계).
 칸: 없는 칸 = 이빨 나간 곳(투명, 아래 판이 보인다) · 'empty' = 빈칸(판은 있고 그림 없음)."""
@@ -365,4 +365,32 @@ def sector_board(c, k):
 SC = SR2 + SPAD   # 구역 타일 그림 = 도넛 전체 크기(2·SC) — 가운데가 원판 가운데
 for k in range(4):
     save('sector_%d' % (k + 1), SC * 2, sector_board(SC, k))
+
+
+# ── 점수 트랙 — 구역 타일 바깥 고리. 1~100, 12시 바로 오른쪽이 1 · 시계 방향 ──────────
+TR1, TR2 = 752, 830
+TPAD = 8
+
+
+def score_track(c):
+    o = '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#5d6880" stroke-width="%s"/>' % (f(c), f(c), f((TR1 + TR2) / 2), TR2 - TR1 + 4)
+    for n in range(1, 101):
+        a0, a1 = 3.6 * (n - 1), 3.6 * n
+        x0, y0 = pt(c, TR2, a0); x1, y1 = pt(c, TR2, a1); x2, y2 = pt(c, TR1, a1); x3, y3 = pt(c, TR1, a0)
+        fill = '#3a4670' if n % 10 == 0 else '#252e4c' if n % 5 == 0 else '#171d33'
+        o += '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="%s" stroke="#5d6880" stroke-width="1.4"/>' % (
+            f(x0), f(y0), TR2, TR2, f(x1), f(y1), f(x2), f(y2), TR1, TR1, f(x3), f(y3), fill)
+        mid = a0 + 1.8
+        x, y = pt(c, TR2 - 15, mid)
+        rot = mid + (180 if 90 < mid < 270 else 0)   # 판은 돌지 않으니 아래쪽 숫자는 뒤집어 바로 읽히게
+        big = n % 10 == 0
+        o += '<text x="0" y="%s" transform="translate(%s %s) rotate(%s)" font-family="Bahnschrift, Arial, sans-serif" font-size="%s" font-weight="%s" fill="%s" text-anchor="middle">%d</text>' % (
+            f(4.5 if not big else 5), f(x), f(y), f(rot), 15 if big else 12, 800 if big else 700, '#ffd27a' if big else '#c9d3e8', n)
+    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#9aa6bd" stroke-width="2"/>' % (f(c), f(c), TR2)
+    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#9aa6bd" stroke-width="2"/>' % (f(c), f(c), TR1)
+    return o
+
+
+TC = TR2 + TPAD
+save('score_track', TC * 2, score_track(TC))
 print('ok')

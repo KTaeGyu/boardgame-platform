@@ -615,8 +615,8 @@ for (x, y) in [(14, 14), (w - 14, 14), (14, h - 14), (w - 14, h - 14)]:
 svg('alien_sealed', w, h, b, defs)
 # 자원용 외계인 아이콘 — 64pt 정사각, 선만
 svg('alien_icon', 64, 64, '<g transform="translate(32 32)">' + alien_mark(58) + '</g>')
-# 세로로 긴 테이블 배경 — 1920×3360 (상판·태양계를 위아래로 쌓고 스크롤)
-BW, BH = 1920, 3360
+# 세로로 긴 테이블 배경 — 1920×3480 (상판·태양계를 위아래로 쌓고 스크롤)
+BW, BH = 1920, 3480
 br = random.Random(21)
 d = ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1430"/>'
      '<stop offset=".5" stop-color="#0a0f24"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
