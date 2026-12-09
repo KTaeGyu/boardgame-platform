@@ -127,7 +127,7 @@ export function SearchDrawer(p: {
 
 const VOLUME = 'bgp:volume'
 
-/** Esc 메뉴 — 볼륨 · 게임 불러오기 · 방 나가기 · 로그아웃 · 단축키 변경 */
+/** Esc 메뉴 — 볼륨 · 단축키 변경 · 방 나가기 · 로그아웃. 게임 불러오기는 화면 위 시스템 메뉴에서만(start: 'load') */
 export function GameMenu(p: {
   games: Game[]
   keys: KeyMap
@@ -177,7 +177,6 @@ export function GameMenu(p: {
                 }}
               />
             </label>
-            <button onClick={() => setTab('load')}>게임 불러오기</button>
             <button onClick={() => setTab('keys')}>단축키 변경</button>
             <button className="ghost" onClick={p.onLeave}>
               방 나가기
@@ -199,8 +198,8 @@ export function GameMenu(p: {
                 {g.name}
               </button>
             ))}
-            <button className="ghost" onClick={() => setTab('main')}>
-              ← 뒤로
+            <button className="ghost" onClick={p.onClose}>
+              닫기 (Esc)
             </button>
           </>
         )}

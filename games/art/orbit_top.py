@@ -552,7 +552,9 @@ COUNTED = ('data', 'card', 'pick', 'fame', 'energy')
 
 
 def reward_row(items, step=30):
-    """보상 한 줄 — 원점 가운데. 개수 숫자가 붙는 것은 왼쪽에 자리를 더 둔다"""
+    """보상 한 줄 — 원점 가운데. 개수 숫자가 붙는 것은 왼쪽에 자리를 더 둔다. 셋이면 삼각(위 하나 · 아래 둘)"""
+    if len(items) == 3:
+        return ''.join(reward_icon(kind, v, dx, dy) for (dx, dy), (kind, v) in zip(((0, -13), (-15, 12), (15, 12)), items))
     xs, x = [], 0
     for i, (kind, v) in enumerate(items):
         if i:
@@ -605,13 +607,13 @@ def reward_icon(kind, v, x, y):
     if kind == 'trace':
         return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y - 1.5), gem(v, 17))
     if kind == 'data':
-        return t(data_mark(13.5) + (count_num(-14, 0, v, 15) if v > 1 else ''))
+        return t(data_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v > 1 else ''))
     if kind in ('card', 'pick'):
-        return t(card_mark(14, kind == 'card') + (count_num(-14, 0, v, 15) if v else ''))
+        return t(card_mark(14, kind == 'card') + (count_num(CNT_X, 0, v, CNT_S) if v else ''))
     if kind == 'fame':
-        return t(fame_mark(13.5) + (count_num(-14, 0, v, 15) if v > 1 else ''))
+        return t(fame_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v > 1 else ''))
     if kind == 'energy':
-        return t(energy_mark(13.5) + (count_num(-14, 0, v, 15) if v > 1 else ''))
+        return t(energy_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v > 1 else ''))
     if kind == 'signal':
         return t(signal_mark('gray', 12) + (mini_planet(v) if v else ''))
     if kind == 'income':
@@ -745,6 +747,9 @@ def data_mark(s):
     return o
 
 
+CNT_X, CNT_S = -11, 17.5   # 개수 숫자 — 마름모(반대각선 13.5~14) 왼쪽 끝에 절반 넘게 겹친다
+
+
 def count_num(x, y, n, size=11):
     """개수 — 바탕 없이 테두리 두른 숫자 (x, y 는 숫자 가운데)"""
     return text(x, y + size * .36, str(n), size, '#ffffff', 'middle', 800, 0).replace(
@@ -755,7 +760,7 @@ def bonus_icon(kind, n):
     """첫 칸 원(반지름 MR) 안에 들어가는 보너스 표시 — 원점 중심. 개수는 마크 왼쪽(9시) 숫자"""
     if kind == 'data':
         if n == 1: return data_mark(12)
-        return '<g transform="translate(3 0)">%s</g>' % data_mark(13.5) + count_num(-11, 0, n, 15)   # 숫자가 마크 왼쪽 끝에 살짝 겹친다
+        return '<g transform="translate(3 0)">%s</g>' % data_mark(13.5) + count_num(CNT_X + 3, 0, n, CNT_S)   # 숫자가 마크 왼쪽 끝에 겹친다
     if kind == 'vp':     # 점수 — 착륙 보상과 같은 표시
         return vp_mark(0, 0, n)
     return ''
