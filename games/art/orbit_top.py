@@ -385,12 +385,12 @@ PLANETS = [
     dict(name='MERCURY', kind='rock', r=78, slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('card', 1), ('signal', 'mercury'), ('signal', 'mercury'), ('income', None)], c=['#c9c4bd', '#8d8780', '#3e3a36']),
     dict(name='VENUS', kind='veil', r=78, slots=True, land=[('vp', 5), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('vp', 6), ('income', None)], c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
     dict(name='MARS', kind='rock', r=78, cap=True, slots=True, land=[('vp', 6), ('trace', 'yellow')], land_first=('data', 2), land_second=('data', 1), orbit_first=('vp', 3), orbit=[('pick', 1), ('signal', 'mars'), ('income', None)],
-         moons=[dict(name='PHOBOS · DEIMOS', look='phobos', deg=50, items=[('vp', 8), ('income', None), ('income', None)])], c=['#f0a070', '#c0582c', '#5a2210']),
+         moons=[dict(name='PHOBOS · DEIMOS', look='phobos', deg=40, items=[('vp', 8), ('income', None), ('income', None)])], c=['#f0a070', '#c0582c', '#5a2210']),
     dict(name='JUPITER', kind='gas', r=78, slots=True, land=[('vp', 7), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('data', 1), ('signal', 'jupiter'), ('income', None)],
-         moons=[dict(name='CALLISTO', look='callisto', deg=155, items=[('vp', 13), ('data', 4)]),
-                dict(name='GANYMEDE', look='ganymede', deg=123, items=[('vp', 12), ('fame', 5)]),
-                dict(name='EUROPA', look='europa', deg=57, items=[('vp', 7), ('trace', 'yellow'), ('trace', 'yellow')]),
-                dict(name='IO', look='io', deg=25, items=[('vp', 10), ('energy', 4)])],
+         moons=[dict(name='CALLISTO', look='callisto', deg=15, items=[('vp', 13), ('data', 4)]),
+                dict(name='GANYMEDE', look='ganymede', deg=45, items=[('vp', 12), ('fame', 5)]),
+                dict(name='EUROPA', look='europa', deg=75, items=[('vp', 7), ('trace', 'yellow'), ('trace', 'yellow')]),
+                dict(name='IO', look='io', deg=105, items=[('vp', 10), ('energy', 4)])],
          c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
     dict(name='SATURN', kind='ringed', r=46, ring=-16, c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
     dict(name='URANUS', kind='smooth', r=40, ring=-78, c=['#cdf3f4', '#8fd6dc', '#3f8f9a', '#bfe8ea', '#9fd4d8']),
@@ -493,7 +493,7 @@ def planet(k, cx, cy, p):
         g += '<g clip-path="url(#rf%d)">%s</g>' % (k, rg)
     if slots:
         # 궤도 탐사 구역(행성 바깥) · 착륙 구역(행성 안) — 같은 모양: 첫 칸 원 + 두 줄 꼬리
-        g += orbit_slot(cx, cy, r + MR + 16, bonus=p.get('orbit_first')) + orbit_slot(cx, cy, r - MR - 10, under=True, bonus=p.get('land_first'), bonus2=p.get('land_second'))
+        g += orbit_slot(cx, cy, r + MR + 16, start=240, sweep=120, bonus=p.get('orbit_first')) + orbit_slot(cx, cy, r - MR - 10, under=True, bonus=p.get('land_first'), bonus2=p.get('land_second'))
     if p.get('land'):
         g += land_reward(cx, cy, p['land'])
     if p.get('orbit'):   # 궤도 탐사 공통 보상 — 행성 위 가운데, 꼬리 바깥 원에 반쯤 걸친다
@@ -533,10 +533,17 @@ def moon(x, y, m, a=math.pi / 2):
         f(x - MOON_R * .94), f(y + MOON_R * .3), MOON_R, MOON_R, f(x + MOON_R * .3), f(y - MOON_R * .94), rim)
     o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" fill-opacity=".45" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), f(MR), SLOT)
     o += '<g transform="translate(%s %s) scale(.667)">%s</g>' % (f(x), f(y), reward_row(m['items']))
-    lx, ly = x + (MOON_R + 11) * math.cos(a), y + (MOON_R + 11) * math.sin(a)   # 이름 — 위성 바깥쪽(행성 반대편)
-    side = 'start' if math.cos(a) > .5 else 'end' if math.cos(a) < -.5 else 'middle'   # 옆을 보면 바깥으로 붙여 쓴다
-    o += text(lx, ly + 3, m['name'], 8, '#9fb4e0', side, 700, 2, .7)
+    o += name_tag(x, y, MOON_R, m['name'], 8, 2, right=True)
     return o
+
+
+def name_tag(x, y, r, name, size, spacing, right=False):
+    """이름표 — 반투명 검은 띠 위 글자. 원(반지름 r)의 왼쪽 아래(right 면 오른쪽 아래)에 살짝 걸친다"""
+    w = len(name) * (size * .64 + spacing) + 12; h = size + 8
+    ex, ey = x + r * .707 * (1 if right else -1), y + r * .707
+    mx = ex + (w / 2 - 14) * (1 if right else -1); my = ey + h * .3
+    o = '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#000000" fill-opacity=".55"/>' % (f(mx - w / 2), f(my - h / 2), f(w), f(h), f(h / 2))
+    return o + text(mx + spacing / 2, my + size * .36, name, size, '#c9d3e8', 'middle', 700, spacing, .9)
 
 
 COUNTED = ('data', 'card', 'pick', 'fame', 'energy')
@@ -759,7 +766,7 @@ for k, p in enumerate(PLANETS):
     d_, g_ = planet(k, cx, cy, p)
     defs += d_
     b += g_
-    b += text(cx, cy + (p['r'] + 26 if p.get('slots') else p['r'] * 1.3 + 26), p['name'], 10, '#9fb4e0', 'middle', 700, 3, .7)
+    b += name_tag(cx, cy, p['r'], p['name'], 10, 3)
 
 svg('top_board', W, H, b, defs)
 
