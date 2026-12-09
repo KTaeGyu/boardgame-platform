@@ -558,7 +558,7 @@ def reward_row(items, step=30):
     xs, x = [], 0
     for i, (kind, v) in enumerate(items):
         if i:
-            x += step + (10 if kind in COUNTED and v and v > 1 else 0)
+            x += step + (10 if kind in COUNTED and v else 0)
         xs.append(x)
     mid = (xs[0] + xs[-1]) / 2
     return ''.join(reward_icon(kind, v, xx - mid, 0) for xx, (kind, v) in zip(xs, items))
@@ -605,15 +605,15 @@ def reward_icon(kind, v, x, y):
     if kind == 'vp':
         return vp_mark(x, y, v)
     if kind == 'trace':
-        return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y - 1.5), gem(v, 17))
+        return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y - 1.5), gem(v, 15))
     if kind == 'data':
-        return t(data_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v > 1 else ''))
+        return t(data_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v else ''))
     if kind in ('card', 'pick'):
         return t(card_mark(14, kind == 'card') + (count_num(CNT_X, 0, v, CNT_S) if v else ''))
     if kind == 'fame':
-        return t(fame_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v > 1 else ''))
+        return t(fame_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v else ''))
     if kind == 'energy':
-        return t(energy_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v > 1 else ''))
+        return t(energy_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v else ''))
     if kind == 'signal':
         return t(signal_mark('gray', 12) + (mini_planet(v) if v else ''))
     if kind == 'income':
@@ -759,7 +759,6 @@ def count_num(x, y, n, size=11):
 def bonus_icon(kind, n):
     """첫 칸 원(반지름 MR) 안에 들어가는 보너스 표시 — 원점 중심. 개수는 마크 왼쪽(9시) 숫자"""
     if kind == 'data':
-        if n == 1: return data_mark(12)
         return '<g transform="translate(3 0)">%s</g>' % data_mark(13.5) + count_num(CNT_X + 3, 0, n, CNT_S)   # 숫자가 마크 왼쪽 끝에 겹친다
     if kind == 'vp':     # 점수 — 착륙 보상과 같은 표시
         return vp_mark(0, 0, n)
