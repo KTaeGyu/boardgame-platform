@@ -383,9 +383,15 @@ b += text(86, LY + 16, 'SURVEY BELT', 10, '#7fe3ff', 'start', 700, 5, .55)
 PLANETS = [
     # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
     dict(name='MERCURY', kind='rock', r=78, slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('card', 1), ('signal', 'mercury'), ('signal', 'mercury'), ('income', None)], c=['#c9c4bd', '#8d8780', '#3e3a36']),
-    dict(name='VENUS', kind='veil', r=36, c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
-    dict(name='MARS', kind='rock', r=30, cap=True, c=['#f0a070', '#c0582c', '#5a2210']),
-    dict(name='JUPITER', kind='gas', r=62, c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
+    dict(name='VENUS', kind='veil', r=78, slots=True, land=[('vp', 5), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('vp', 6), ('income', None)], c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
+    dict(name='MARS', kind='rock', r=78, cap=True, slots=True, land=[('vp', 6), ('trace', 'yellow')], land_first=('data', 2), land_second=('data', 1), orbit_first=('vp', 3), orbit=[('pick', 1), ('signal', 'mars'), ('income', None)],
+         moons=[dict(name='PHOBOS · DEIMOS', look='phobos', at=(0, -234), items=[('vp', 8), ('income', None), ('income', None)])], c=['#f0a070', '#c0582c', '#5a2210']),
+    dict(name='JUPITER', kind='gas', r=78, slots=True, land=[('vp', 7), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('data', 1), ('signal', 'jupiter'), ('income', None)],
+         moons=[dict(name='CALLISTO', look='callisto', at=(-48, 161), items=[('vp', 13), ('data', 4)]),
+                dict(name='GANYMEDE', look='ganymede', at=(48, 161), items=[('vp', 12), ('fame', 5)]),
+                dict(name='EUROPA', look='europa', at=(-48, 266), items=[('vp', 7), ('trace', 'yellow'), ('trace', 'yellow')]),
+                dict(name='IO', look='io', at=(48, 266), items=[('vp', 10), ('energy', 4)])],
+         c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
     dict(name='SATURN', kind='ringed', r=46, ring=-16, c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
     dict(name='URANUS', kind='smooth', r=40, ring=-78, c=['#cdf3f4', '#8fd6dc', '#3f8f9a', '#bfe8ea', '#9fd4d8']),
     dict(name='NEPTUNE', kind='deep', r=39, c=['#8fb4ff', '#3a64d8', '#13286e', '#6f95f0', '#2a4cb0']),
@@ -487,12 +493,61 @@ def planet(k, cx, cy, p):
         g += '<g clip-path="url(#rf%d)">%s</g>' % (k, rg)
     if slots:
         # 궤도 탐사 구역(행성 바깥) · 착륙 구역(행성 안) — 같은 모양: 첫 칸 원 + 두 줄 꼬리
-        g += orbit_slot(cx, cy, r + MR + 16, bonus=p.get('orbit_first')) + orbit_slot(cx, cy, r - MR - 10, under=True, bonus=p.get('land_first'))
+        g += orbit_slot(cx, cy, r + MR + 16, bonus=p.get('orbit_first')) + orbit_slot(cx, cy, r - MR - 10, under=True, bonus=p.get('land_first'), bonus2=p.get('land_second'))
     if p.get('land'):
         g += land_reward(cx, cy, p['land'])
     if p.get('orbit'):   # 궤도 탐사 공통 보상 — 행성 위 가운데, 꼬리 바깥 원에 반쯤 걸친다
         g += orbit_reward(cx, cy - (r + MR + 16 + MR), p['orbit'])
+    for m in p.get('moons', ()):
+        g += moon(cx + m['at'][0], cy + m['at'][1], m)
     return d, g
+
+
+MOON_R = 26   # 위성 크기 — 가운데 마커 자리(MR) 둘레로 조금 남는다
+MOON_LOOK = {   # 바탕 · 어두운 점 · 밝은 테
+    'phobos': ('#9a8576', '#5e4c40', '#c9b4a2'),
+    'callisto': ('#6f6a63', '#3e3a36', '#d8d2c8'),
+    'ganymede': ('#a39d92', '#6b655c', '#d9d3c8'),
+    'europa': ('#ebdfc6', '#a8774c', '#fff8ea'),
+    'io': ('#e8cf62', '#c46a2a', '#fff1b0'),
+}
+
+
+def moon(x, y, m):
+    """위성 — 작은 구 + 가운데 마커 자리(노란 원), 자리 안에 보상(보통의 2/3)"""
+    base, dark, rim = MOON_LOOK[m['look']]
+    pr = random.Random(m['name'])
+    o = ''
+    if m['look'] == 'phobos':   # 포보스·데이모스 — 위성 하나로 친다. 뒤에 작은 데이모스
+        o += '<circle cx="%s" cy="%s" r="13" fill="#7d6a5c"/><circle cx="%s" cy="%s" r="2.4" fill="%s"/>' % (f(x + 26), f(y - 18), f(x + 29), f(y - 21), dark)
+    o += '<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (f(x), f(y), MOON_R, base)
+    for _ in range(7):
+        a = pr.uniform(0, 2 * math.pi); dd = pr.uniform(MOON_R * .3, MOON_R * .85)
+        if m['look'] == 'europa':   # 얼음 줄무늬
+            o += '<path d="M%s %s l%s %s" stroke="%s" stroke-width="1.2" opacity=".7" stroke-linecap="round"/>' % (
+                f(x + dd * math.cos(a)), f(y + dd * math.sin(a)), f(pr.uniform(-9, 9)), f(pr.uniform(-5, 5)), dark)
+        else:
+            o += '<circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".8"/>' % (f(x + dd * math.cos(a)), f(y + dd * math.sin(a)), f(pr.uniform(1.6, 3.4)), dark)
+    o += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="1.6" opacity=".8"/>' % (
+        f(x - MOON_R * .94), f(y + MOON_R * .3), MOON_R, MOON_R, f(x + MOON_R * .3), f(y - MOON_R * .94), rim)
+    o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" fill-opacity=".45" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), f(MR), SLOT)
+    o += '<g transform="translate(%s %s) scale(.667)">%s</g>' % (f(x), f(y), reward_row(m['items']))
+    o += text(x, y + MOON_R + 13, m['name'], 8, '#9fb4e0', 'middle', 700, 2, .7)
+    return o
+
+
+COUNTED = ('data', 'card', 'pick', 'fame', 'energy')
+
+
+def reward_row(items, step=30):
+    """보상 한 줄 — 원점 가운데. 개수 숫자가 붙는 것은 왼쪽에 자리를 더 둔다"""
+    xs, x = [], 0
+    for i, (kind, v) in enumerate(items):
+        if i:
+            x += step + (10 if kind in COUNTED and v and v > 1 else 0)
+        xs.append(x)
+    mid = (xs[0] + xs[-1]) / 2
+    return ''.join(reward_icon(kind, v, xx - mid, 0) for xx, (kind, v) in zip(xs, items))
 
 
 RW = 38   # 착륙 보상 한 칸 간격
@@ -539,10 +594,14 @@ def reward_icon(kind, v, x, y):
         return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y - 1.5), gem(v, 17))
     if kind == 'data':
         return t(data_mark(13.5) + (count_num(-14, 0, v, 15) if v > 1 else ''))
-    if kind == 'card':
-        return t(card_mark(14) + (count_num(-14, 0, v, 15) if v else ''))
+    if kind in ('card', 'pick'):
+        return t(card_mark(14, kind == 'card') + (count_num(-14, 0, v, 15) if v else ''))
+    if kind == 'fame':
+        return t(fame_mark(13.5) + (count_num(-14, 0, v, 15) if v > 1 else ''))
+    if kind == 'energy':
+        return t(energy_mark(13.5) + (count_num(-14, 0, v, 15) if v > 1 else ''))
     if kind == 'signal':
-        return t(signal_mark('gray' if v else 'gray', 12) + (mini_planet(v) if v else ''))
+        return t(signal_mark('gray', 12) + (mini_planet(v) if v else ''))
     if kind == 'income':
         return t(income_mark(14))
     return ''
@@ -551,13 +610,37 @@ def reward_icon(kind, v, x, y):
 DARK = '#1e2233'
 
 
-def card_mark(s):
-    """랜덤 카드 — 검은 마름모 안 카드 한 장, 카드에 물음표"""
+def card_mark(s, random_=True):
+    """카드 — 검은 마름모 안 카드 한 장. 랜덤 카드는 카드에 물음표, 선택 카드는 빈 카드"""
     o = '<path d="M0 %s L%s 0 L0 %s L%s 0 Z" fill="#16171f" stroke="#ffffff" stroke-opacity=".25" stroke-width=".8"/>' % (f(-s), f(s), f(s), f(-s))
     w, h = s * .62, s * .86
     o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#f4f6fa" transform="rotate(-8)"/>' % (f(-w / 2), f(-h / 2), f(w), f(h), f(s * .08))
-    o += '<text x="0" y="%s" text-anchor="middle" font-family="Bahnschrift, sans-serif" font-size="%s" font-weight="800" fill="#16171f" transform="rotate(-8)">?</text>' % (f(s * .24), f(s * .66))
+    if random_:
+        o += '<text x="0" y="%s" text-anchor="middle" font-family="Bahnschrift, sans-serif" font-size="%s" font-weight="800" fill="#16171f" transform="rotate(-8)">?</text>' % (f(s * .24), f(s * .66))
     return o
+
+
+def diamond(s, fill):
+    return '<path d="M0 %s L%s 0 L0 %s L%s 0 Z" fill="%s"/>' % (f(-s), f(s), f(s), f(-s), fill)
+
+
+def fame_mark(s):
+    """명성 — 주황 마름모 안 흰 마이크"""
+    o = diamond(s, '#af543f')
+    w = s * .3
+    o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#ffffff"/>' % (f(-w / 2), f(-s * .5), f(w), f(s * .56), f(w / 2))
+    o += '<path d="M%s %s A%s %s 0 0 0 %s %s" fill="none" stroke="#ffffff" stroke-width="%s" stroke-linecap="round"/>' % (
+        f(-s * .26), f(-s * .08), f(s * .26), f(s * .26), f(s * .26), f(-s * .08), f(s * .08))
+    o += '<path d="M0 %sV%s M%s %sH%s" stroke="#ffffff" stroke-width="%s" stroke-linecap="round"/>' % (
+        f(s * .18), f(s * .38), f(-s * .16), f(s * .4), f(s * .16), f(s * .08))
+    return o
+
+
+def energy_mark(s):
+    """에너지 — 초록 마름모 안 흰 번개"""
+    pts = [(.1, -.58), (-.26, .06), (-.02, .06), (-.12, .58), (.26, -.1), (.02, -.1)]
+    return diamond(s, '#9baa40') + '<path d="M%s Z" fill="#ffffff" stroke="#ffffff" stroke-width="%s" stroke-linejoin="round"/>' % (
+        ' L'.join('%s %s' % (f(a * s), f(b * s)) for a, b in pts), f(s * .04))
 
 
 SIGNAL = {'gray': '#8e95a3', 'red': '#d9534f', 'blue': '#4a7fd6', 'yellow': '#e9ad36', 'black': '#1c1c22'}
@@ -576,6 +659,14 @@ def mini_planet(name):
     if name == 'mercury':
         o = '<circle cx="9" cy="9" r="5" fill="#a8a29a" stroke="%s" stroke-width="1"/>' % DARK
         o += '<circle cx="7.6" cy="8" r="1.1" fill="#5e5952"/><circle cx="10.4" cy="10.6" r=".8" fill="#5e5952"/>'
+        return o
+    if name == 'mars':   # 붉은 바탕 + 흰 극관
+        o = '<circle cx="9" cy="9" r="5" fill="#c0582c" stroke="%s" stroke-width="1"/>' % DARK
+        o += '<path d="M6.6 5.6 Q9 4.6 11.4 5.6" stroke="#fff4ee" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="10.2" cy="10" r=".9" fill="#5a2210"/>'
+        return o
+    if name == 'jupiter':   # 띠 두 줄
+        o = '<circle cx="9" cy="9" r="5" fill="#e6c48e" stroke="%s" stroke-width="1"/>' % DARK
+        o += '<path d="M4.6 7.6H13.4 M4.4 10.6H13.6" stroke="#a5642c" stroke-width="1.1"/>'
         return o
     return ''
 
@@ -598,7 +689,7 @@ def income_mark(s):
 SLOT = '#ffd27a'   # 궤도·착륙 자리(원·꼬리) 색 — 노랑
 
 
-def orbit_slot(cx, cy, R, start=180, sweep=185, under=False, bonus=None):
+def orbit_slot(cx, cy, R, start=180, sweep=185, under=False, bonus=None, bonus2=None):
     """궤도 자리 — 첫 칸(선점 보너스 자리, 마커 원) + 그 원에서 시계 방향으로 도는 두 줄 꼬리.
     두 줄 사이가 두 번째 이후 탐사선이 끝없이 들어오는 길이다 — 끝은 옅어지며 열려 있다"""
     half = MR                          # 길 너비의 절반 = 마커 반지름 — 첫 칸 원이 길 머리에 딱 맞는다
@@ -620,6 +711,11 @@ def orbit_slot(cx, cy, R, start=180, sweep=185, under=False, bonus=None):
     o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" fill-opacity=".45" stroke="%s" stroke-width="2.5"/>' % (f(sx), f(sy), f(MR), SLOT)
     if bonus:   # 선점 보너스 — 첫 칸 원 안에
         o += '<g transform="translate(%s %s)">%s</g>' % (f(sx), f(sy), bonus_icon(*bonus))
+    if bonus2:   # 두 번째 탐사선 보너스 — 첫 칸 바로 다음, 길 위에 같은 원
+        a2 = a0 + (2 * MR + 5) / R
+        sx, sy = cx + R * math.cos(a2), cy + R * math.sin(a2)
+        o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" fill-opacity=".45" stroke="%s" stroke-width="2.5"/>' % (f(sx), f(sy), f(MR), SLOT)
+        o += '<g transform="translate(%s %s)">%s</g>' % (f(sx), f(sy), bonus_icon(*bonus2))
     return o
 
 
@@ -653,7 +749,7 @@ def bonus_icon(kind, n):
     return ''
 
 
-ROW_Y = (LY + 330, LY + 150)   # 지그재그 — 첫 행성(수성)이 아래, 다음이 위 …
+ROW_Y = (LY + 344, LY + 164)   # 지그재그 — 첫 행성(수성)이 아래, 다음이 위 …
 for k, p in enumerate(PLANETS):
     cx = 230 + k * 223
     cy = ROW_Y[k % 2]
