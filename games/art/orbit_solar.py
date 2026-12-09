@@ -274,17 +274,6 @@ def label(x, y, s, size=9, fill='#aeb8d0', anchor='middle'):
             'fill="%s" text-anchor="%s">%s</text>' % (f(x), f(y), f(size), fill, anchor, s))
 
 
-def star(col, r=11):
-    c = STAR[col]
-    o = '<circle r="%s" fill="%s" opacity=".25"/>' % (f(r * 1.6), c if col != 'black' else '#cfd6e6')
-    for k in range(4):   # 빛줄기 넷
-        a = math.radians(45 * k)
-        o += '<path d="M%s %s L%s %s" stroke="%s" stroke-width="1.6" stroke-linecap="round"/>' % (
-            f(-r * 1.9 * math.cos(a)), f(-r * 1.9 * math.sin(a)), f(r * 1.9 * math.cos(a)), f(r * 1.9 * math.sin(a)), c if col != 'black' else '#cfd6e6')
-    o += '<circle r="%s" fill="%s"%s/>' % (f(r), c, ' stroke="#cfd6e6" stroke-width="1.6"' if col == 'black' else '')
-    return o
-
-
 def people(s=1):
     """참여한 사람 모두 — 머리·어깨 둘"""
     o = ''
@@ -306,10 +295,8 @@ def rewards(items, x):
 def sector_content(name, col, n, first, after):
     """구역 하나 — 원점이 구역 가운데, 위(-y)가 바깥"""
     o = ''
-    # 바깥 줄 — 별 + 이름
-    w = len(name) * 9.6
-    o += '<g transform="translate(%s -56)">%s</g>' % (f(-w / 2 - 22), star(col))
-    o += label(-w / 2, -51.5, name, 13, '#e6ecf7', 'start')
+    # 바깥 줄 — 이름(색은 바깥 띠가 말한다)
+    o += label(0, -51.5, name, 13, '#e6ecf7', 'middle')
     # 가운데 줄 — 데이터 칸. 호를 따라 놓는다(가운데 반지름)
     R = (SR1 + SR2) / 2
     for i in range(n):

@@ -13,14 +13,14 @@ OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 W = 1800
 SOLAR_R = 830                       # 태양계(orbit_solar)의 맨 바깥 — 점수 트랙 반지름
-SOLAR = (W / 2, 2180)   # 태양계 가운데(상판 좌표) — 행성 아래, 상판 틀 안(한 판). orbit.json 의 태양계 오브젝트 가운데 = 상판 spawn + SOLAR
+SOLAR = (W / 2, 2270)   # 태양계 가운데(상판 좌표) — 행성 아래, 상판 틀 안(한 판). orbit.json 의 태양계 오브젝트 가운데 = 상판 spawn + SOLAR
 H = int(SOLAR[1] + SOLAR_R + 72)
 rnd = random.Random(7)
 
 # 가운데 비워 둔 공간 — 카드(120×168) 더미 넷(위2·아래2) + 지름 54 토큰이 놓일 만큼. UI 없음
 CENTER_SPACE = (736, 72, 328, 640)   # x, y, w, h (상판 좌표)
-ALIEN = [(220, 60, 420, 700), (1160, 60, 420, 700)]   # 세로로 길게 — 외계인별 특징이 들어갈 자리
-TRACE = [(175, 780, 510, 236), (1115, 780, 510, 236)]
+ALIEN = [(160, 110, 420, 700), (1220, 110, 420, 700)]   # 세로로 길게 — 외계인별 특징이 들어갈 자리
+TRACE = [(115, 830, 510, 236), (1175, 830, 510, 236)]
 
 
 def flat(defs, body):
@@ -314,22 +314,22 @@ for i, (x, y, w, h) in enumerate(ALIEN):
 
 PLANETS = [
     # 태양계 일곱 — 크기는 순서만 맞춘 줄인 비율. 그림은 직접 그린 것
-    dict(name='MERCURY', kind='rock', r=64, at=(170, 1500), slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('card', 1), ('signal', 'mercury'), ('signal', 'mercury'), ('income', None)], c=['#c9c4bd', '#8d8780', '#3e3a36']),
-    dict(name='VENUS', kind='veil', r=78, at=(320, 1240), slots=True, land=[('vp', 5), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('vp', 6), ('income', None)], c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
-    dict(name='MARS', kind='rock', r=78, at=(620, 1210), cap=True, slots=True, land=[('vp', 6), ('trace', 'yellow')], land_first=('data', 2), land_second=('data', 1), orbit_first=('vp', 3), orbit=[('pick', 1), ('signal', 'mars'), ('income', None)],
+    dict(name='MERCURY', kind='rock', r=64, at=(170, 1590), slots=True, land=[('vp', 12), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('card', 1), ('signal', 'mercury'), ('signal', 'mercury'), ('income', None)], c=['#c9c4bd', '#8d8780', '#3e3a36']),
+    dict(name='VENUS', kind='veil', r=78, at=(320, 1330), slots=True, land=[('vp', 5), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('vp', 6), ('income', None)], c=['#fbeac0', '#e2c27e', '#8a6a34', '#f6e2b0', '#d8b46a']),
+    dict(name='MARS', kind='rock', r=78, at=(620, 1300), cap=True, slots=True, land=[('vp', 6), ('trace', 'yellow')], land_first=('data', 2), land_second=('data', 1), orbit_first=('vp', 3), orbit=[('pick', 1), ('signal', 'mars'), ('income', None)],
          moons=[dict(name='PHOBOS · DEIMOS', look='phobos', deg=40, items=[('vp', 8), ('income', None), ('income', None)])], c=['#f0a070', '#c0582c', '#5a2210']),
-    dict(name='JUPITER', kind='gas', r=125, at=(900, 1030), slots=True, land=[('vp', 7), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('data', 1), ('signal', 'jupiter'), ('income', None)],
+    dict(name='JUPITER', kind='gas', r=125, at=(900, 1120), slots=True, land=[('vp', 7), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('data', 1), ('signal', 'jupiter'), ('income', None)],
          moons=[dict(name='CALLISTO', look='callisto', deg=116, items=[('vp', 13), ('data', 4)]),
                 dict(name='GANYMEDE', look='ganymede', deg=80, items=[('vp', 12), ('fame', 5)]),
                 dict(name='EUROPA', look='europa', deg=44, items=[('vp', 7), ('trace', 'yellow'), ('trace', 'yellow')]),
                 dict(name='IO', look='io', deg=8, items=[('vp', 10), ('energy', 4)])],
          c=['#f3dcae', '#d39a5c', '#8a4d22', '#f6e7c8', '#b7743c']),
-    dict(name='SATURN', kind='ringed', r=92, at=(1200, 1210), ring=-16, slots=True, land=[('vp', 8), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('fame', 2), ('signal', 'saturn'), ('income', None)],
+    dict(name='SATURN', kind='ringed', r=92, at=(1200, 1300), ring=-16, slots=True, land=[('vp', 8), ('trace', 'yellow')], land_first=('data', 2), orbit_first=('vp', 3), orbit=[('fame', 2), ('signal', 'saturn'), ('income', None)],
          moons=[dict(name='TITAN', look='titan', deg=20, items=[('vp', 7), ('trace', 'any'), ('trace', 'any')]),
                 dict(name='ENCELADUS', look='enceladus', deg=54, items=[('vp', 12), ('sig', 'yellow'), ('sig', 'blue'), ('sig', 'red')])], c=['#f0e6c4', '#c9a866', '#6d5628', '#e8d9a8', '#a8874a']),
-    dict(name='URANUS', kind='smooth', r=82, at=(1550, 1200), ring=-78, slots=True, land=[('vp', 9), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 8), ('card', 3), ('sig', 'black')],
+    dict(name='URANUS', kind='smooth', r=82, at=(1550, 1290), ring=-78, slots=True, land=[('vp', 9), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 8), ('card', 3), ('sig', 'black')],
          moons=[dict(name='TITANIA', look='titania', deg=100, items=[('vp', 25)])], c=['#cdf3f4', '#8fd6dc', '#3f8f9a', '#bfe8ea', '#9fd4d8']),
-    dict(name='NEPTUNE', kind='deep', r=80, at=(1630, 1500), slots=True, land=[('vp', 10), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 7), ('data', 4), ('sig', 'black')],
+    dict(name='NEPTUNE', kind='deep', r=80, at=(1630, 1590), slots=True, land=[('vp', 10), ('trace', 'yellow')], land_first=('data', 3), orbit_first=('vp', 3), orbit=[('vp', 7), ('data', 4), ('sig', 'black')],
          moons=[dict(name='TRITON', look='triton', deg=60, items=[('vp', 26)])], c=['#8fb4ff', '#3a64d8', '#13286e', '#6f95f0', '#2a4cb0']),
 ]
 
@@ -611,8 +611,8 @@ for (x, y) in [(14, 14), (w - 14, 14), (14, h - 14), (w - 14, h - 14)]:
 svg('alien_sealed', w, h, b, defs)
 # 자원용 외계인 아이콘 — 64pt 정사각, 선만
 svg('alien_icon', 64, 64, '<g transform="translate(32 32)">' + alien_mark(58) + '</g>')
-# 세로로 긴 테이블 배경 — 1920×3280 (상판·태양계를 위아래로 쌓고 스크롤)
-BW, BH = 1920, 3280
+# 세로로 긴 테이블 배경 — 1920×3370 (상판·태양계를 위아래로 쌓고 스크롤)
+BW, BH = 1920, 3370
 br = random.Random(21)
 d = ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1430"/>'
      '<stop offset=".5" stop-color="#0a0f24"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
