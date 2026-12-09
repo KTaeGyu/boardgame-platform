@@ -1,7 +1,8 @@
 """궤도 탐사(가칭) 상판 그림 — 상판 · 봉인 덮개 · 외계인 마크 · 흔적 토큰 셋 · 마커 · 세로로 긴 배경.
 빛은 왼쪽 위 하나. 원작 없는 디자인. 크기 pt, 파일 픽셀은 2배.
   python games/art/orbit_top.py <출력 폴더>  →  npm run asset -- <출력 폴더>/*.svg  →  games/orbit.json 의 해시를 바꾼다
-자리 좌표(ALIEN · TRACE)를 바꾸면 orbit.json 의 자리 오브젝트 spawn 도 (상판 spawn + 좌표)로 맞춘다."""
+마커 자리(궤도·착륙 첫 칸, 위성, 흔적 칸)는 이 스크립트가 orbit.json 에 직접 다시 쓴다(write_spots, classes 'spot').
+외계인 자리(ALIEN)는 아직 손으로 — 바꾸면 orbit.json 의 alien_slot spawn 도 (상판 spawn + 좌표)로 맞춘다."""
 import math, os, random, re as _re, sys
 
 OUT = sys.argv[1]
@@ -331,6 +332,55 @@ def gem_any(s):
     return o
 
 
+# ── 자리 오브젝트 — 그림과 같은 좌표에서 나온다 ───────────────────
+# 판은 그림 한 장, 마커가 놓이는 곳은 그 위의 투명한 자리 오브젝트. 그림을 다시 찍을 때 자리도 함께 다시 쓴다(write_spots)
+# — 좌표를 손으로 옮기다 어긋나는 일이 없게. 자리 id 는 이 스크립트가 만든 것만 classes 에 'spot' 을 단다.
+KO = {'red': '빨강', 'yellow': '노랑', 'blue': '파랑', 'mercury': '수성', 'venus': '금성', 'mars': '화성', 'jupiter': '목성',
+      'saturn': '토성', 'uranus': '천왕성', 'neptune': '해왕성', 'phobos': '포보스·데이모스', 'callisto': '칼리스토', 'ganymede': '가니메데',
+      'europa': '유로파', 'io': '이오', 'titan': '타이탄', 'enceladus': '엔셀라두스', 'titania': '티타니아', 'triton': '트리톤'}
+SPOTS = []
+
+
+def spot_circle(id_, name, x, y):
+    """마커 하나 놓는 원 자리 (상판 좌표 x, y 가운데)"""
+    SPOTS.append(dict(id=id_, name=name, at=(x - MR, y - MR), size=(2 * MR, 2 * MR), max=1, layout='stack',
+                      draw=dict(shape='ellipse', fill='#00000001')))
+
+
+def spot_tri(id_, name, x, y, tri):
+    """넘침 역삼각형 — 마커 셋"""
+    xs = [p[0] for p in tri]; ys = [p[1] for p in tri]
+    x0, y0 = min(xs), min(ys)
+    SPOTS.append(dict(id=id_, name=name, at=(x + x0, y + y0), size=(max(xs) - x0, max(ys) - y0), max=3, layout='free',
+                      draw=dict(shape='polygon', fill='#00000001', points=[round(v, 1) for px, py in tri for v in (px - x0, py - y0)])))
+
+
+def write_spots():
+    """games/orbit.json 의 자리(classes 에 spot)를 지금 그림의 좌표로 다시 쓴다 — 상판 spawn 만큼 민다"""
+    import json
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'orbit.json')
+    with open(path, encoding='utf-8') as fp:
+        game = json.load(fp)
+    objs = game['objects']
+    board = next(o for o in objs if o['id'] == 'top_board')
+    bx, by = board['spawn']['x'], board['spawn']['y']
+    keep = [o for o in objs if 'spot' not in o.get('classes', [])]
+    at = next(i for i, o in enumerate(keep) if o['id'] == 'top_board') + 1
+    while at < len(keep) and keep[at]['id'].startswith('alien_slot'):
+        at += 1
+    made = [{
+        'id': s['id'], 'name': s['name'], 'classes': ['spot'],
+        'size': {'w': round(s['size'][0], 1), 'h': round(s['size'][1], 1)},
+        'spawn': {'x': round(bx + s['at'][0], 1), 'y': round(by + s['at'][1], 1)},
+        'layer': 0, 'lock': {'move': True}, 'accepts': ['marker'], 'max': s['max'], 'layout': s['layout'],
+        'faces': [{'draw': [s['draw']]}],
+    } for s in SPOTS]
+    game['objects'] = keep[:at] + made + keep[at:]
+    with open(path, 'w', encoding='utf-8', newline='\n') as fp:
+        json.dump(game, fp, ensure_ascii=False, indent=2)
+        fp.write('\n')
+
+
 # ── 상판 ────────────────────────────────────────────────────
 defs = COMMON + '''
 <radialGradient id="deep" cx="45%" cy="35%" r="85%"><stop offset="0" stop-color="#18223f"/><stop offset=".6" stop-color="#0c1228"/><stop offset="1" stop-color="#05070f"/></radialGradient>
@@ -410,6 +460,8 @@ for i, (x, y, w, h) in enumerate(ALIEN):
         tri = [(-S3, -S3_TOP * S3), (S3, -S3_TOP * S3), (0, S3_BOT * S3)]
         b += '<path transform="translate(%s %s)" d="%s" fill="%s" fill-opacity=".28"/>' % (f(sx), f(oy2), _round_poly(tri, S3 * .5), mid)
         b += '<g transform="translate(%s %s)" opacity=".9">%s</g>' % (f(sx), f(oy2), recycle_tri(S3, S3 * .5, mid, 3, 7, 9))
+        spot_circle('trace_%d_%s' % (i + 1, col), '흔적 %s %d' % (KO[col], i + 1), sx, cy1)
+        spot_tri('trace_%d_%s_more' % (i + 1, col), '흔적 %s %d 넘침' % (KO[col], i + 1), sx, oy2, tri)
     b += text(tx + 12, ty + 18, 'TRACE ' + tag, 10, '#7fe3ff', 'start', 700, 3, .8)
     b += text(tx + tw - 12, ty + 18, 'RX %s' % ('-12.4dB', '-9.8dB')[i], 10, '#7fe3ff', 'end', 500, 1.5, .6)
 
@@ -536,6 +588,13 @@ def planet(k, cx, cy, p):
         g += '<g clip-path="url(#rf%d)">%s</g>' % (k, rg)
     if slots:
         # 궤도 탐사 구역(행성 바깥) · 착륙 구역(행성 안) — 같은 모양: 첫 칸 원 + 두 줄 꼬리
+        pid = p['name'].lower()
+        R1, R2 = r + MR + 16, r - MR - 10
+        spot_circle('orbit_%s' % pid, '%s 궤도 첫 칸' % KO[pid], cx + R1 * math.cos(math.radians(210)), cy + R1 * math.sin(math.radians(210)))
+        spot_circle('land_%s' % pid, '%s 착륙 첫 칸' % KO[pid], cx - R2, cy)
+        if p.get('land_second'):
+            a2 = math.pi + (2 * MR + 5) / R2
+            spot_circle('land_%s_2' % pid, '%s 착륙 둘째 칸' % KO[pid], cx + R2 * math.cos(a2), cy + R2 * math.sin(a2))
         g += orbit_slot(cx, cy, r + MR + 16, start=210, sweep=120, bonus=p.get('orbit_first')) + orbit_slot(cx, cy, r - MR - 10, under=True, bonus=p.get('land_first'), bonus2=p.get('land_second'))
     if p.get('land'):
         g += land_reward(cx, cy, p['land'])
@@ -544,6 +603,8 @@ def planet(k, cx, cy, p):
     for m in p.get('moons', ()):   # 위성 — 궤도 원(궤도 길 가운데)의 아래쪽 반을 따라. 각도는 시계 방향(0=오른쪽, 90=아래)
         a = math.radians(m['deg']); R = r + MR + 16
         g += moon(cx + R * math.cos(a), cy + R * math.sin(a), m, a)
+        mid_ = m['look']
+        spot_circle('moon_%s' % mid_, '위성 %s' % KO[mid_], cx + R * math.cos(a), cy + R * math.sin(a))
     return d, g
 
 
@@ -720,6 +781,8 @@ SIGNAL = {'gray': '#8e95a3', 'red': '#d9534f', 'blue': '#4a7fd6', 'yellow': '#e9
 def signal_mark(color, r):
     """신호 — 색 원 안 흰 세로줄 셋(가운데가 길다)"""
     o = '<circle r="%s" fill="%s"/>' % (f(r), SIGNAL[color])
+    if color == 'black':   # 어두운 판 위에서 묻히지 않게 밝은 테
+        o = '<circle r="%s" fill="%s" stroke="#cfd6e6" stroke-width="%s"/>' % (f(r - r * .05), SIGNAL[color], f(r * .1))
     for dx, hh in ((-.4, .28), (0, .46), (.4, .28)):
         o += '<path d="M%s %sV%s" stroke="#ffffff" stroke-width="%s" stroke-linecap="round"/>' % (f(dx * r), f(-hh * r), f(hh * r), f(r * .24))
     return o
@@ -835,6 +898,7 @@ for k, p in enumerate(PLANETS):   # 자리는 행성마다 손으로(at) — 크
     b += name_tag(cx, cy, p['r'], p['name'], 10, 3)
 
 svg('top_board', W, H, b, defs)
+write_spots()
 
 # ── 외계인 덮개 — 금속 셔터 ──────────────────────────────────
 w, h = 420, 700

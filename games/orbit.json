@@ -59,7 +59,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:41dd62a6431e6a2f387caf74b8a9b51757639103d02053d281265fc831fcf94e"
+              "asset": "sha256:b3d28ce4d3bf46b084186c41f6bac09b34a00c55a49940b9f1c83d7035e2e15a"
             }
           ]
         }
@@ -122,25 +122,33 @@
       ]
     },
     {
-      "id": "trace_1",
-      "name": "흔적 구역 1",
+      "id": "trace_1_red",
+      "name": "흔적 빨강 1",
+      "classes": [
+        "spot"
+      ],
       "size": {
-        "w": 510,
-        "h": 236
+        "w": 36,
+        "h": 36
       },
       "spawn": {
-        "x": 235,
-        "y": 840
+        "x": 302.0,
+        "y": 870
       },
       "layer": 0,
       "lock": {
         "move": true
       },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
       "faces": [
         {
           "draw": [
             {
-              "shape": "rect",
+              "shape": "ellipse",
               "fill": "#00000001"
             }
           ]
@@ -148,25 +156,1237 @@
       ]
     },
     {
-      "id": "trace_2",
-      "name": "흔적 구역 2",
+      "id": "trace_1_red_more",
+      "name": "흔적 빨강 1 넘침",
+      "classes": [
+        "spot"
+      ],
       "size": {
-        "w": 510,
-        "h": 236
+        "w": 152,
+        "h": 133.8
       },
       "spawn": {
-        "x": 1175,
-        "y": 840
+        "x": 244.0,
+        "y": 922.0
       },
       "layer": 0,
       "lock": {
         "move": true
       },
+      "accepts": [
+        "marker"
+      ],
+      "max": 3,
+      "layout": "free",
       "faces": [
         {
           "draw": [
             {
-              "shape": "rect",
+              "shape": "polygon",
+              "fill": "#00000001",
+              "points": [
+                0,
+                0.0,
+                152,
+                0.0,
+                76,
+                133.8
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_1_yellow",
+      "name": "흔적 노랑 1",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 472.0,
+        "y": 870
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_1_yellow_more",
+      "name": "흔적 노랑 1 넘침",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 152,
+        "h": 133.8
+      },
+      "spawn": {
+        "x": 414.0,
+        "y": 922.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 3,
+      "layout": "free",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "polygon",
+              "fill": "#00000001",
+              "points": [
+                0,
+                0.0,
+                152,
+                0.0,
+                76,
+                133.8
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_1_blue",
+      "name": "흔적 파랑 1",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 642.0,
+        "y": 870
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_1_blue_more",
+      "name": "흔적 파랑 1 넘침",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 152,
+        "h": 133.8
+      },
+      "spawn": {
+        "x": 584.0,
+        "y": 922.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 3,
+      "layout": "free",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "polygon",
+              "fill": "#00000001",
+              "points": [
+                0,
+                0.0,
+                152,
+                0.0,
+                76,
+                133.8
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_2_red",
+      "name": "흔적 빨강 2",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1242.0,
+        "y": 870
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_2_red_more",
+      "name": "흔적 빨강 2 넘침",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 152,
+        "h": 133.8
+      },
+      "spawn": {
+        "x": 1184.0,
+        "y": 922.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 3,
+      "layout": "free",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "polygon",
+              "fill": "#00000001",
+              "points": [
+                0,
+                0.0,
+                152,
+                0.0,
+                76,
+                133.8
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_2_yellow",
+      "name": "흔적 노랑 2",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1412.0,
+        "y": 870
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_2_yellow_more",
+      "name": "흔적 노랑 2 넘침",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 152,
+        "h": 133.8
+      },
+      "spawn": {
+        "x": 1354.0,
+        "y": 922.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 3,
+      "layout": "free",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "polygon",
+              "fill": "#00000001",
+              "points": [
+                0,
+                0.0,
+                152,
+                0.0,
+                76,
+                133.8
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_2_blue",
+      "name": "흔적 파랑 2",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1582.0,
+        "y": 870
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace_2_blue_more",
+      "name": "흔적 파랑 2 넘침",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 152,
+        "h": 133.8
+      },
+      "spawn": {
+        "x": 1524.0,
+        "y": 922.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 3,
+      "layout": "free",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "polygon",
+              "fill": "#00000001",
+              "points": [
+                0,
+                0.0,
+                152,
+                0.0,
+                76,
+                133.8
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orbit_mercury",
+      "name": "수성 궤도 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 132.1,
+        "y": 1413.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land_mercury",
+      "name": "수성 착륙 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 181,
+        "y": 1462
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orbit_venus",
+      "name": "금성 궤도 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 335.0,
+        "y": 1206.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land_venus",
+      "name": "금성 착륙 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 382,
+        "y": 1262
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orbit_mars",
+      "name": "화성 궤도 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 555.0,
+        "y": 1396.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land_mars",
+      "name": "화성 착륙 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 602,
+        "y": 1452
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land_mars_2",
+      "name": "화성 착륙 둘째 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 617.9,
+        "y": 1415.4
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon_phobos",
+      "name": "위성 포보스·데이모스",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 737.8,
+        "y": 1524.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orbit_jupiter",
+      "name": "목성 궤도 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 796.0,
+        "y": 1215.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land_jupiter",
+      "name": "목성 착륙 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 840,
+        "y": 1282
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon_callisto",
+      "name": "위성 칼리스토",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 853.3,
+        "y": 1402.4
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon_ganymede",
+      "name": "위성 가니메데",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 935.3,
+        "y": 1414.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon_europa",
+      "name": "위성 유로파",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1008.4,
+        "y": 1375.1
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon_io",
+      "name": "위성 이오",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1044.7,
+        "y": 1300.6
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orbit_saturn",
+      "name": "토성 궤도 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1092.9,
+        "y": 1379.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land_saturn",
+      "name": "토성 착륙 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1138,
+        "y": 1442
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon_titan",
+      "name": "위성 타이탄",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1320.4,
+        "y": 1485.1
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon_enceladus",
+      "name": "위성 엔셀라두스",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1276.1,
+        "y": 1543.9
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orbit_uranus",
+      "name": "천왕성 궤도 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1361.5,
+        "y": 1209.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land_uranus",
+      "name": "천왕성 착륙 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1408,
+        "y": 1267
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon_titania",
+      "name": "위성 티타니아",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1441.9,
+        "y": 1381.2
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orbit_neptune",
+      "name": "해왕성 궤도 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1543.3,
+        "y": 1385.0
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land_neptune",
+      "name": "해왕성 착륙 첫 칸",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1590,
+        "y": 1442
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon_triton",
+      "name": "위성 트리톤",
+      "classes": [
+        "spot"
+      ],
+      "size": {
+        "w": 36,
+        "h": 36
+      },
+      "spawn": {
+        "x": 1699.0,
+        "y": 1540.7
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "accepts": [
+        "marker"
+      ],
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "ellipse",
               "fill": "#00000001"
             }
           ]
