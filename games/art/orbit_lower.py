@@ -1,10 +1,11 @@
 """궤도 탐사(가칭) 하판 그림 — 상판 아래. 왼쪽부터 기술 개발 · 공전 · 명성(0~10).
   python games/art/orbit_lower.py <출력 폴더>  →  npm run asset -- <출력 폴더>/*.svg  →  games/orbit.json 의 해시를 바꾼다
-기술 개발: 위 줄 빨강 4 · 주황 4, 아래 줄 파랑 4(빨강 아래). 칸은 기술 타일 더미가 놓일 자리(빈 틀).
+기술 개발: 위 줄 빨강 4 · 주황 4, 아래 줄 파랑 4(빨강 아래). 칸은 기술 타일 더미(종마다 4장)가 놓일 자리(빈 틀).
+  칸 위 가장자리에 걸친 작은 칸 = 2점 타일 자리 — 처음 그 기술을 개발한 사람이 기술과 함께 가져간다.
 공전: 1·2·3링 칸 셋을 삼각형으로 — 공전 토큰이 반시계 방향으로 돈다(1 → 2 → 3 → 1). 공전판도 반시계로 돈다. 칸 색은 공전판 테두리 색.
 명성: 0(아래) ~ 10(위) 세로 칸. 점·선·면만."""
 import math, os, sys
-from orbit_marks import MR, f, fame_mark
+from orbit_marks import MR, f, fame_mark, vp_mark
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
@@ -35,12 +36,16 @@ def tech_row(x, y, col):
         s += '<rect x="%s" y="%s" width="%s" height="%s" rx="12" fill="%s" stroke="%s" stroke-width="2.5"/>' % (f(xx), f(y), TW, TH, bg, edge)
         s += '<rect x="%s" y="%s" width="%s" height="%s" rx="8" fill="none" stroke="%s" stroke-width="1.2" stroke-dasharray="5 4" opacity=".55"/>' % (
             f(xx + 10), f(y + 10), TW - 20, TH - 20, edge)
+        # 2점 타일 자리 — 더미 위(칸 위 가장자리에 걸침)
+        cx = xx + TW / 2
+        s += '<rect x="%s" y="%s" width="46" height="46" rx="9" fill="#0a1022" stroke="%s" stroke-width="2"/>' % (f(cx - 23), f(y - 23), edge)
+        s += vp_mark(cx, y, 2, 13)
     return s
 
 
 RW = 4 * TW + 3 * TG               # 한 색 줄 폭
 o += tech_row(X0, ROW[0], 'red') + tech_row(X0 + RW + 32, ROW[0], 'orange') + tech_row(X0, ROW[1], 'blue')
-o += label(X0 + 4, ROW[0] - 22, 'TECH', 14, anchor='start', spacing=4)
+o += label(X0 + 4, ROW[0] - 40, 'TECH', 14, anchor='start', spacing=4)
 
 # ── 공전 — 1·2·3링 칸 셋이 삼각형, 반시계 방향 화살표 ───────────────
 OX = X0 + 2 * RW + 32 + 210        # 삼각형 가운데
@@ -85,7 +90,7 @@ for n in (1, 2, 3):
     o += '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y), ring_icon(n, CR - 8))
     lx, ly = P(OR + CR + 22, ANG[n])   # 링 번호 — 칸 바깥(토큰이 가리지 않게)
     o += label(lx, ly + 6, '%d' % n, 18, RINGC[n], spacing=0)
-o += label(OX, ROW[0] - 22, 'ORBIT', 14, spacing=4)
+o += label(OX, ROW[0] - 40, 'ORBIT', 14, spacing=4)
 
 # ── 명성 0~10 — 세로, 0 이 아래 ─────────────────────────────
 FX, FW = W - 44 - 120, 120
@@ -93,10 +98,11 @@ CH = 38
 FY1 = H - 36                        # 0 칸 아래
 for v in range(11):
     y = FY1 - (v + 1) * CH
-    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="%s" stroke="%s" stroke-width="1.4"/>' % (
-        FX, f(y), FW, CH, '#2b3354' if v % 5 else '#3a4670', LINE)
-    o += label(FX + 24, y + CH / 2 + 6, '%d' % v, 16, '#ffd27a' if v % 5 == 0 else '#c9d3e8', spacing=0)
-    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#6b7590" stroke-width="1.2" stroke-dasharray="3 3"/>' % (f(FX + 80), f(y + CH / 2), f(CH / 2 - 3))
+    # 바탕은 반투명 흰색(6 은 더 불투명) · 숫자는 명성 마크 바탕색
+    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff" fill-opacity="%s" stroke="%s" stroke-width="1.4"/>' % (
+        FX, f(y), FW, CH, .5 if v == 6 else .16, LINE)
+    o += label(FX + 24, y + CH / 2 + 6, '%d' % v, 16, '#af543f', spacing=0)
+    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="3 3"/>' % (f(FX + 80), f(y + CH / 2), f(CH / 2 - 3))
 o += '<g transform="translate(%s %s)">%s</g>' % (f(FX + FW / 2), f(FY1 - 11 * CH - 26), fame_mark(18))
 
 open(os.path.join(OUT, 'lower_board.svg'), 'w', encoding='utf-8').write(
