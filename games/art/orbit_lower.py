@@ -48,7 +48,7 @@ o += tech_row(X0, ROW[0], 'red') + tech_row(X0 + RW + 32, ROW[0], 'orange') + te
 o += label(X0 + 4, ROW[0] - 40, 'TECH', 14, anchor='start', spacing=4)
 
 # ── 공전 — 1·2·3링 칸 셋이 삼각형, 반시계 방향 화살표 ───────────────
-OX = X0 + 2 * RW + 32 + 210        # 삼각형 가운데
+OX = X0 + 2 * RW + 32 + 175        # 삼각형 가운데
 OY = H / 2 + 10
 OR = 112                           # 가운데에서 칸까지
 CR = MR + 14                       # 칸 반지름 — 공전 토큰이 올라간다
@@ -90,17 +90,21 @@ for n in (1, 2, 3):
     o += label(lx, ly + 6, '%d' % n, 18, RINGC[n], spacing=0)
 o += label(OX, ROW[0] - 40, 'ORBIT', 14, spacing=4)
 
-# ── 명성 0~10 — 세로, 0 이 아래 ─────────────────────────────
-FX, FW = W - 44 - 120, 120
-CH = 38
-FY1 = H - 36                        # 0 칸 아래
+# ── 명성 0~10 — 세로, 0 이 아래. 줄마다 왼쪽은 말 4개 자리(반투명 흰, 6 은 더 불투명) · 오른쪽은 숫자(명성 갈색 바탕 흰 글씨, 끝이 둥글다)
+MW, NW, NG = 4 * 38 + 8, 46, 6     # 말 자리 폭 · 숫자 폭 · 둘 사이
+FW = MW + NG + NW
+FX = W - 44 - FW
+CH, RG = 40, 3                      # 줄 높이 · 줄 사이
+FY1 = H - 34                        # 0 줄 아래
 for v in range(11):
-    y = FY1 - (v + 1) * CH
-    # 바탕은 반투명 흰색(6 은 더 불투명) · 숫자는 명성 마크 바탕색
-    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff" fill-opacity="%s" stroke="%s" stroke-width="1.4"/>' % (
-        FX, f(y), FW, CH, .5 if v == 6 else .16, LINE)
-    o += label(FX + 24, y + CH / 2 + 6, '%d' % v, 16, '#af543f', spacing=0)
-    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="3 3"/>' % (f(FX + 80), f(y + CH / 2), f(CH / 2 - 3))
+    y = FY1 - (v + 1) * CH + RG / 2
+    hh = CH - RG
+    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff" fill-opacity="%s"/>' % (FX, f(y), MW, f(hh), .5 if v == 6 else .16)
+    nx = FX + MW + NG
+    r = hh / 2
+    o += '<path d="M%s %s H%s A%s %s 0 0 1 %s %s H%s Z" fill="#af543f"/>' % (
+        f(nx), f(y), f(nx + NW - r), f(r), f(r), f(nx + NW - r), f(y + hh), f(nx))
+    o += label(nx + (NW - 4) / 2, y + hh / 2 + 6, '%d' % v, 16, '#ffffff', spacing=0)
 o += '<g transform="translate(%s %s)">%s</g>' % (f(FX + FW / 2), f(FY1 - 11 * CH - 26), fame_mark(18))
 
 open(os.path.join(OUT, 'lower_board.svg'), 'w', encoding='utf-8').write(
