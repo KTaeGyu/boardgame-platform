@@ -248,7 +248,7 @@ for name, cells, rings, fill, edge in (
 
 
 # ── 구역 보드 — 원판 바깥 도넛. 두 구역씩 한 조각(조각 k = 구역 2k-1·2k) ────────────
-SR1, SR2 = 560, 740          # 구역 보드 안·밖 반지름
+SR1, SR2 = 560, 780          # 구역 보드 안·밖 반지름
 SPAD = 8
 STAR = {'yellow': '#e9ad36', 'red': '#d9534f', 'blue': '#4a7fd6', 'black': '#1c1c22'}
 SECTORS = [   # 구역 1~8 — 이름 · 색 · 데이터 칸 · 첫 보상 · 이후 보상(None = 매번 같음)
@@ -297,10 +297,9 @@ def sector_content(name, col, n, first, after):
             f(R - w), f(R - w), f(b0[0]), f(b0[1]), f(w), f(w), f(a0[0]), f(a0[1]))
         return '<path d="%s" fill="#0a1022" stroke="%s" stroke-width="%s"/>' % (d, stroke, sw), [t0 + step * i for i in range(k)]
 
-    def tail(R, t0, m, stroke, sw=2):
+    def tail(R, t0, m, stroke, t1, sw=2):
         """오른쪽이 열린 길 — 왼쪽은 반원으로 막고 두 줄이 시계 방향으로 뻗다 옅어진다(행성 궤도 꼬리처럼). 보상 m 개 자리 각을 돌려준다"""
         step = (2 * MR + 5) / R
-        t1 = t0 + step * (m - 1) + step * 1.6     # 줄 끝
         a0, b0 = P(R + w, t0), P(R - w, t0)
         o = '<path d="M%s %s A%s %s 0 0 0 %s %s" fill="none" stroke="%s" stroke-width="%s"/>' % (
             f(a0[0]), f(a0[1]), f(w), f(w), f(b0[0]), f(b0[1]), stroke, sw)
@@ -326,32 +325,34 @@ def sector_content(name, col, n, first, after):
 
     o = ''
     # 보상 줄 — 첫 보상은 마커 크기 원, 추가 칸은 그 오른쪽에 열린 길. 매번 같으면 열린 길 하나
-    RR = SR2 - 42
+    RR = SR2 - 58
     gap = (2 * w + 8) / RR
+    R = RC - 20                   # 데이터 알약 가운데 반지름
+    lim = span(R, n) / 2 + w / R  # 데이터 알약 양 끝 각 — 보상 줄(원 + 꼬리)이 이 길이를 채운다
     if after:   # 첫 보상은 마커 크기 원 한 칸(보상이 둘이면 위성처럼 작게 나란히) + 오른쪽에 열린 추가 칸 길
         m = len(after)
-        total = gap + span(RR, m) + (2 * MR + 5) / RR * 1.6
-        t0 = -total / 2
-        p1, _ = pill(RR, t0, 1, '#e6ecf7')
+        t0 = -lim + w / RR    # 원 왼쪽 끝 = 데이터 알약 왼쪽 끝
         x_, y_ = P(RR, t0)
-        inner = reward_icon(*first[0], 0, 0) if len(first) == 1 else '<g transform="scale(.667)">%s</g>' % reward_row(first)
+        p1 = '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" stroke="#e6ecf7" stroke-width="2.5"/>' % (f(x_), f(y_), f(w))
+        if len(first) == 1:   # 흔적은 역삼각형이라 무게중심이 위로 4.5 뜬다 — 원 가운데에 맞춰 내린다
+            inner = '<g transform="translate(0 %s)">%s</g>' % (4.5 if first[0][0] == 'trace' else 0, reward_icon(*first[0], 0, 0))
+        else:
+            inner = '<g transform="scale(.667)">%s</g>' % reward_row(first)
         p1 += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x_), f(y_), f(math.degrees(t0)), inner)
-        p2, ts2 = tail(RR, t0 + gap, m, '#9aa6bd')
-        o += p1 + p2 + icons(RR, ts2, after)
+        p2, ts2 = tail(RR, t0 + gap, m, '#9aa6bd', lim)
+        o += p1 + p2 + icons(RR + w, ts2, after)   # 마크는 바깥 줄에 반쯤 걸친다 — 토큰이 올라와도 보이게
     else:       # 매번 같은 보상 — 열린 길 하나
         m = len(first)
-        total = span(RR, m) + (2 * MR + 5) / RR * 1.6
-        p2, ts2 = tail(RR, -total / 2, m, '#9aa6bd')
-        o += p2 + icons(RR, ts2, first)
+        p2, ts2 = tail(RR, -lim + w / RR, m, '#9aa6bd', lim)
+        o += p2 + icons(RR + w, ts2, first)
     # 데이터 칸 — 굽은 알약에 마커 크기 원 n 개
-    R = RC - 10
     p, ts = pill(R, -span(R, n) / 2, n, ring)
     o += p
     for t in ts:
         x, y = P(R, t)
         o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="1.6" opacity=".55"/>' % (f(x), f(y), MR, ring)
     # 이름 — 안쪽
-    o += label(0, 64, name, 13, '#e6ecf7', 'middle')
+    o += label(0, 72, name, 13, '#e6ecf7', 'middle')
     # 참여자 보상 — 왼쪽 위 모서리(완료하면 참여한 사람 모두 명성 1)
     t = -math.radians(22.5) + 46 / RR
     x, y = P(RR, t)
@@ -399,7 +400,7 @@ ALIEN_BG = '#0b1024'
 
 
 # ── 점수 트랙 — 구역 타일 바깥 고리. 1~100, 12시 바로 오른쪽이 1 · 시계 방향 ──────────
-TR1, TR2 = 752, 830
+TR1, TR2 = 792, 870
 TPAD = 8
 
 

@@ -1400,12 +1400,12 @@
         "board"
       ],
       "size": {
-        "w": 1676,
-        "h": 1676
+        "w": 1756,
+        "h": 1756
       },
       "spawn": {
-        "x": 122,
-        "y": 1702
+        "x": 82,
+        "y": 1662
       },
       "layer": -46,
       "lock": {
@@ -1416,7 +1416,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:be85aa61d65893b4f95e0c6f6ca33cd1f923b72566ecae9200c45a2c8a93b179"
+              "asset": "sha256:6b5b211bbcc99a9b69d1bf5eebcc09fcb461878387cec78fc43ce0cab528716f"
             }
           ]
         }
@@ -1429,12 +1429,12 @@
         "board"
       ],
       "size": {
-        "w": 1496,
-        "h": 1496
+        "w": 1576,
+        "h": 1576
       },
       "spawn": {
-        "x": 212,
-        "y": 1792,
+        "x": 172,
+        "y": 1752,
         "rot": 0
       },
       "layer": -45,
@@ -1446,7 +1446,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:c3fa0a02021880929d9f5c7f5f8d135b1ab9de93097bf724fb192dd8fd8a20c7"
+              "asset": "sha256:e6d0ee0e76de3593440889bb0387c2e7a053004050ec02b432a133a4b9ac79a9"
             }
           ]
         }
@@ -1459,12 +1459,12 @@
         "board"
       ],
       "size": {
-        "w": 1496,
-        "h": 1496
+        "w": 1576,
+        "h": 1576
       },
       "spawn": {
-        "x": 212,
-        "y": 1792,
+        "x": 172,
+        "y": 1752,
         "rot": 90
       },
       "layer": -45,
@@ -1476,7 +1476,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:425b9f0c3b37ee7a25bd3d80da77bb9d065ed27f6d9fb091f87f43049b71dac9"
+              "asset": "sha256:414a4951a1cfa8e0d73b584d710b8f723c04c4e8646276a48970c9964ebadfc2"
             }
           ]
         }
@@ -1489,12 +1489,12 @@
         "board"
       ],
       "size": {
-        "w": 1496,
-        "h": 1496
+        "w": 1576,
+        "h": 1576
       },
       "spawn": {
-        "x": 212,
-        "y": 1792,
+        "x": 172,
+        "y": 1752,
         "rot": 180
       },
       "layer": -45,
@@ -1506,7 +1506,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:385b16d3862deb2f2027b3587886a090fcace2f94d5d3fb1732ab0c59ab39200"
+              "asset": "sha256:f37fdce036710dce8b4cb2f3f8f13bae8c2d5fff4358ebb9cc0e2c4e0d87358c"
             }
           ]
         }
@@ -1519,12 +1519,12 @@
         "board"
       ],
       "size": {
-        "w": 1496,
-        "h": 1496
+        "w": 1576,
+        "h": 1576
       },
       "spawn": {
-        "x": 212,
-        "y": 1792,
+        "x": 172,
+        "y": 1752,
         "rot": 270
       },
       "layer": -45,
@@ -1536,7 +1536,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:a79637404dba005b513cf33d158af214139597d8a3ad9075b2338b5d58f1c1d3"
+              "asset": "sha256:8b113fca3c32b1756f28c60989b95c7e2718a96f36dc864030618aa865d0fa15"
             }
           ]
         }
