@@ -359,6 +359,8 @@ def sector_content(name, col, n, first, after):
     for rr in (R - w, R + w):
         p0, p1_ = P(rr, ts_), P(rr, tc)
         o += '<path d="M%s %s A%s %s 0 0 1 %s %s" %s/>' % (f(p0[0]), f(p0[1]), f(rr), f(rr), f(p1_[0]), f(p1_[1]), dash)
+    xo, yo = P(R, tc)   # 토큰 자리 — 데이터 칸 원과 같은 크기, 점선
+    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="1.6" stroke-dasharray="4 3" opacity=".6"/>' % (f(xo), f(yo), MR, ring)
     for t in ts:
         x, y = P(R, t)
         o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="1.6" opacity=".55"/>' % (f(x), f(y), MR, ring)
