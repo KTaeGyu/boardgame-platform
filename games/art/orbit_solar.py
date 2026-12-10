@@ -386,8 +386,8 @@ def sector_content(name, col, n, first, after):
     # 그 위 — 구역 표시: 바움쿠헨 한 조각(태양 둘레 띠 조각, 구역 색) 안에 신호의 세로줄 셋
     tg = t + 18 / RR                       # 참여자 보상 묶음 가운데
     r1, r2 = RR + 13, RR + 37
-    da = 27 / (r1 + r2) * 2                # 조각 너비 ≈ 54
-    q = [P(r2, tg - da), P(r2, tg + da), P(r1, tg + da), P(r1, tg - da)]
+    do, di = 28 / r2, 17 / r1              # 바깥 너비 56 · 안쪽 34 — 양옆이 안쪽으로 기운다(\ /)
+    q = [P(r2, tg - do), P(r2, tg + do), P(r1, tg + di), P(r1, tg - di)]
     fill = STAR[col]
     o += '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (
         f(q[0][0]), f(q[0][1]), f(r2), f(r2), f(q[1][0]), f(q[1][1]), f(q[2][0]), f(q[2][1]), f(r1), f(r1), f(q[3][0]), f(q[3][1]),
