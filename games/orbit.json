@@ -88,7 +88,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:bb649fd2d62d00a11c2ed4e4c05840f4a43861ce6789ea9279ddf2eaeba68eb9"
+              "asset": "sha256:3ddc101527b5004495b66a3a049a6319afd35ed9ceb675b112b1de6c6d4e0add"
             }
           ]
         }
@@ -1623,7 +1623,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:3acf19d7dfd360c009822dedec5b81f1e76d6fd0ea21f10b741d5e5acb261733"
+              "asset": "sha256:88e37a2f910b30461d5f4976d5f4677e477b2bd1207e325dbe5681f1c9819e7b"
             }
           ]
         }
@@ -1652,7 +1652,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:43a9bb0257e9d3e426ec4cb66a4bbf5c9222e960f075c4832dca3c7f52427c6b"
+              "asset": "sha256:4bd78219ca277081da361bcc1ff987d5d12971c2ca53c538965ccdad62167448"
             }
           ]
         }
@@ -1681,7 +1681,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:2bfc128ce943acc365b2a02fe30f9eab13f9436c8975d001bb544ff7212de0c3"
+              "asset": "sha256:ea034e8db219ac4be8e92286f5dbf35065eaff760198c1a85cb289ac6ebc0530"
             }
           ]
         }

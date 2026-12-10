@@ -12,7 +12,7 @@ os.makedirs(OUT, exist_ok=True)
 W, H = 1800, 540
 LINE, PANEL = '#5d6880', '#141a2e'
 TECH = {'red': ('#d9534f', '#3a1c22'), 'orange': ('#e8a23a', '#3a2a16'), 'blue': ('#4a7fd6', '#16233f')}
-RINGC = {1: '#b49bff', 2: '#3fc9a8', 3: '#e8a23a'}   # 공전판 테두리 색과 같다
+RINGC = {1: '#e9ad36', 2: '#d9534f', 3: '#4a7fd6'}   # 공전판 테두리 색과 같다 — 1 노랑 · 2 빨강 · 3 파랑
 
 
 def label(x, y, s, size=12, fill='#aeb8d0', anchor='middle', spacing=3):
@@ -75,12 +75,10 @@ for n in (1, 2, 3):
 
 
 def ring_icon(n, r):
-    """공전판 셋을 위에서 본 동심원 — n 링만 그 색으로 굵게"""
+    """함께 도는 공전판을 위에서 본 동심원 — n 링이면 1~n 링 n 개가 모두 n 링 색(2링 = 2+1 · 3링 = 3+2+1 이 함께 돈다)"""
     s = ''
-    for k, rr in ((3, r), (2, r * .68), (1, r * .36)):
-        on = k == n
-        s += '<circle r="%s" fill="none" stroke="%s" stroke-width="%s" opacity="%s"/>' % (
-            f(rr), RINGC[k] if on else '#6b7590', 4 if on else 1.5, 1 if on else .7)
+    for k in range(1, n + 1):
+        s += '<circle r="%s" fill="none" stroke="%s" stroke-width="3.5"/>' % (f(r * k / 3), RINGC[n])
     return s + '<circle r="%s" fill="#ffd27a"/>' % f(r * .12)
 
 
