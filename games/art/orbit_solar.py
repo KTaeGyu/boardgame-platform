@@ -338,9 +338,9 @@ def sector_content(name, col, n, first, after):
 
     o = ''
     # 보상 줄 — 첫 보상은 마커 크기 원, 추가 칸은 그 오른쪽에 열린 길. 매번 같으면 열린 길 하나
-    RR = SR2 - 58
+    RR = SR2 - 72                 # 바깥 색 띠가 위 여백을 먹으니 전체를 안쪽으로 조금 내린다
     gap = (2 * w + 8) / RR
-    R = RC - 20                   # 데이터 알약 가운데 반지름
+    R = RC - 34                   # 데이터 알약 가운데 반지름
     OV = 8                        # 데이터 알약과 넘침 칸 사이
     lim = (span(R, n) * R + 2 * w + OV + 2 * w + 6) / R / 2   # 데이터 알약 + 넘침 칸 양 끝 각 — 보상 줄(원 + 꼬리)이 이 길이를 채운다
     if after:   # 첫 보상은 마커 크기 원 한 칸(보상이 둘이면 위성처럼 작게 나란히) + 오른쪽에 열린 추가 칸 길
@@ -377,7 +377,7 @@ def sector_content(name, col, n, first, after):
         x, y = P(R, t)
         o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="1.6" opacity=".55"/>' % (f(x), f(y), MR, ring)
     # 이름 — 안쪽
-    o += label(0, 72, name, 13, '#e6ecf7', 'middle')
+    o += label(0, 86, name, 13, '#e6ecf7', 'middle')
     # 참여자 보상 — 왼쪽 위 모서리(완료하면 참여한 사람 모두 명성 1)
     t = -math.radians(22.5) + 46 / RR
     x, y = P(RR - 8, t)   # 위 구역 표시의 체크와 겹치지 않게 조금 안쪽
