@@ -5,7 +5,7 @@
   "players": 4,
   "table": {
     "w": 1920,
-    "h": 3880,
+    "h": 3840,
     "grid": 40
   },
   "objects": [
@@ -14,7 +14,7 @@
       "name": "우주",
       "size": {
         "w": 1920,
-        "h": 3880
+        "h": 3840
       },
       "spawn": {
         "x": 0,
@@ -30,7 +30,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:a1384b034695fdfdc8c7c35c76cac1ec54457fc1ee4ca9f8450c293ae26dc318"
+              "asset": "sha256:14659453c514a96e10f74c02a6a381beadadd5f6aa35aedb93e8d8fcc3558d28"
             }
           ]
         }
@@ -44,7 +44,7 @@
       ],
       "size": {
         "w": 1800,
-        "h": 3649
+        "h": 3606
       },
       "spawn": {
         "x": 60,
@@ -59,7 +59,63 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:1eadc3d005ea2c6ac05f37b7090a57d1d6cc11ce0919af786f0b3dd588a6d6dc"
+              "asset": "sha256:f04b8ae64c817f2c21388cd833e07a910e11e07080737e255a571dd196a9bbc1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alien_slot_1",
+      "name": "숨은 외계인 1",
+      "size": {
+        "w": 492,
+        "h": 800
+      },
+      "spawn": {
+        "x": 184,
+        "y": 250
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "rect",
+              "fill": "#00000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alien_slot_2",
+      "name": "숨은 외계인 2",
+      "size": {
+        "w": 492,
+        "h": 800
+      },
+      "spawn": {
+        "x": 1244,
+        "y": 250
+      },
+      "layer": 0,
+      "lock": {
+        "move": true
+      },
+      "max": 1,
+      "layout": "stack",
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "rect",
+              "fill": "#00000001"
             }
           ]
         }
@@ -1331,62 +1387,6 @@
           "draw": [
             {
               "shape": "ellipse",
-              "fill": "#00000001"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "alien_slot_1",
-      "name": "숨은 외계인 1",
-      "size": {
-        "w": 492,
-        "h": 800
-      },
-      "spawn": {
-        "x": 184,
-        "y": 250
-      },
-      "layer": 0,
-      "lock": {
-        "move": true
-      },
-      "max": 1,
-      "layout": "stack",
-      "faces": [
-        {
-          "draw": [
-            {
-              "shape": "rect",
-              "fill": "#00000001"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "alien_slot_2",
-      "name": "숨은 외계인 2",
-      "size": {
-        "w": 492,
-        "h": 800
-      },
-      "spawn": {
-        "x": 1244,
-        "y": 250
-      },
-      "layer": 0,
-      "lock": {
-        "move": true
-      },
-      "max": 1,
-      "layout": "stack",
-      "faces": [
-        {
-          "draw": [
-            {
-              "shape": "rect",
               "fill": "#00000001"
             }
           ]
