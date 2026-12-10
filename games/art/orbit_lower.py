@@ -84,7 +84,7 @@ def ring_icon(n, r):
 
 for n in (1, 2, 3):
     x, y = P(OR, ANG[n])
-    o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" stroke="%s" stroke-width="3"/>' % (f(x), f(y), CR, RINGC[n])
+    o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022"/>' % (f(x), f(y), CR)   # 칸 테두리 없이 — 링 표시만
     o += '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y), ring_icon(n, CR - 8))
     lx, ly = P(OR + CR + 22, ANG[n])   # 링 번호 — 칸 바깥(토큰이 가리지 않게)
     o += label(lx, ly + 6, '%d' % n, 18, RINGC[n], spacing=0)
