@@ -90,21 +90,21 @@ for n in (1, 2, 3):
     o += label(lx, ly + 6, '%d' % n, 18, RINGC[n], spacing=0)
 o += label(OX, ROW[0] - 40, 'ORBIT', 14, spacing=4)
 
-# ── 명성 0~10 — 세로, 0 이 아래. 줄마다 왼쪽은 말 4개 자리(반투명 흰, 6 은 더 불투명) · 오른쪽은 숫자(명성 갈색 바탕 흰 글씨, 끝이 둥글다)
-MW, NW, NG = 4 * 38 + 8, 46, 6     # 말 자리 폭 · 숫자 폭 · 둘 사이
-FW = MW + NG + NW
+# ── 명성 0~10 — 세로, 0 이 아래. 줄마다 왼쪽은 말 4개 자리(반투명 흰, 6 은 더 불투명, 왼쪽 끝 둥글게) · 오른쪽은 숫자(명성 갈색 바탕 흰 글씨, 각지게) — 바로 붙인다
+MW, NW = 4 * 38 + 8, 44            # 말 자리 폭 · 숫자 폭
+FW = MW + NW
 FX = W - 44 - FW
 CH, RG = 40, 3                      # 줄 높이 · 줄 사이
 FY1 = H - 34                        # 0 줄 아래
 for v in range(11):
     y = FY1 - (v + 1) * CH + RG / 2
     hh = CH - RG
-    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff" fill-opacity="%s"/>' % (FX, f(y), MW, f(hh), .5 if v == 6 else .16)
-    nx = FX + MW + NG
     r = hh / 2
-    o += '<path d="M%s %s H%s A%s %s 0 0 1 %s %s H%s Z" fill="#af543f"/>' % (
-        f(nx), f(y), f(nx + NW - r), f(r), f(r), f(nx + NW - r), f(y + hh), f(nx))
-    o += label(nx + (NW - 4) / 2, y + hh / 2 + 6, '%d' % v, 16, '#ffffff', spacing=0)
+    o += '<path d="M%s %s H%s V%s H%s A%s %s 0 0 1 %s %s Z" fill="#ffffff" fill-opacity="%s"/>' % (
+        f(FX + r), f(y), f(FX + MW), f(y + hh), f(FX + r), f(r), f(r), f(FX + r), f(y), .5 if v == 6 else .16)
+    nx = FX + MW
+    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#af543f"/>' % (f(nx), f(y), NW, f(hh))
+    o += label(nx + NW / 2, y + hh / 2 + 6, '%d' % v, 16, '#ffffff', spacing=0)
 o += '<g transform="translate(%s %s)">%s</g>' % (f(FX + FW / 2), f(FY1 - 11 * CH - 26), fame_mark(18))
 
 open(os.path.join(OUT, 'lower_board.svg'), 'w', encoding='utf-8').write(
