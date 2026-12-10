@@ -277,53 +277,70 @@ def people(s=1):
     return o
 
 
-def rewards(items, x):
-    """보상 묶음을 x 에서 오른쪽으로 — 끝 x 를 돌려준다"""
-    o = ''
-    for i, (kind, v) in enumerate(items):
-        o += reward_icon(kind, v, x + 15, 0)
-        x += 34
-    return o, x
-
-
 def sector_content(name, col, n, first, after):
-    """구역 하나 — 원점이 구역 가운데, 위(-y)가 바깥"""
-    o = ''
-    # 바깥 줄 — 이름(색은 바깥 띠가 말한다)
-    o += label(0, -34, name, 13, '#e6ecf7', 'middle')
-    # 안쪽 줄 — 첫 보상 | 이후 보상 · 완료하면 참여한 사람 모두 명성 1
-    g, x = '', 0
-    if after:
-        g += label(x, 3.5, '1ST', 9, anchor='start'); x += 26
-        r_, x = rewards(first, x); g += r_
-        g += '<path d="M%s -14 V14" stroke="#4a5578" stroke-width="1.5"/>' % f(x + 6); x += 14
-        g += label(x, 3.5, 'NEXT', 9, anchor='start'); x += 34
-        r_, x = rewards(after, x); g += r_
-    else:
-        r_, x = rewards(first, x); g += r_
-    g += '<path d="M%s -14 V14" stroke="#4a5578" stroke-width="1.5"/>' % f(x + 6); x += 16
-    g += '<g transform="translate(%s 0)">%s</g>' % (f(x + 10), people()); x += 26
-    g += '<g transform="translate(%s 0)">%s%s</g>' % (f(x + 22), fame_mark(13.5), count_num(-11, 0, 1, 17.5)); x += 38
-    # 데이터 칸 — 태양을 중심으로 굽은 알약 하나에 마커 크기 원 n 개가 나란히. 구역 가운데에 오고, 보상 줄은 그 안쪽
+    """구역 하나 — 원점이 구역 가운데, 위(-y)가 바깥. 태양은 (0, RC).
+    바깥부터: 보상 줄(첫 보상 원 · 이후 보상 알약) → 데이터 알약 → 이름. 참여자 보상은 왼쪽 위 모서리"""
     ring = STAR[col] if col != 'black' else '#cfd6e6'
-    RC = (SR1 + SR2) / 2          # 로컬 원점 = 태양에서 RC — 태양은 (0, RC)
-    R = RC - 6                    # 알약 가운데 반지름
+    RC = (SR1 + SR2) / 2
     w = MR + 4                    # 알약 두께의 절반 — 마커 원 + 여유
-    step = (2 * MR + 5) / R       # 원 사이 각(라디안)
-    h = step * (n - 1) / 2        # 첫·끝 원 가운데 각
 
-    def P(rr, t):                 # t = 위(바깥)에서 시계 방향 각
+    def P(rr, t):                 # t = 위(바깥)에서 시계 방향 각(라디안)
         return rr * math.sin(t), RC - rr * math.cos(t)
-    a0, a1 = P(R + w, -h), P(R + w, h)
-    b1, b0 = P(R - w, h), P(R - w, -h)
-    d = 'M%s %s A%s %s 0 0 1 %s %s A%s %s 0 0 1 %s %s A%s %s 0 0 0 %s %s A%s %s 0 0 1 %s %s Z' % (
-        f(a0[0]), f(a0[1]), f(R + w), f(R + w), f(a1[0]), f(a1[1]), f(w), f(w), f(b1[0]), f(b1[1]),
-        f(R - w), f(R - w), f(b0[0]), f(b0[1]), f(w), f(w), f(a0[0]), f(a0[1]))
-    o += '<path d="%s" fill="#0a1022" stroke="%s" stroke-width="2.5"/>' % (d, ring)
-    for i in range(n):   # 마커 자리 원
-        x_, y_ = P(R, -h + step * i)
-        o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="1.6" opacity=".55"/>' % (f(x_), f(y_), MR, ring)
-    o += '<g transform="translate(%s 60)">%s</g>' % (f(-x / 2), g)
+
+    def pill(R, t0, k, stroke, sw=2.5):
+        """태양 둘레로 굽은 알약 — 원 k 개 자리, 첫 원 가운데 각 t0. 원 가운데 각 목록도 돌려준다"""
+        step = (2 * MR + 5) / R
+        t1 = t0 + step * (k - 1)
+        a0, a1, b1, b0 = P(R + w, t0), P(R + w, t1), P(R - w, t1), P(R - w, t0)
+        d = 'M%s %s A%s %s 0 0 1 %s %s A%s %s 0 0 1 %s %s A%s %s 0 0 0 %s %s A%s %s 0 0 1 %s %s Z' % (
+            f(a0[0]), f(a0[1]), f(R + w), f(R + w), f(a1[0]), f(a1[1]), f(w), f(w), f(b1[0]), f(b1[1]),
+            f(R - w), f(R - w), f(b0[0]), f(b0[1]), f(w), f(w), f(a0[0]), f(a0[1]))
+        return '<path d="%s" fill="#0a1022" stroke="%s" stroke-width="%s"/>' % (d, stroke, sw), [t0 + step * i for i in range(k)]
+
+    def icons(R, ts, items):
+        o = ''
+        for t, (kind, v) in zip(ts, items):
+            x, y = P(R, t)
+            o += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x), f(y), f(math.degrees(t)), reward_icon(kind, v, 0, 0))
+        return o
+
+    def mids(ts, m):   # 칸 len(ts) 개 알약 가운데에 m 개를 고르게
+        c = (ts[0] + ts[-1]) / 2
+        st = ts[1] - ts[0]
+        return [c + st * (i - (m - 1) / 2) for i in range(m)]
+
+    def span(R, k):
+        return (2 * MR + 5) / R * (k - 1)
+
+    o = ''
+    # 보상 줄 — 첫 보상은 마커 크기 원(둘이면 두 칸 알약), 이후 보상은 그 오른쪽 알약. 매번 같으면 알약 하나
+    RR = SR2 - 42
+    gap = (2 * w + 8) / RR
+    if after:
+        k1, k2 = len(first), len(after) + 1   # 이후 보상 알약은 한 칸 더 길게 — 데이터 알약처럼 «줄» 로 보이게
+        total = span(RR, k1) + gap + span(RR, k2)
+        t0 = -total / 2
+        p1, ts1 = pill(RR, t0, k1, '#e6ecf7')
+        p2, ts2 = pill(RR, t0 + span(RR, k1) + gap, k2, '#9aa6bd', 2)
+        o += p1 + icons(RR, ts1, first) + p2 + icons(RR, mids(ts2, len(after)), after)
+    else:
+        k = len(first) + 1
+        p2, ts2 = pill(RR, -span(RR, k) / 2, k, '#9aa6bd', 2)
+        o += p2 + icons(RR, mids(ts2, len(first)), first)
+    # 데이터 칸 — 굽은 알약에 마커 크기 원 n 개
+    R = RC - 10
+    p, ts = pill(R, -span(R, n) / 2, n, ring)
+    o += p
+    for t in ts:
+        x, y = P(R, t)
+        o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="1.6" opacity=".55"/>' % (f(x), f(y), MR, ring)
+    # 이름 — 안쪽
+    o += label(0, 64, name, 13, '#e6ecf7', 'middle')
+    # 참여자 보상 — 왼쪽 위 모서리(완료하면 참여한 사람 모두 명성 1)
+    t = -math.radians(22.5) + 46 / RR
+    x, y = P(RR, t)
+    o += '<g transform="translate(%s %s) rotate(%s)">%s<g transform="translate(34 0)">%s%s</g></g>' % (
+        f(x), f(y), f(math.degrees(t)), people(), fame_mark(13.5), count_num(-11, 0, 1, 17.5))
     return o
 
 
