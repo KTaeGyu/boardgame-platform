@@ -256,8 +256,31 @@ defs = COMMON + '''
 b = ''
 # 판 — 우주 바탕 + 일반 테두리(금속 틀 없음)
 b += '<clipPath id="inner"><rect x="6" y="6" width="%d" height="%d" rx="22"/></clipPath>' % (W - 12, H - 12)
-b += '<rect x="6" y="6" width="%d" height="%d" rx="22" fill="url(#deep)"/>' % (W - 12, H - 12)
 b += '<g clip-path="url(#inner)">'
+# 바탕 — 위에서 아래로 우주(가장 어두움, 태양계까지 거의 그대로) → 하늘 → 맨 아래 땅. 그라데이션 대신 얇은 띠를 겹친다(점·선·면만)
+SKY0, HORIZON = SOLAR[1] + 560, H - 150        # 하늘이 시작되는 곳 · 땅 경계(가운데)
+BG_KEYS = [(0, '#04060d'), (SKY0 - 300, '#0b1126'), (SKY0, '#101d40'), (SKY0 + 200, '#24488a'), (HORIZON - 40, '#6fa3d8'), (HORIZON, '#a9d0ef')]
+
+
+def _mix(c0, c1, t):
+    a, b_ = [int(c0[i:i + 2], 16) for i in (1, 3, 5)], [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#%02x%02x%02x' % tuple(round(a[i] + (b_[i] - a[i]) * t) for i in range(3))
+
+
+def bg_color(y):
+    for (y0, c0), (y1, c1) in zip(BG_KEYS, BG_KEYS[1:]):
+        if y <= y1:
+            return _mix(c0, c1, max(0, (y - y0) / (y1 - y0)))
+    return BG_KEYS[-1][1]
+
+
+STEP = 8
+for y in range(0, int(HORIZON) + 40, STEP):
+    b += '<rect x="0" y="%d" width="%d" height="%d" fill="%s"/>' % (y, W, STEP + 1, bg_color(y + STEP / 2))
+# 땅 — 지평선은 살짝 둥글게(가운데가 높다), 아래로 갈수록 짙게
+for i, col in enumerate(('#5d7a3e', '#4d6833', '#3f572a', '#324622')):
+    y = HORIZON + i * 34
+    b += '<path d="M0 %s Q%s %s %s %s V%s H0 Z" fill="%s"/>' % (f(y + 30), f(W / 2), f(y - 30), W, f(y + 30), H, col)
 for cx, cy, r, col, op in [(330, 180, 260, '#4b2d8f', .45), (1500, 160, 300, '#1b5e7d', .42), (900, 560, 360, '#2b3f8f', .35),
                            (620, 420, 200, '#7a2a6a', .22), (1220, 470, 220, '#6a3a9a', .25)]:
     b += '<ellipse cx="%d" cy="%d" rx="%d" ry="%d" fill="%s" opacity="%s" filter="url(#haze)"/>' % (cx, cy, r, r * .6, col, op * .5)
@@ -265,6 +288,10 @@ for _ in range(round(180 * H / 1588)):   # 별 밀도는 판이 길어져도 같
     x, y = rnd.uniform(40, W - 40), rnd.uniform(40, H - 40)
     r = rnd.choice([.35, .5, .5, .7, .9, 1.2])
     col = rnd.choice(['#ffffff', '#ffffff', '#cfe2ff', '#ffe7c4'])
+    op = rnd.uniform(.35, .95) * min(1, max(0, (SKY0 + 80 - y) / 300))   # 하늘로 내려갈수록 흐려지다 사라진다
+    if op > .02:
+        b += '<circle cx="%s" cy="%s" r="%s" fill="%s" opacity="%s"/>' % (f(x), f(y), f(r), col, f(op))
+    continue
     b += '<circle cx="%s" cy="%s" r="%s" fill="%s" opacity="%s"/>' % (f(x), f(y), f(r), col, f(rnd.uniform(.35, .95)))
 for _ in range(3):  # 빛 갈래 있는 밝은 별
     x, y = rnd.uniform(60, W - 60), rnd.uniform(60, 380)
