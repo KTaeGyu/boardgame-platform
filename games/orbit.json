@@ -44,7 +44,7 @@
       ],
       "size": {
         "w": 1800,
-        "h": 3659
+        "h": 3677
       },
       "spawn": {
         "x": 60,
@@ -59,7 +59,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:e6e6ba097bff2ac47eee9dd1e6d22266328d38fb13899a0d0814a83166617a71"
+              "asset": "sha256:f21daa92fd1d1b9e02f25f517840e01ba90b0bdb4d8065d3821c4773fbe25bda"
             }
           ]
         }
