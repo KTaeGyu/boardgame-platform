@@ -14,7 +14,9 @@ os.makedirs(OUT, exist_ok=True)
 W = 1800
 SOLAR_R = 830                       # 태양계(orbit_solar)의 맨 바깥 — 점수 트랙 반지름
 SOLAR = (W / 2, 2400)   # 태양계 가운데(상판 좌표) — 행성 아래, 상판 틀 안(한 판). orbit.json 의 태양계 오브젝트 가운데 = 상판 spawn + SOLAR
-H = int(SOLAR[1] + SOLAR_R + 72)
+from orbit_lower import lower   # 하판 부분(기술 개발 · 공전 · 명성) — 태양계 둘레 밖에 끼워 한 판으로
+LOWER, LOWER_BOT = lower(SOLAR, 890, W)   # 890 = 점수 트랙 바깥(870) + 틈
+H = int(LOWER_BOT + 40)
 rnd = random.Random(7)
 
 # 가운데 비워 둔 공간 — 카드(120×168) 더미 넷(위2·아래2) + 지름 54 토큰이 놓일 만큼. UI 없음
@@ -556,6 +558,7 @@ for k, p in enumerate(PLANETS):   # 자리는 행성마다 손으로(at), 비정
     b += g_
     b += name_tag(cx, cy, p['r'], p['name'], 10, 3)
 
+b += LOWER
 svg('top_board', W, H, b, defs)
 write_spots()
 
@@ -602,8 +605,8 @@ b += '<path d="M%s %s L%s %s L%s %s Z" fill="#ffffff"/>' % (
 svg('alien_sealed', w, h, b, defs)
 # 자원용 외계인 아이콘 — 64pt 정사각, 선만
 svg('alien_icon', 64, 64, '<g transform="translate(32 32)">' + alien_mark(58) + '</g>')
-# 세로로 긴 테이블 배경 — 1920×4080 (상판·태양계·하판을 위아래로 쌓고 스크롤)
-BW, BH = 1920, 4080
+# 세로로 긴 테이블 배경 — 상판(태양계·하판 부분까지 한 판) 위아래 여백까지, 격자 40 에 맞춤
+BW, BH = 1920, -(-(140 + H + 60) // 40) * 40
 br = random.Random(21)
 d = ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1430"/>'
      '<stop offset=".5" stop-color="#0a0f24"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
