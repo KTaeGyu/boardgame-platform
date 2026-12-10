@@ -1,0 +1,104 @@
+"""궤도 탐사(가칭) 하판 그림 — 상판 아래. 왼쪽부터 기술 개발 · 공전 · 명성(0~10).
+  python games/art/orbit_lower.py <출력 폴더>  →  npm run asset -- <출력 폴더>/*.svg  →  games/orbit.json 의 해시를 바꾼다
+기술 개발: 위 줄 빨강 4 · 주황 4, 아래 줄 파랑 4(빨강 아래). 칸은 기술 타일 더미가 놓일 자리(빈 틀).
+공전: 1·2·3링 칸 셋을 삼각형으로 — 공전 토큰이 시계 방향으로 돈다(1 → 2 → 3 → 1). 칸 색은 공전판 테두리 색.
+명성: 0(아래) ~ 10(위) 세로 칸. 점·선·면만."""
+import math, os, sys
+from orbit_marks import MR, f, fame_mark
+
+OUT = sys.argv[1]
+os.makedirs(OUT, exist_ok=True)
+W, H = 1800, 540
+LINE, PANEL = '#5d6880', '#141a2e'
+TECH = {'red': ('#d9534f', '#3a1c22'), 'orange': ('#e8a23a', '#3a2a16'), 'blue': ('#4a7fd6', '#16233f')}
+RINGC = {1: '#b49bff', 2: '#3fc9a8', 3: '#e8a23a'}   # 공전판 테두리 색과 같다
+
+
+def label(x, y, s, size=12, fill='#aeb8d0', anchor='middle', spacing=3):
+    return ('<text x="%s" y="%s" font-family="Bahnschrift, Arial, sans-serif" font-size="%s" font-weight="700" letter-spacing="%s" '
+            'fill="%s" text-anchor="%s">%s</text>' % (f(x), f(y), f(size), spacing, fill, anchor, s))
+
+
+o = '<rect x="3" y="3" width="%d" height="%d" rx="22" fill="%s" stroke="%s" stroke-width="2.5"/>' % (W - 6, H - 6, PANEL, LINE)
+
+# ── 기술 개발 ─────────────────────────────────────────
+TW, TH, TG = 120, 150, 16          # 타일 자리 너비·높이·사이
+ROW = (95, 305)                    # 두 줄 위 y
+X0 = 44
+
+
+def tech_row(x, y, col):
+    edge, bg = TECH[col]
+    s = ''
+    for i in range(4):
+        xx = x + i * (TW + TG)
+        s += '<rect x="%s" y="%s" width="%s" height="%s" rx="12" fill="%s" stroke="%s" stroke-width="2.5"/>' % (f(xx), f(y), TW, TH, bg, edge)
+        s += '<rect x="%s" y="%s" width="%s" height="%s" rx="8" fill="none" stroke="%s" stroke-width="1.2" stroke-dasharray="5 4" opacity=".55"/>' % (
+            f(xx + 10), f(y + 10), TW - 20, TH - 20, edge)
+    return s
+
+
+RW = 4 * TW + 3 * TG               # 한 색 줄 폭
+o += tech_row(X0, ROW[0], 'red') + tech_row(X0 + RW + 32, ROW[0], 'orange') + tech_row(X0, ROW[1], 'blue')
+o += label(X0 + 4, ROW[0] - 22, 'TECH', 14, anchor='start', spacing=4)
+
+# ── 공전 — 1·2·3링 칸 셋이 삼각형, 시계 방향 화살표 ───────────────
+OX = X0 + 2 * RW + 32 + 210        # 삼각형 가운데
+OY = H / 2 + 10
+OR = 112                           # 가운데에서 칸까지
+CR = MR + 14                       # 칸 반지름 — 공전 토큰이 올라간다
+ANG = {1: -90, 2: 30, 3: 150}      # 1 위 · 2 오른쪽 아래 · 3 왼쪽 아래 (화면 각, 시계 방향으로 1→2→3)
+
+
+def P(r, deg):
+    return OX + r * math.cos(math.radians(deg)), OY + r * math.sin(math.radians(deg))
+
+
+# 화살표 — 칸 사이를 같은 원 위로 시계 방향
+gap = math.degrees((CR + 12) / OR)
+for n in (1, 2, 3):
+    a0, a1 = ANG[n] + gap, ANG[n % 3 + 1] - gap
+    if a1 < a0:
+        a1 += 360
+    x0, y0 = P(OR, a0); x1, y1 = P(OR, a1)
+    o += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="#9aa6bd" stroke-width="3" stroke-linecap="round"/>' % (f(x0), f(y0), OR, OR, f(x1), f(y1))
+    t = math.radians(a1 + 90)       # 끝에서 진행 방향(시계)
+    hx, hy = x1 + 4 * math.cos(t), y1 + 4 * math.sin(t)
+    o += '<path d="M%s %s L%s %s L%s %s Z" fill="#9aa6bd"/>' % (
+        f(hx + 7 * math.cos(t)), f(hy + 7 * math.sin(t)), f(hx + 7 * math.cos(t + 2.4)), f(hy + 7 * math.sin(t + 2.4)),
+        f(hx + 7 * math.cos(t - 2.4)), f(hy + 7 * math.sin(t - 2.4)))
+
+
+def ring_icon(n, r):
+    """공전판 셋을 위에서 본 동심원 — n 링만 그 색으로 굵게"""
+    s = ''
+    for k, rr in ((3, r), (2, r * .68), (1, r * .36)):
+        on = k == n
+        s += '<circle r="%s" fill="none" stroke="%s" stroke-width="%s" opacity="%s"/>' % (
+            f(rr), RINGC[k] if on else '#6b7590', 4 if on else 1.5, 1 if on else .7)
+    return s + '<circle r="%s" fill="#ffd27a"/>' % f(r * .12)
+
+
+for n in (1, 2, 3):
+    x, y = P(OR, ANG[n])
+    o += '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" stroke="%s" stroke-width="3"/>' % (f(x), f(y), CR, RINGC[n])
+    o += '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y), ring_icon(n, CR - 8))
+    lx, ly = P(OR + CR + 22, ANG[n])   # 링 번호 — 칸 바깥(토큰이 가리지 않게)
+    o += label(lx, ly + 6, '%d' % n, 18, RINGC[n], spacing=0)
+o += label(OX, ROW[0] - 22, 'ORBIT', 14, spacing=4)
+
+# ── 명성 0~10 — 세로, 0 이 아래 ─────────────────────────────
+FX, FW = W - 44 - 120, 120
+CH = 38
+FY1 = H - 36                        # 0 칸 아래
+for v in range(11):
+    y = FY1 - (v + 1) * CH
+    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="%s" stroke="%s" stroke-width="1.4"/>' % (
+        FX, f(y), FW, CH, '#2b3354' if v % 5 else '#3a4670', LINE)
+    o += label(FX + 24, y + CH / 2 + 6, '%d' % v, 16, '#ffd27a' if v % 5 == 0 else '#c9d3e8', spacing=0)
+    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#6b7590" stroke-width="1.2" stroke-dasharray="3 3"/>' % (f(FX + 80), f(y + CH / 2), f(CH / 2 - 3))
+o += '<g transform="translate(%s %s)">%s</g>' % (f(FX + FW / 2), f(FY1 - 11 * CH - 26), fame_mark(18))
+
+open(os.path.join(OUT, 'lower_board.svg'), 'w', encoding='utf-8').write(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (W * 2, H * 2, W, H, o))
+print('ok')

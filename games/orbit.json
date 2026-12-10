@@ -5,7 +5,7 @@
   "players": 4,
   "table": {
     "w": 1920,
-    "h": 3500,
+    "h": 4080,
     "grid": 40
   },
   "objects": [
@@ -14,7 +14,7 @@
       "name": "우주",
       "size": {
         "w": 1920,
-        "h": 3500
+        "h": 4080
       },
       "spawn": {
         "x": 0,
@@ -30,7 +30,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:166db0db6c5db2961fa001893a4a129977fa20a158668af3af43295fdeba4d04"
+              "asset": "sha256:5ae47fdb99d9c9e656cdec463e50484ab47fef9f524bf63fa771af2040e1f096"
             }
           ]
         }
@@ -60,6 +60,35 @@
             {
               "shape": "image",
               "asset": "sha256:d0be9d82992fa6ad01310bc36f0626f48d85dd6f3a20b7e53a9263e4a616b33c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lower_board",
+      "name": "하판 (기술 개발 · 공전 · 명성)",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 1800,
+        "h": 540
+      },
+      "spawn": {
+        "x": 60,
+        "y": 3480
+      },
+      "layer": -50,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:0b27a9c2b6399107d63be1f9176330a4bc2e3d2bc464b02e6d6030bee6f97423"
             }
           ]
         }
