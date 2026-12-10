@@ -383,14 +383,17 @@ def sector_content(name, col, n, first, after):
     x, y = P(RR - 8, t)   # 위 구역 표시의 체크와 겹치지 않게 조금 안쪽
     o += '<g transform="translate(%s %s) rotate(%s)">%s<g transform="translate(34 0)">%s%s</g></g>' % (
         f(x), f(y), f(math.degrees(t)), people(), fame_mark(13.5), count_num(-11, 0, 1, 17.5))
-    # 그 위 — 구역 표시: 바움쿠헨 한 조각(태양 둘레 띠 조각, 구역 색) 안에 신호의 세로줄 셋
+    # 그 위 — 구역 표시: 바움쿠헨 한 조각(구역 색) 안에 신호의 세로줄 셋. 조각 자체 좌표(가운데 원점, 위가 바깥)로 그린다
     tg = t + 18 / RR                       # 참여자 보상 묶음 가운데
     r1, r2 = RR + 13, RR + 37
-    do, di = 28 / r2, 17 / r1              # 바깥 너비 56 · 안쪽 34 — 양옆이 안쪽으로 기운다(\ /)
-    q = [P(r2, tg - do), P(r2, tg + do), P(r1, tg + di), P(r1, tg - di)]
+    Rv = 52                                # 조각의 곡률 반지름(가운데 기준) — 판보다 훨씬 작아 위아래가 더 휜다
+    ro, ri = Rv + 12, Rv - 12
+    do, di = 28 / ro, 17 / ri              # 바깥 너비 56 · 안쪽 34 — 양옆이 안쪽으로 기운다
+    Q = lambda r_, a_: (r_ * math.sin(a_), Rv - r_ * math.cos(a_))
+    q = [Q(ro, -do), Q(ro, do), Q(ri, di), Q(ri, -di)]
     fill = STAR[col]
-    o += '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (
-        f(q[0][0]), f(q[0][1]), f(r2), f(r2), f(q[1][0]), f(q[1][1]), f(q[2][0]), f(q[2][1]), f(r1), f(r1), f(q[3][0]), f(q[3][1]),
+    piece = '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (
+        f(q[0][0]), f(q[0][1]), f(ro), f(ro), f(q[1][0]), f(q[1][1]), f(q[2][0]), f(q[2][1]), f(ri), f(ri), f(q[3][0]), f(q[3][1]),
         fill, '#cfd6e6' if col == 'black' else fill, 2 if col == 'black' else 4)
     cx_, cy_ = P((r1 + r2) / 2, tg)
     bars = ''.join('<path d="M%s %sV%s" stroke="#ffffff" stroke-width="3.1" stroke-linecap="round"/>' % (f(dx), f(-hh), f(hh))
@@ -398,7 +401,7 @@ def sector_content(name, col, n, first, after):
     # 오른쪽 아래 체크 — 이 색 구역을 완료했다
     chk = ('<circle cx="25" cy="10" r="8" fill="#10131c" stroke="#ffffff" stroke-width="1.6"/>'
            '<path d="M21.2 10.2 L24 13 L29 7.4" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
-    o += '<g transform="translate(%s %s) rotate(%s)">%s%s</g>' % (f(cx_), f(cy_), f(math.degrees(tg)), bars, chk)
+    o += '<g transform="translate(%s %s) rotate(%s)">%s%s%s</g>' % (f(cx_), f(cy_), f(math.degrees(tg)), piece, bars, chk)
     return o
 
 
