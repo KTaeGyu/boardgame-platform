@@ -329,7 +329,8 @@ def sector_content(name, col, n, first, after):
     RR = SR2 - 58
     gap = (2 * w + 8) / RR
     R = RC - 20                   # 데이터 알약 가운데 반지름
-    lim = span(R, n) / 2 + w / R  # 데이터 알약 양 끝 각 — 보상 줄(원 + 꼬리)이 이 길이를 채운다
+    OV = 8                        # 데이터 알약과 넘침 칸 사이
+    lim = (span(R, n) * R + 2 * w + OV + 2 * w + 6) / R / 2   # 데이터 알약 + 넘침 칸 양 끝 각 — 보상 줄(원 + 꼬리)이 이 길이를 채운다
     if after:   # 첫 보상은 마커 크기 원 한 칸(보상이 둘이면 위성처럼 작게 나란히) + 오른쪽에 열린 추가 칸 길
         m = len(after)
         t0 = -lim + w / RR    # 원 왼쪽 끝 = 데이터 알약 왼쪽 끝
@@ -347,8 +348,17 @@ def sector_content(name, col, n, first, after):
         p2, ts2 = tail(RR, -lim + w / RR, m, '#9aa6bd', lim)
         o += p2 + icons(RR + w, ts2, first)
     # 데이터 칸 — 굽은 알약에 마커 크기 원 n 개
-    p, ts = pill(R, -span(R, n) / 2, n, ring)
+    p, ts = pill(R, -lim + w / R, n, ring)
     o += p
+    # 넘침 칸 — 데이터 알약 뒤에 마커 하나 자리. 점선 · 오른쪽이 열림 = 이 구역에 신호를 한 번 넘쳐 넣을 수 있다
+    tc = ts[-1] + (2 * w + OV) / R
+    te = tc + (w + 6) / R
+    a0, b0 = P(R + w, tc), P(R - w, tc)
+    dash = 'fill="none" stroke="%s" stroke-width="2" stroke-dasharray="5 4" opacity=".85"' % ring
+    o += '<path d="M%s %s A%s %s 0 0 0 %s %s" %s/>' % (f(a0[0]), f(a0[1]), f(w), f(w), f(b0[0]), f(b0[1]), dash)
+    for rr in (R - w, R + w):
+        p0, p1_ = P(rr, tc), P(rr, te)
+        o += '<path d="M%s %s A%s %s 0 0 1 %s %s" %s/>' % (f(p0[0]), f(p0[1]), f(rr), f(rr), f(p1_[0]), f(p1_[1]), dash)
     for t in ts:
         x, y = P(R, t)
         o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="1.6" opacity=".55"/>' % (f(x), f(y), MR, ring)
@@ -412,7 +422,7 @@ def score_track(c):
         x0, y0 = pt(c, TR2, a0); x1, y1 = pt(c, TR2, a1); x2, y2 = pt(c, TR1, a1); x3, y3 = pt(c, TR1, a0)
         gold = n in GOLD
         alien = n in ALIEN_CELL
-        fill = ALIEN_BG if alien else '#ffd27a' if gold else '#3a4670' if n % 10 == 0 else '#252e4c' if n % 5 == 0 else '#171d33'
+        fill = ALIEN_BG if alien else '#ffd27a' if gold else '#4a5888' if n % 10 == 0 else '#34406a' if n % 5 == 0 else '#273154'
         o += '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="%s" stroke="#5d6880" stroke-width="1.4"/>' % (
             f(x0), f(y0), TR2, TR2, f(x1), f(y1), f(x2), f(y2), TR1, TR1, f(x3), f(y3), fill)
         mid = a0 + 1.8
