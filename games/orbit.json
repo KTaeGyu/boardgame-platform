@@ -5,7 +5,7 @@
   "players": 4,
   "table": {
     "w": 1920,
-    "h": 3920,
+    "h": 4040,
     "grid": 40
   },
   "objects": [
@@ -14,7 +14,7 @@
       "name": "우주",
       "size": {
         "w": 1920,
-        "h": 3920
+        "h": 4040
       },
       "spawn": {
         "x": 0,
@@ -30,7 +30,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:edc2d042e356ec16641dd868cede573d02051342ff7776ec82c40e156517e337"
+              "asset": "sha256:dcf96b79d904a839d4e98e0c8ef8de141942ccc484464bc450b9be0cef7b53c1"
             }
           ]
         }
@@ -44,7 +44,7 @@
       ],
       "size": {
         "w": 1800,
-        "h": 3710
+        "h": 3809
       },
       "spawn": {
         "x": 60,
@@ -59,7 +59,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:29d9637c07fa08aaa3a4a44bc4d877d91cc246bf5bbeb16ac35694671493eb3e"
+              "asset": "sha256:3f64274fa2a00fa1953915012365cb96bb33b2bcd139f63be450c20771bc8a32"
             }
           ]
         }

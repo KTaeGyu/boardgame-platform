@@ -11,7 +11,7 @@ from orbit_marks import MR, f, fame_mark
 
 TECH = {'red': ('#d9534f', '#3a1c22'), 'orange': ('#e8a23a', '#3a2a16'), 'blue': ('#4a7fd6', '#16233f')}
 RINGC = {1: '#e9ad36', 2: '#d9534f', 3: '#4a7fd6'}   # 공전판 테두리 색과 같다 — 1 노랑 · 2 빨강 · 3 파랑
-TW, TH, TG = 75, 150, 12           # 칩 자리 너비·높이·사이 — 칩은 세로로 긴 플로피디스크 모양, 1:2
+TW, TH, TG = 90, 150, 12           # 칩 자리 너비·높이·사이 — 칩은 세로로 긴 플로피디스크 모양, 3:5
 DH, DG = TW * 4 / 3, 6             # 칩 자리 밑 설명 칸(어떤 기술인지 마크가 들어갈 자리 — 아직 빈칸) 높이(3:4) · 칩 자리와 사이
 TT = TH + DG + DH                  # 칩 자리 + 설명 칸
 SPOT = 0                           # 칸 위로 튀어나온 것 없음(2점 칩은 더미 맨 위에 작게 얹는다 — 판에 표시 없음)
@@ -37,6 +37,18 @@ def tech_slot(x, y, col):
         f(x + 8), f(y + 8), TW - 16, TH - 16, edge)
     s += '<rect x="%s" y="%s" width="%s" height="%s" rx="8" fill="%s" stroke="%s" stroke-width="2"/>' % (f(x), f(y + TH + DG), TW, f(DH), bg, edge)   # 설명 칸
     return s
+
+
+PAD = 12                           # 기술 색별 바탕 판 여백
+OBG = OR + CR + 40                 # 공전 검은 원 바탕 반지름(링 번호까지 안에)
+
+
+def tech_panel(x, y, col):
+    """색별 바탕 판 — 칩 자리 넷 + 설명 칸을 묶는다. 칩 자리 바탕보다 어둡게, 테두리는 그 색 흐리게"""
+    edge, bg = TECH[col]
+    dark = '#%02x%02x%02x' % tuple(int(bg[i:i + 2], 16) // 2 for i in (1, 3, 5))
+    return '<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="%s" stroke="%s" stroke-width="1.5" stroke-opacity=".6"/>' % (
+        f(x - PAD), f(y - PAD), f(RW + 2 * PAD), f(TT + 2 * PAD), dark, edge)
 
 
 def ring_icon(n, r):
@@ -99,21 +111,21 @@ def lower(solar, keep, W):
         return sy + math.sqrt(max(keep * keep - dx * dx, 0))
 
     o = ''
-    # 파랑 — 왼쪽 아래, 한 줄로 묶어 둘레에 닿지 않는 만큼만 올린다(둘레에 가장 가까운 것은 오른쪽 끝)
-    by = clear_y(M + RW) + SPOT
-    blue = [(M + i * (TW + TG), by) for i in range(4)]
-    for x, y in blue:
-        o += tech_slot(x, y, 'blue')
+    # 파랑 — 왼쪽 아래, 한 줄로 묶어(바탕 판까지) 둘레에 닿지 않는 만큼만 올린다(둘레에 가장 가까운 것은 오른쪽 위 모서리)
+    by = clear_y(M + RW + PAD) + PAD
     # 빨강 · 주황 — 파랑 아래 한 줄
-    ry = max(y for _, y in blue) + TT + 16 + SPOT + 20
+    ry = by + TT + 2 * PAD + 12
+    o += tech_panel(M, by, 'blue') + tech_panel(M, ry, 'red') + tech_panel(M + RW + 32, ry, 'orange')
     for i in range(4):
-        o += tech_slot(M + i * (TW + TG), ry, 'red') + tech_slot(M + RW + 32 + i * (TW + TG), ry, 'orange')
+        x = M + i * (TW + TG)
+        o += tech_slot(x, by, 'blue') + tech_slot(x, ry, 'red') + tech_slot(x + RW + 32, ry, 'orange')
     bottom = ry + TT
     # 명성 — 오른쪽 아래, 0 줄이 기술 줄 아래 끝과 같은 높이
     fx = W - M - FW
     o += fame(fx, bottom)
-    # 공전 — 주황과 명성 사이, 아래 칸이 기술 줄 아래 끝에 맞게
+    # 공전 — 주황과 명성 사이, 검은 원 바탕의 아래 끝이 기술 바탕 판 아래 끝과 같게
     ox = (M + 2 * RW + 32 + fx) / 2
-    oy = bottom - (OR * .5 + CR)
+    oy = bottom + PAD - OBG
+    o += '<circle cx="%s" cy="%s" r="%s" fill="#05060a"/>' % (f(ox), f(oy), OBG)
     o += orbit(ox, oy)
     return o, bottom
