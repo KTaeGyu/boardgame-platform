@@ -135,12 +135,13 @@ def asteroids(seed):
 
 
 def comet():
-    # 꼬리는 늘 태양 반대쪽(위)
-    s = '<path d="M-7 12 Q-12 -20 -4 -40 L4 -40 Q12 -20 7 12 Z" fill="#bfe6ff" opacity=".45"/>'
+    # 꼬리는 시계 방향(칸의 +x) — 위로 그린 것을 90° 돌리고, 머리~꼬리 끝이 칸 가운데에 오게 민다
+    s = '<g transform="translate(-8 0) rotate(90)">'
+    s += '<path d="M-7 12 Q-12 -20 -4 -40 L4 -40 Q12 -20 7 12 Z" fill="#bfe6ff" opacity=".45"/>'
     s += '<path d="M-3 12 Q-5 -14 0 -34 Q5 -14 3 12 Z" fill="#fff" opacity=".55"/>'
     s += '<circle cy="14" r="11" fill="#9fd4ff" opacity=".45"/>'
     s += '<circle cy="14" r="6" fill="#f2fbff"/>'
-    return s
+    return s + '</g>'
 
 
 def content(kind, seed):
@@ -179,7 +180,7 @@ def board(cells, c, fill, edge, upright=False):
             continue
         mid = 45 * sec - 22.5
         x, y = pt(c, (RING[ring - 1] + RING[ring]) / 2, mid)
-        rot = mid + (180 if upright and 90 < mid < 270 else 0)
+        rot = mid + (180 if upright and 90 < mid < 270 and kind != 'comet' else 0)   # 혜성은 뒤집지 않는다 — 꼬리가 늘 시계 방향
         s += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x), f(y), f(rot), content(kind, '%d-%d-%s' % (ring, sec, kind)))
     return s
 
