@@ -1,16 +1,17 @@
 """궤도 탐사(가칭) 하판 부분 — 기술 개발 · 공전 · 명성(0~10). 따로 판이 아니라 상판(orbit_top.py)이 태양계 아래에 함께 그린다.
   lower(solar, keep, W) → (그림, 맨 아래 y). 좌표는 상판 좌표. 태양계 둘레(가운데 solar · 반지름 keep)를 피해 끼워 넣는다.
 기술 개발: 파랑 4 는 왼쪽 아래 빈 곳(한 줄로, 들어가는 만큼만 위로) · 빨강 4 · 주황 4 는 그 아래 한 줄.
-  칸은 기술 타일 더미(종마다 4장)가 놓일 자리(빈 틀). 칸 위 가장자리에 걸친 작은 칸 = 2점 타일 자리 — 처음 그 기술을 개발한 사람이 기술과 함께 가져간다.
+  칸은 기술 칩 더미(종마다 4개, 칸에 꼭 맞음)가 놓일 자리(빈 틀). 그 위 5번째로 2점 칩이 칩 위쪽에 작게(가운데 보상을 안 가리게) — 판에는 표시 없음.
+  처음 그 기술을 개발한 사람이 기술과 함께 2점 칩을 가져간다.
 공전: 1·2·3링 칸 셋을 삼각형으로 — 공전 토큰이 반시계 방향으로 돈다(1 → 2 → 3 → 1). 공전판도 반시계로 돈다. 링 색은 공전판 테두리 색.
 명성: 오른쪽 아래 빈 곳, 0(아래) ~ 10(위) 세로 칸. 점·선·면만."""
 import math
-from orbit_marks import MR, f, fame_mark, vp_mark
+from orbit_marks import MR, f, fame_mark
 
 TECH = {'red': ('#d9534f', '#3a1c22'), 'orange': ('#e8a23a', '#3a2a16'), 'blue': ('#4a7fd6', '#16233f')}
 RINGC = {1: '#e9ad36', 2: '#d9534f', 3: '#4a7fd6'}   # 공전판 테두리 색과 같다 — 1 노랑 · 2 빨강 · 3 파랑
 TW, TH, TG = 100, 150, 12          # 타일 자리 너비·높이·사이
-SPOT = 23                          # 2점 타일 자리가 칸 위로 튀어나온 만큼
+SPOT = 0                           # 칸 위로 튀어나온 것 없음(2점 칩은 더미 맨 위에 작게 얹는다 — 판에 표시 없음)
 RW = 4 * TW + 3 * TG               # 한 색 줄 폭
 MW, NW = 4 * 38 + 8, 44            # 명성: 말 자리 폭 · 숫자 폭
 FW = MW + NW
@@ -31,9 +32,7 @@ def tech_slot(x, y, col):
     s = '<rect x="%s" y="%s" width="%s" height="%s" rx="12" fill="%s" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), TW, TH, bg, edge)
     s += '<rect x="%s" y="%s" width="%s" height="%s" rx="8" fill="none" stroke="%s" stroke-width="1.2" stroke-dasharray="5 4" opacity=".55"/>' % (
         f(x + 10), f(y + 10), TW - 20, TH - 20, edge)
-    cx = x + TW / 2   # 2점 타일 자리 — 더미 위(칸 위 가장자리에 걸침)
-    s += '<rect x="%s" y="%s" width="46" height="46" rx="9" fill="#0a1022" stroke="%s" stroke-width="2"/>' % (f(cx - 23), f(y - SPOT), edge)
-    return s + vp_mark(cx, y, 2, 13)
+    return s
 
 
 def ring_icon(n, r):
