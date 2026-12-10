@@ -380,7 +380,7 @@ def sector_content(name, col, n, first, after):
     o += label(0, 72, name, 13, '#e6ecf7', 'middle')
     # 참여자 보상 — 왼쪽 위 모서리(완료하면 참여한 사람 모두 명성 1)
     t = -math.radians(22.5) + 46 / RR
-    x, y = P(RR, t)
+    x, y = P(RR - 8, t)   # 위 구역 표시의 체크와 겹치지 않게 조금 안쪽
     o += '<g transform="translate(%s %s) rotate(%s)">%s<g transform="translate(34 0)">%s%s</g></g>' % (
         f(x), f(y), f(math.degrees(t)), people(), fame_mark(13.5), count_num(-11, 0, 1, 17.5))
     # 그 위 — 구역 표시: 바움쿠헨 한 조각(태양 둘레 띠 조각, 구역 색) 안에 신호의 세로줄 셋
@@ -395,7 +395,10 @@ def sector_content(name, col, n, first, after):
     cx_, cy_ = P((r1 + r2) / 2, tg)
     bars = ''.join('<path d="M%s %sV%s" stroke="#ffffff" stroke-width="3.1" stroke-linecap="round"/>' % (f(dx), f(-hh), f(hh))
                    for dx, hh in ((-5.6, 3.8), (0, 6.2), (5.6, 3.8)))
-    o += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(cx_), f(cy_), f(math.degrees(tg)), bars)
+    # 오른쪽 아래 체크 — 이 색 구역을 완료했다
+    chk = ('<circle cx="25" cy="10" r="8" fill="#10131c" stroke="#ffffff" stroke-width="1.6"/>'
+           '<path d="M21.2 10.2 L24 13 L29 7.4" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
+    o += '<g transform="translate(%s %s) rotate(%s)">%s%s</g>' % (f(cx_), f(cy_), f(math.degrees(tg)), bars, chk)
     return o
 
 
