@@ -7,7 +7,7 @@
 import math, os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from orbit_marks import MR, SIGNAL, alien_mark, count_num, fame_mark, reward_icon   # noqa: E402
+from orbit_marks import MR, SIGNAL, alien_mark, count_num, fame_mark, reward_icon, reward_row   # noqa: E402
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
@@ -297,6 +297,23 @@ def sector_content(name, col, n, first, after):
             f(R - w), f(R - w), f(b0[0]), f(b0[1]), f(w), f(w), f(a0[0]), f(a0[1]))
         return '<path d="%s" fill="#0a1022" stroke="%s" stroke-width="%s"/>' % (d, stroke, sw), [t0 + step * i for i in range(k)]
 
+    def tail(R, t0, m, stroke, sw=2):
+        """오른쪽이 열린 길 — 왼쪽은 반원으로 막고 두 줄이 시계 방향으로 뻗다 옅어진다(행성 궤도 꼬리처럼). 보상 m 개 자리 각을 돌려준다"""
+        step = (2 * MR + 5) / R
+        t1 = t0 + step * (m - 1) + step * 1.6     # 줄 끝
+        a0, b0 = P(R + w, t0), P(R - w, t0)
+        o = '<path d="M%s %s A%s %s 0 0 0 %s %s" fill="none" stroke="%s" stroke-width="%s"/>' % (
+            f(a0[0]), f(a0[1]), f(w), f(w), f(b0[0]), f(b0[1]), stroke, sw)
+        n_ = 24
+        for rr in (R - w, R + w):
+            for i in range(n_):
+                u0, u1 = i / n_, (i + 1) / n_
+                op = 1 if u0 < .55 else max(.05, 1 - (u0 - .55) / .45)
+                p0, p1 = P(rr, t0 + (t1 - t0) * u0), P(rr, t0 + (t1 - t0) * u1)
+                o += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="%s" opacity="%s"/>' % (
+                    f(p0[0]), f(p0[1]), f(rr), f(rr), f(p1[0]), f(p1[1]), stroke, sw, f(op))
+        return o, [t0 + step * i for i in range(m)]
+
     def icons(R, ts, items):
         o = ''
         for t, (kind, v) in zip(ts, items):
@@ -304,29 +321,28 @@ def sector_content(name, col, n, first, after):
             o += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x), f(y), f(math.degrees(t)), reward_icon(kind, v, 0, 0))
         return o
 
-    def mids(ts, m):   # 칸 len(ts) 개 알약 가운데에 m 개를 고르게
-        c = (ts[0] + ts[-1]) / 2
-        st = ts[1] - ts[0]
-        return [c + st * (i - (m - 1) / 2) for i in range(m)]
-
     def span(R, k):
         return (2 * MR + 5) / R * (k - 1)
 
     o = ''
-    # 보상 줄 — 첫 보상은 마커 크기 원(둘이면 두 칸 알약), 이후 보상은 그 오른쪽 알약. 매번 같으면 알약 하나
+    # 보상 줄 — 첫 보상은 마커 크기 원, 추가 칸은 그 오른쪽에 열린 길. 매번 같으면 열린 길 하나
     RR = SR2 - 42
     gap = (2 * w + 8) / RR
-    if after:
-        k1, k2 = len(first), len(after) + 1   # 이후 보상 알약은 한 칸 더 길게 — 데이터 알약처럼 «줄» 로 보이게
-        total = span(RR, k1) + gap + span(RR, k2)
+    if after:   # 첫 보상은 마커 크기 원 한 칸(보상이 둘이면 위성처럼 작게 나란히) + 오른쪽에 열린 추가 칸 길
+        m = len(after)
+        total = gap + span(RR, m) + (2 * MR + 5) / RR * 1.6
         t0 = -total / 2
-        p1, ts1 = pill(RR, t0, k1, '#e6ecf7')
-        p2, ts2 = pill(RR, t0 + span(RR, k1) + gap, k2, '#9aa6bd', 2)
-        o += p1 + icons(RR, ts1, first) + p2 + icons(RR, mids(ts2, len(after)), after)
-    else:
-        k = len(first) + 1
-        p2, ts2 = pill(RR, -span(RR, k) / 2, k, '#9aa6bd', 2)
-        o += p2 + icons(RR, mids(ts2, len(first)), first)
+        p1, _ = pill(RR, t0, 1, '#e6ecf7')
+        x_, y_ = P(RR, t0)
+        inner = reward_icon(*first[0], 0, 0) if len(first) == 1 else '<g transform="scale(.667)">%s</g>' % reward_row(first)
+        p1 += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x_), f(y_), f(math.degrees(t0)), inner)
+        p2, ts2 = tail(RR, t0 + gap, m, '#9aa6bd')
+        o += p1 + p2 + icons(RR, ts2, after)
+    else:       # 매번 같은 보상 — 열린 길 하나
+        m = len(first)
+        total = span(RR, m) + (2 * MR + 5) / RR * 1.6
+        p2, ts2 = tail(RR, -total / 2, m, '#9aa6bd')
+        o += p2 + icons(RR, ts2, first)
     # 데이터 칸 — 굽은 알약에 마커 크기 원 n 개
     R = RC - 10
     p, ts = pill(R, -span(R, n) / 2, n, ring)
