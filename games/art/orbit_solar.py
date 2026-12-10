@@ -336,8 +336,8 @@ def sector_content(name, col, n, first, after):
         t0 = -lim + w / RR    # 원 왼쪽 끝 = 데이터 알약 왼쪽 끝
         x_, y_ = P(RR, t0)
         p1 = '<circle cx="%s" cy="%s" r="%s" fill="#0a1022" stroke="#e6ecf7" stroke-width="2.5"/>' % (f(x_), f(y_), f(w))
-        if len(first) == 1:   # 흔적은 역삼각형이라 무게중심이 위로 4.5 뜬다 — 원 가운데에 맞춰 내린다
-            inner = '<g transform="translate(0 %s)">%s</g>' % (4.5 if first[0][0] == 'trace' else 0, reward_icon(*first[0], 0, 0))
+        if len(first) == 1:
+            inner = reward_icon(*first[0], 0, 0)
         else:
             inner = '<g transform="scale(.667)">%s</g>' % reward_row(first)
         p1 += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x_), f(y_), f(math.degrees(t0)), inner)
@@ -350,14 +350,14 @@ def sector_content(name, col, n, first, after):
     # 데이터 칸 — 굽은 알약에 마커 크기 원 n 개
     p, ts = pill(R, -lim + w / R, n, ring)
     o += p
-    # 넘침 칸 — 데이터 알약 뒤에 마커 하나 자리. 점선 · 오른쪽이 열림 = 이 구역에 신호를 한 번 넘쳐 넣을 수 있다
-    tc = ts[-1] + (2 * w + OV) / R
-    te = tc + (w + 6) / R
+    # 넘침 칸 — 데이터 알약 뒤에 마커 하나 자리. 점선 · 데이터 쪽(왼쪽)이 열림 = 이 구역에 신호를 한 번 넘쳐 넣을 수 있다
+    ts_ = ts[-1] + (w + OV) / R          # 열린 왼쪽 끝
+    tc = ts_ + (w + 6) / R               # 오른쪽 반원 가운데
     a0, b0 = P(R + w, tc), P(R - w, tc)
     dash = 'fill="none" stroke="%s" stroke-width="2" stroke-dasharray="5 4" opacity=".85"' % ring
-    o += '<path d="M%s %s A%s %s 0 0 0 %s %s" %s/>' % (f(a0[0]), f(a0[1]), f(w), f(w), f(b0[0]), f(b0[1]), dash)
+    o += '<path d="M%s %s A%s %s 0 0 1 %s %s" %s/>' % (f(a0[0]), f(a0[1]), f(w), f(w), f(b0[0]), f(b0[1]), dash)
     for rr in (R - w, R + w):
-        p0, p1_ = P(rr, tc), P(rr, te)
+        p0, p1_ = P(rr, ts_), P(rr, tc)
         o += '<path d="M%s %s A%s %s 0 0 1 %s %s" %s/>' % (f(p0[0]), f(p0[1]), f(rr), f(rr), f(p1_[0]), f(p1_[1]), dash)
     for t in ts:
         x, y = P(R, t)

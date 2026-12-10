@@ -211,8 +211,8 @@ def reward_icon(kind, v, x, y):
     t = lambda inner: '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y), inner)
     if kind == 'vp':
         return vp_mark(x, y, v)
-    if kind == 'trace':
-        return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y - 1.5), gem_any(15) if v == 'any' else gem(v, 15))
+    if kind == 'trace':   # 역삼각형은 무게중심이 위로 뜬다(-0.2s) — 3 내려 무게중심을 (x, y) 에
+        return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y + 3), gem_any(15) if v == 'any' else gem(v, 15))
     if kind == 'data':
         return t(data_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v else ''))
     if kind in ('card', 'pick'):
