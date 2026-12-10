@@ -85,21 +85,23 @@ def orbit(ox, oy):
     return o
 
 
-def fame(fx, fy1):
-    """명성 0~10 — fx 왼쪽, fy1 0 줄 아래. 줄마다 왼쪽은 말 4개 자리(반투명 흰, 6 은 더 불투명, 왼쪽 끝 둥글게) · 오른쪽은 숫자(명성 갈색 바탕 흰 글씨, 왼쪽 < · 오른쪽 각지게) — 바로 붙인다"""
+def fame(fx, fy1, k=1):
+    """명성 0~10 — fx 왼쪽, fy1 0 줄 아래, k 배. 줄마다 왼쪽은 말 4개 자리(반투명 흰, 6 은 더 불투명, 왼쪽 끝 둥글게) · 오른쪽은 숫자(명성 갈색 바탕 흰 글씨, 왼쪽 < · 오른쪽 각지게) — 바로 붙인다.
+    명성 마크는 숫자 칸 위"""
     o = ''
+    mw, nw, ch, rg = MW * k, NW * k, CH * k, RG * k
     for v in range(11):
-        y = fy1 - (v + 1) * CH + RG / 2
-        hh = CH - RG
+        y = fy1 - (v + 1) * ch + rg / 2
+        hh = ch - rg
         r = hh / 2
         o += '<path d="M%s %s H%s V%s H%s A%s %s 0 0 1 %s %s Z" fill="#ffffff" fill-opacity="%s"/>' % (
-            f(fx + r), f(y), f(fx + MW + 6), f(y + hh), f(fx + r), f(r), f(r), f(fx + r), f(y), .5 if v == 6 else .16)   # 숫자 칸 < 밑까지 — 틈 없이
-        nx = fx + MW
-        tip = 12
+            f(fx + r), f(y), f(fx + mw + 6 * k), f(y + hh), f(fx + r), f(r), f(r), f(fx + r), f(y), .5 if v == 6 else .16)   # 숫자 칸 < 밑까지 — 틈 없이
+        nx = fx + mw
+        tip = 12 * k
         o += '<path d="M%s %s L%s %s H%s V%s H%s Z" fill="#af543f"/>' % (
-            f(nx - tip / 2), f(y + hh / 2), f(nx + tip / 2), f(y), f(nx + NW), f(y + hh), f(nx + tip / 2))
-        o += label(nx + NW / 2 + 4, y + hh / 2 + 6, '%d' % v, 16, '#ffffff', spacing=0)
-    return o + '<g transform="translate(%s %s)">%s</g>' % (f(fx + FW / 2), f(fy1 - 11 * CH - 26), fame_mark(18))
+            f(nx - tip / 2), f(y + hh / 2), f(nx + tip / 2), f(y), f(nx + nw), f(y + hh), f(nx + tip / 2))
+        o += label(nx + nw / 2 + 4 * k, y + hh / 2 + 6 * k, '%d' % v, 16 * k, '#ffffff', spacing=0)
+    return o + '<g transform="translate(%s %s)">%s</g>' % (f(fx + mw + nw / 2 + 3 * k), f(fy1 - 11 * ch - 24 * k), fame_mark(18 * k))
 
 
 def lower(solar, keep, W):
@@ -121,8 +123,12 @@ def lower(solar, keep, W):
         o += tech_slot(x, by, 'blue') + tech_slot(x, ry, 'red') + tech_slot(x + RW + 32, ry, 'orange')
     bottom = ry + TT
     # 명성 — 오른쪽 아래, 0 줄이 기술 줄 아래 끝과 같은 높이
-    fx = W - M - FW
-    o += fame(fx, bottom)
+    # 크기는 맨 윗줄 왼쪽 끝이 태양계 둘레 가까이 닿을 만큼 키운다
+    k = 1
+    while k < 2 and clear_y(W - M - FW * (k + .02)) + 14 < bottom - 11 * CH * (k + .02):
+        k += .02
+    fx = W - M - FW * k
+    o += fame(fx, bottom, k)
     # 공전 — 주황과 명성 사이, 검은 원 바탕의 아래 끝이 기술 바탕 판 아래 끝과 같게
     ox = (M + 2 * RW + 32 + fx) / 2
     oy = bottom + PAD - OBG
