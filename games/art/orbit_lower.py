@@ -1,7 +1,7 @@
 """궤도 탐사(가칭) 하판 그림 — 상판 아래. 왼쪽부터 기술 개발 · 공전 · 명성(0~10).
   python games/art/orbit_lower.py <출력 폴더>  →  npm run asset -- <출력 폴더>/*.svg  →  games/orbit.json 의 해시를 바꾼다
 기술 개발: 위 줄 빨강 4 · 주황 4, 아래 줄 파랑 4(빨강 아래). 칸은 기술 타일 더미가 놓일 자리(빈 틀).
-공전: 1·2·3링 칸 셋을 삼각형으로 — 공전 토큰이 시계 방향으로 돈다(1 → 2 → 3 → 1). 칸 색은 공전판 테두리 색.
+공전: 1·2·3링 칸 셋을 삼각형으로 — 공전 토큰이 반시계 방향으로 돈다(1 → 2 → 3 → 1). 공전판도 반시계로 돈다. 칸 색은 공전판 테두리 색.
 명성: 0(아래) ~ 10(위) 세로 칸. 점·선·면만."""
 import math, os, sys
 from orbit_marks import MR, f, fame_mark
@@ -42,28 +42,28 @@ RW = 4 * TW + 3 * TG               # 한 색 줄 폭
 o += tech_row(X0, ROW[0], 'red') + tech_row(X0 + RW + 32, ROW[0], 'orange') + tech_row(X0, ROW[1], 'blue')
 o += label(X0 + 4, ROW[0] - 22, 'TECH', 14, anchor='start', spacing=4)
 
-# ── 공전 — 1·2·3링 칸 셋이 삼각형, 시계 방향 화살표 ───────────────
+# ── 공전 — 1·2·3링 칸 셋이 삼각형, 반시계 방향 화살표 ───────────────
 OX = X0 + 2 * RW + 32 + 210        # 삼각형 가운데
 OY = H / 2 + 10
 OR = 112                           # 가운데에서 칸까지
 CR = MR + 14                       # 칸 반지름 — 공전 토큰이 올라간다
-ANG = {1: -90, 2: 30, 3: 150}      # 1 위 · 2 오른쪽 아래 · 3 왼쪽 아래 (화면 각, 시계 방향으로 1→2→3)
+ANG = {1: -90, 2: 150, 3: 30}      # 1 위 · 2 왼쪽 아래 · 3 오른쪽 아래 (화면 각, 반시계 방향으로 1→2→3)
 
 
 def P(r, deg):
     return OX + r * math.cos(math.radians(deg)), OY + r * math.sin(math.radians(deg))
 
 
-# 화살표 — 칸 사이를 같은 원 위로 시계 방향
+# 화살표 — 칸 사이를 같은 원 위로 반시계 방향(그리기는 다음 칸에서 이 칸 쪽으로 시계 호, 머리는 다음 칸 쪽 끝)
 gap = math.degrees((CR + 12) / OR)
 for n in (1, 2, 3):
-    a0, a1 = ANG[n] + gap, ANG[n % 3 + 1] - gap
+    a1, a0 = ANG[n] - gap, ANG[n % 3 + 1] + gap   # a0(다음 칸 옆) ~ a1(이 칸 옆) 시계 호
     if a1 < a0:
         a1 += 360
     x0, y0 = P(OR, a0); x1, y1 = P(OR, a1)
     o += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="#9aa6bd" stroke-width="3" stroke-linecap="round"/>' % (f(x0), f(y0), OR, OR, f(x1), f(y1))
-    t = math.radians(a1 + 90)       # 끝에서 진행 방향(시계)
-    hx, hy = x1 + 4 * math.cos(t), y1 + 4 * math.sin(t)
+    t = math.radians(a0 - 90)       # 다음 칸 쪽 끝에서 반시계 진행 방향
+    hx, hy = x0 + 4 * math.cos(t), y0 + 4 * math.sin(t)
     o += '<path d="M%s %s L%s %s L%s %s Z" fill="#9aa6bd"/>' % (
         f(hx + 7 * math.cos(t)), f(hy + 7 * math.sin(t)), f(hx + 7 * math.cos(t + 2.4)), f(hy + 7 * math.sin(t + 2.4)),
         f(hx + 7 * math.cos(t - 2.4)), f(hy + 7 * math.sin(t - 2.4)))
