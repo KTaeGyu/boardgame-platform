@@ -304,31 +304,25 @@ def sector_content(name, col, n, first, after):
     g += '<path d="M%s -14 V14" stroke="#4a5578" stroke-width="1.5"/>' % f(x + 6); x += 16
     g += '<g transform="translate(%s 0)">%s</g>' % (f(x + 10), people()); x += 26
     g += '<g transform="translate(%s 0)">%s%s</g>' % (f(x + 22), fame_mark(13.5), count_num(-11, 0, 1, 17.5)); x += 38
-    # 데이터 칸 — 태양을 중심으로 도는 띠(행성 궤도 길처럼 두 줄) 하나를 칸막이로 n 칸. 구역 가운데에 오고, 보상 줄은 그 안쪽
+    # 데이터 칸 — 태양을 중심으로 굽은 알약 하나에 마커 크기 원 n 개가 나란히. 구역 가운데에 오고, 보상 줄은 그 안쪽
     ring = STAR[col] if col != 'black' else '#cfd6e6'
     RC = (SR1 + SR2) / 2          # 로컬 원점 = 태양에서 RC — 태양은 (0, RC)
-    R = RC - 6                    # 띠 가운데 반지름
-    step = (2 * MR + 6) / R       # 칸 하나의 각(라디안)
-    half = step * n / 2
+    R = RC - 6                    # 알약 가운데 반지름
+    w = MR + 4                    # 알약 두께의 절반 — 마커 원 + 여유
+    step = (2 * MR + 5) / R       # 원 사이 각(라디안)
+    h = step * (n - 1) / 2        # 첫·끝 원 가운데 각
 
     def P(rr, t):                 # t = 위(바깥)에서 시계 방향 각
-        return 0 + rr * math.sin(t), RC - rr * math.cos(t)
-
-    def band_arc(rr, t0, t1):
-        x0, y0 = P(rr, t0); x1, y1 = P(rr, t1)
-        return x0, y0, x1, y1
-    a = band_arc(R + MR, -half, half); b = band_arc(R - MR, half, -half)
-    o += '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="#0a1022" stroke="none"/>' % (
-        f(a[0]), f(a[1]), f(R + MR), f(R + MR), f(a[2]), f(a[3]), f(b[0]), f(b[1]), f(R - MR), f(R - MR), f(b[2]), f(b[3]))
-    for rr in (R - MR, R + MR):
-        x0, y0, x1, y1 = band_arc(rr, -half, half)
-        o += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="2.5"/>' % (f(x0), f(y0), f(rr), f(rr), f(x1), f(y1), ring)
-    for i in range(n + 1):   # 칸막이 — 양 끝은 막는다
-        t = -half + step * i
-        x0, y0 = P(R - MR, t); x1, y1 = P(R + MR, t)
-        end = i in (0, n)
-        o += '<path d="M%s %s L%s %s" stroke="%s" stroke-width="%s" opacity="%s"/>' % (
-            f(x0), f(y0), f(x1), f(y1), ring, 2.5 if end else 2, 1 if end else .8)
+        return rr * math.sin(t), RC - rr * math.cos(t)
+    a0, a1 = P(R + w, -h), P(R + w, h)
+    b1, b0 = P(R - w, h), P(R - w, -h)
+    d = 'M%s %s A%s %s 0 0 1 %s %s A%s %s 0 0 1 %s %s A%s %s 0 0 0 %s %s A%s %s 0 0 1 %s %s Z' % (
+        f(a0[0]), f(a0[1]), f(R + w), f(R + w), f(a1[0]), f(a1[1]), f(w), f(w), f(b1[0]), f(b1[1]),
+        f(R - w), f(R - w), f(b0[0]), f(b0[1]), f(w), f(w), f(a0[0]), f(a0[1]))
+    o += '<path d="%s" fill="#0a1022" stroke="%s" stroke-width="2.5"/>' % (d, ring)
+    for i in range(n):   # 마커 자리 원
+        x_, y_ = P(R, -h + step * i)
+        o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="1.6" opacity=".55"/>' % (f(x_), f(y_), MR, ring)
     o += '<g transform="translate(%s 60)">%s</g>' % (f(-x / 2), g)
     return o
 
