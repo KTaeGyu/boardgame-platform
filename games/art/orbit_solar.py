@@ -356,8 +356,8 @@ for k in range(4):
 
 
 GOLD = (25, 50, 70)   # 노란 바탕·검은 글씨 칸
-ALIEN_CELL = (20, 30)   # 외계인 칸 — 보라 바탕 + 외계인 마크
-ALIEN_BG = '#5b3aa8'
+ALIEN_CELL = (20, 30)   # 외계인 칸 — 감춰진 외계인 덮개 바탕색 + 외계인 마크
+ALIEN_BG = '#0b1024'
 
 
 # ── 점수 트랙 — 구역 타일 바깥 고리. 1~100, 12시 바로 오른쪽이 1 · 시계 방향 ──────────
@@ -383,7 +383,7 @@ def score_track(c):
             f(4.5 if not big else 5), f(x), f(y), f(rot), 15 if big else 12, 800 if big or gold else 700, '#10131c' if gold else '#ffffff' if alien else '#ffd27a' if big else '#c9d3e8', n)
         if alien:
             mx, my = pt(c, TR1 + 22, mid)
-            o += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(mx), f(my), f(rot), alien_mark(24))
+            o += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(mx), f(my), f(mid), alien_mark(24))   # 얼굴은 늘 바깥쪽(숫자처럼 뒤집지 않음)
     o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#9aa6bd" stroke-width="2"/>' % (f(c), f(c), TR2)
     o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#9aa6bd" stroke-width="2"/>' % (f(c), f(c), TR1)
     return o
