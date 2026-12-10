@@ -135,10 +135,22 @@ def asteroids(seed):
 
 
 def comet():
-    # 꼬리는 시계 방향(칸의 +x) — 위로 그린 것을 90° 돌리고, 머리~꼬리 끝이 칸 가운데에 오게 민다
-    s = '<g transform="translate(-8 0) rotate(90)">'
-    s += '<path d="M-7 12 Q-12 -20 -4 -40 L4 -40 Q12 -20 7 12 Z" fill="#bfe6ff" opacity=".45"/>'
-    s += '<path d="M-3 12 Q-5 -14 0 -34 Q5 -14 3 12 Z" fill="#fff" opacity=".55"/>'
+    """혜성 — 꼬리는 시계 방향(칸의 +x). 위로 그린 것을 90° 돌리고 머리~꼬리 끝이 칸 가운데에 오게 민다.
+    꼬리는 머리에서 끝으로 넓어지고(끝 폭 40) 끝은 흐리게 — 흐림 필터 대신 띠를 잘게 나눠 끝으로 갈수록 옅게, 폭 다른 꼬리를 겹쳐 가장자리를 부드럽게"""
+    s = '<g transform="translate(-10 0) rotate(90)">'
+    y0, L, N = 12, 56, 24          # 꼬리 시작 y · 길이 · 흐려지는 띠 수
+
+    def cone(k, col, op, ln=1.0):   # ln — 길이 비율. 겹친 꼬리마다 끝을 어긋나게 해 끝 경계가 한 줄로 서지 않게
+        hw = lambda u: k * (7 + 13 * u)
+        y = lambda u: y0 - L * ln * u
+        quad = lambda u0, u1, a: '<path d="M%s %s L%s %s L%s %s L%s %s Z" fill="%s" opacity="%s"/>' % (
+            f(-hw(u0)), f(y(u0)), f(-hw(u1)), f(y(u1)), f(hw(u1)), f(y(u1)), f(hw(u0)), f(y(u0)), col, f(a))
+        o = quad(0, .5, op)                     # 앞 절반은 한 장
+        for i in range(N):                      # 뒤 절반은 잘게 나눠 끝으로 갈수록 옅게
+            u0, u1 = .5 + .5 * i / N, .5 + .5 * (i + 1) / N
+            o += quad(u0, u1, op * (1 - (i + .5) / N))
+        return o
+    s += cone(1, '#bfe6ff', .16, .86) + cone(.72, '#bfe6ff', .2, 1) + cone(.42, '#e6f6ff', .3, .93) + cone(.16, '#ffffff', .45, .8)
     s += '<circle cy="14" r="11" fill="#9fd4ff" opacity=".45"/>'
     s += '<circle cy="14" r="6" fill="#f2fbff"/>'
     return s + '</g>'
