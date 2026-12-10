@@ -290,7 +290,7 @@ def sector_content(name, col, n, first, after):
     """구역 하나 — 원점이 구역 가운데, 위(-y)가 바깥"""
     o = ''
     # 바깥 줄 — 이름(색은 바깥 띠가 말한다)
-    o += label(0, -51.5, name, 13, '#e6ecf7', 'middle')
+    o += label(0, -34, name, 13, '#e6ecf7', 'middle')
     # 안쪽 줄 — 첫 보상 | 이후 보상 · 완료하면 참여한 사람 모두 명성 1
     g, x = '', 0
     if after:
@@ -304,21 +304,32 @@ def sector_content(name, col, n, first, after):
     g += '<path d="M%s -14 V14" stroke="#4a5578" stroke-width="1.5"/>' % f(x + 6); x += 16
     g += '<g transform="translate(%s 0)">%s</g>' % (f(x + 10), people()); x += 26
     g += '<g transform="translate(%s 0)">%s%s</g>' % (f(x + 22), fame_mark(13.5), count_num(-11, 0, 1, 17.5)); x += 38
-    # 데이터 칸 — 궤도 길처럼 이어진 고리 하나를 칸막이로 n 칸(12시부터 시계 방향). 고리는 왼쪽, 보상은 오른쪽
+    # 데이터 칸 — 태양을 중심으로 도는 띠(행성 궤도 길처럼 두 줄) 하나를 칸막이로 n 칸. 구역 가운데에 오고, 보상 줄은 그 안쪽
     ring = STAR[col] if col != 'black' else '#cfd6e6'
-    r = max(36, (2 * MR + 6) / (2 * math.sin(math.pi / n)))
-    W1 = 2 * (r + MR)
-    left = -(W1 + 24 + x) / 2
-    cx, cy = left + W1 / 2, 20
-    o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#0a1022" stroke-width="%s"/>' % (f(cx), f(cy), f(r), f(2 * MR))
-    for rr in (r - MR, r + MR):
-        o += '<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="2.5"/>' % (f(cx), f(cy), f(rr), ring)
-    for i in range(n):   # 칸막이 — 칸 사이
-        t = 2 * math.pi * (i + .5) / n - math.pi / 2
-        c_, s_ = math.cos(t), math.sin(t)
-        o += '<path d="M%s %s L%s %s" stroke="%s" stroke-width="2" opacity=".8"/>' % (
-            f(cx + (r - MR) * c_), f(cy + (r - MR) * s_), f(cx + (r + MR) * c_), f(cy + (r + MR) * s_), ring)
-    o += '<g transform="translate(%s %s)">%s</g>' % (f(left + W1 + 24), f(cy), g)
+    RC = (SR1 + SR2) / 2          # 로컬 원점 = 태양에서 RC — 태양은 (0, RC)
+    R = RC - 6                    # 띠 가운데 반지름
+    step = (2 * MR + 6) / R       # 칸 하나의 각(라디안)
+    half = step * n / 2
+
+    def P(rr, t):                 # t = 위(바깥)에서 시계 방향 각
+        return 0 + rr * math.sin(t), RC - rr * math.cos(t)
+
+    def band_arc(rr, t0, t1):
+        x0, y0 = P(rr, t0); x1, y1 = P(rr, t1)
+        return x0, y0, x1, y1
+    a = band_arc(R + MR, -half, half); b = band_arc(R - MR, half, -half)
+    o += '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="#0a1022" stroke="none"/>' % (
+        f(a[0]), f(a[1]), f(R + MR), f(R + MR), f(a[2]), f(a[3]), f(b[0]), f(b[1]), f(R - MR), f(R - MR), f(b[2]), f(b[3]))
+    for rr in (R - MR, R + MR):
+        x0, y0, x1, y1 = band_arc(rr, -half, half)
+        o += '<path d="M%s %s A%s %s 0 0 1 %s %s" fill="none" stroke="%s" stroke-width="2.5"/>' % (f(x0), f(y0), f(rr), f(rr), f(x1), f(y1), ring)
+    for i in range(n + 1):   # 칸막이 — 양 끝은 막는다
+        t = -half + step * i
+        x0, y0 = P(R - MR, t); x1, y1 = P(R + MR, t)
+        end = i in (0, n)
+        o += '<path d="M%s %s L%s %s" stroke="%s" stroke-width="%s" opacity="%s"/>' % (
+            f(x0), f(y0), f(x1), f(y1), ring, 2.5 if end else 2, 1 if end else .8)
+    o += '<g transform="translate(%s 60)">%s</g>' % (f(-x / 2), g)
     return o
 
 
