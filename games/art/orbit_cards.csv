@@ -1,0 +1,9 @@
+id,aux,signal,cost_kind,cost,income,effect
+ex01,move,blue,credit,1,credit,예시 효과 — 실제 카드 값이 오면 바꾼다
+ex02,fame,yellow,credit,2,energy,예시 효과
+ex03,data,red,credit,3,card,예시 효과
+ex04,move,black,credit,2,credit,예시 효과
+ex05,fame,blue,credit,1,card,예시 효과
+ex06,data,yellow,credit,2,energy,예시 효과
+ex07,move,red,credit,0,credit,예시 효과
+ex08,fame,black,credit,2,energy,예시 효과
