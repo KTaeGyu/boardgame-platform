@@ -5,7 +5,7 @@
   "players": 4,
   "table": {
     "w": 1920,
-    "h": 4800,
+    "h": 5000,
     "grid": 40
   },
   "objects": [
@@ -14,7 +14,7 @@
       "name": "우주",
       "size": {
         "w": 1920,
-        "h": 4720
+        "h": 5000
       },
       "spawn": {
         "x": 0,
@@ -30,7 +30,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:000405dea7a33ffcf12189eaf9fcdb0451106e2370487987b5bdd1c387c44283"
+              "asset": "sha256:17c46881be83a1c907d999523a60b485e683efac5ee3d42f98c8d4f54eee76b2"
             }
           ]
         }
@@ -1349,7 +1349,7 @@
       },
       "spawn": {
         "x": 60,
-        "y": 4548,
+        "y": 4748,
         "scale": 0.3662,
         "arrange": "row",
         "cols": 3,
@@ -1357,7 +1357,7 @@
         "perPlayer": true,
         "mine": {
           "x": 60,
-          "y": 3940,
+          "y": 4140,
           "scale": 1.1364
         }
       },
@@ -1485,6 +1485,124 @@
         "income_card": 0,
         "income_fame": 0
       }
+    },
+    {
+      "id": "hand",
+      "extends": "screen_hand",
+      "max": 7
+    },
+    {
+      "id": "card_deck",
+      "extends": "deck",
+      "name": "카드 덱",
+      "spawn": {
+        "x": 675,
+        "y": 3920
+      },
+      "on": [
+        {
+          "event": "start",
+          "do": [
+            {
+              "do": "shuffle",
+              "select": {
+                "on": "$self"
+              }
+            },
+            {
+              "do": "forEach",
+              "select": {
+                "class": "card_open"
+              },
+              "each": [
+                {
+                  "do": "draw",
+                  "from": "$self",
+                  "to": "$it",
+                  "count": 1,
+                  "face": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "card_open",
+      "extends": "zone",
+      "name": "공개 카드",
+      "classes": [
+        "zone",
+        "card_open"
+      ],
+      "count": 3,
+      "size": {
+        "w": 120,
+        "h": 168
+      },
+      "accepts": [
+        "card"
+      ],
+      "max": 1,
+      "spawn": {
+        "x": 825,
+        "y": 3920,
+        "arrange": "row",
+        "gap": 30
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "rect",
+              "fill": "#00000033",
+              "stroke": "#c9d3e8",
+              "strokeWidth": 2,
+              "radius": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orbit_card",
+      "extends": "card",
+      "name": "카드(내용 미정)",
+      "count": 30,
+      "spawn": {
+        "on": "card_deck",
+        "face": 1
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "rect",
+              "fill": "#f4f6fa",
+              "stroke": "#0b1126",
+              "strokeWidth": 2,
+              "radius": 9
+            },
+            {
+              "shape": "text",
+              "text": "{self.name}",
+              "y": 8,
+              "h": 24,
+              "fontSize": 14,
+              "color": "#0b1126"
+            }
+          ]
+        },
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:a98f0a58c5402dc337d7949ea2b59768ec6603433a406f2b4cd02012dbda4ead"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "alien_slot_1",

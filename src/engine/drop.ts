@@ -69,10 +69,11 @@ export function findDropTarget(game: Game, state: State, iid: string, point: [nu
 /**
  * 오브젝트를 놓는다.
  * @param point 손을 뗀 지점(테이블 좌표). 없으면 놓인 오브젝트의 중심
+ * @param into 놓을 그릇을 정해 준다 — 화면에 붙은 손패처럼 테이블 좌표로는 못 찾는 그릇(화면이 손 뗀 자리로 고른다)
  * 카드끼리는 합치거나 비켜 놓고(손패처럼 row 그릇 안의 카드 위면 그릇에 넣는다),
  * 그 밖에는 sticky 면 아래에 붙고 아니면 테이블에 놓인다. 붙어 있던 것은 함께 따라온다.
  */
-export function drop(game: Game, state: State, iid: string, pose: WorldPose, point?: [number, number]): DropResult {
+export function drop(game: Game, state: State, iid: string, pose: WorldPose, point?: [number, number], into?: string): DropResult {
   const defs = indexDefs(game)
   const objs = state.objects
   const me = objs.find((i) => i.iid === iid)
@@ -81,6 +82,19 @@ export function drop(game: Game, state: State, iid: string, pose: WorldPose, poi
   if (screenAnchor(def)) return { state, target: null }
   const ms = sizeOf(me, defs)
   const at = point ?? apply(placement(pose.x, pose.y, pose.rot), ms.w / 2, ms.h / 2)
+  if (into) {
+    const host = objs.find((o) => o.iid === into)
+    if (!host || isSelfOrDescendant(objs, into, iid)) return { state, target: null }
+    const hd = defs.get(host.def)!
+    if (me.parent === into) return { state, target: into }
+    // 꽉 찼거나 안 받는 것이면 그대로 — 원래 자리로 돌아간다
+    if (hd.max !== undefined && objs.filter((o) => o.parent === into).length >= hd.max) return { state, target: null }
+    if (hd.accepts && !hd.accepts.some((c) => def.classes.includes(c))) return { state, target: null }
+    // 자리는 그릇의 layout 이 다시 잡는다 — 손 뗀 테이블 좌표는 화면에 붙은 그릇과 상관없다
+    // 손패에 넣은 카드는 앞면으로(주인만 앞면을 본다) — 숫자키로 가져올 때와 같다
+    const moved = { ...me, rot: 0, face: isCardLike(me, defs) ? 0 : me.face, parent: def.sticky ? into : null }
+    return { state: normalize({ ...state, objects: [...objs.filter((i) => i.iid !== iid), moved] }, defs), target: into }
+  }
   let target = findDropTarget(game, state, iid, at)
 
   if (target) {

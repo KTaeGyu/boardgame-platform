@@ -124,6 +124,25 @@ export const PREFABS: Prefab[] = [
     },
   },
   {
+    id: 'screen_hand',
+    summary: '화면 손패 — 플레이어마다 하나, 화면 아래 가운데에 붙는다. 스크롤·확대와 상관없이 늘 보이고, 주인만 앞면을 본다.',
+    notes:
+      '테이블 위 손패(hand)와 같은 손패(class hand · $hand · 숫자키)인데 자리가 화면이다. 화면에는 내 것만 그린다 — 남의 손패는 안 보인다(장수가 필요하면 게임이 판 위에 {…#children} 글자로). 카드를 끌어 아래 손패 위에 놓으면 들어가고(앞면으로), 손패에서 끌어 테이블에 놓으면 나온다. 폭이 모자라면 겹친다. 장수 제한은 max. 테이블 위 손패와 함께 쓰지 않는다.',
+    uses: { id: 'hand', extends: 'screen_hand', max: 7 },
+    def: {
+      name: '손패',
+      classes: ['hand'],
+      size: { w: 1100, h: 200 },
+      faces: [{ draw: [{ shape: 'rect', fill: '#0b1020cc', stroke: '#ffffff55', strokeWidth: 2, radius: 14 }, label('내 손패 · {self.#children}장', -28)] }],
+      lock: { move: true },
+      layout: 'row',
+      privacy: 'owner',
+      anchor: { bottom: 8 },
+      layer: 50,
+      spawn: { perPlayer: true },
+    },
+  },
+  {
     id: 'bag',
     summary: '주머니 — 안이 아무에게도 안 보인다. 숫자키로 무작위 n 개를 내 손패로 꺼낸다.',
     notes: '타일·토큰 무작위 뽑기에. 넣는 것은 끌어다 놓기 또는 move.',

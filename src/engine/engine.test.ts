@@ -119,6 +119,26 @@ describe('시작', () => {
 })
 
 describe('손패 · 공개 범위', () => {
+  it('화면 손패(screen_hand) — 정해 준 그릇(into)에 앞면으로 들어가고, max 만큼 차면 안 들어간다', () => {
+    const g = parse({
+      id: 't', name: 't', players: 2,
+      objects: [
+        { id: 'hand', extends: 'screen_hand', max: 1 },
+        { id: 'c', extends: 'card', count: 2, spawn: { x: 0, y: 0, arrange: 'row' } },
+      ],
+    })
+    const s0 = startGame(g, 1).state
+    const [h1] = s0.objects.filter((o) => o.def === 'hand' && o.owner === 1)
+    expect(h1.x).toBe(0)
+    const c1 = s0.objects.find((o) => o.iid === 'c-1')!
+    const s1 = drop(g, { ...s0, objects: s0.objects.map((o) => (o.iid === 'c-1' ? { ...o, face: 1 } : o)) }, 'c-1', { x: 500, y: 500, rot: 0 }, undefined, h1.iid).state
+    expect(find(s1, 'c-1').parent).toBe(h1.iid)
+    expect(find(s1, 'c-1').face).toBe(0)
+    expect(c1.parent).toBe(null)
+    const r = drop(g, s1, 'c-2', { x: 500, y: 500, rot: 0 }, undefined, h1.iid)
+    expect(r.target).toBe(null)
+    expect(find(r.state, 'c-2').parent).toBe(null)
+  })
   it('덱 위 카드에 숫자 1 — 덱 맨 위 1장이 P1 손패로 앞면', () => {
     const g = demo()
     const s0 = startGame(g, 1).state

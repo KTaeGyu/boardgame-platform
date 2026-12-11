@@ -860,6 +860,7 @@
             "deck",
             "discard",
             "hand",
+            "screen_hand",
             "bag",
             "dice",
             "dice_d4",

@@ -579,6 +579,11 @@ export function Table(p: {
     ghostFrame.current = requestAnimationFrame(() => {
       const moves = lastMoves.current
       if (!moves) return
+      // 화면 손패 위면 테이블 미리보기 대신 손패에 노란 테두리
+      const st = stageRef.current
+      const hot = !!st && overHand(st) !== null
+      setHandHot(hot)
+      if (hot) return setGhost(null)
       let s = state
       let target: string | null = null
       for (const m of moves) {
@@ -596,7 +601,18 @@ export function Table(p: {
   }
   const clearGhost = () => {
     cancelAnimationFrame(ghostFrame.current)
+    setHandHot(false)
     setGhost(null)
+  }
+
+  /** 화면에 붙은 내 손패의 자리(화면 px) — 그릴 때마다 적어 둔다. 손을 뗀 곳이 이 안이면 손패에 넣는다 */
+  const [handHot, setHandHot] = useState(false)
+  const handRect = useRef<{ iid: string; x: number; y: number; w: number; h: number } | null>(null)
+  const overHand = (node: Konva.Node): string | null => {
+    const r = handRect.current
+    const pt = node.getStage()?.getPointerPosition()
+    if (!r || !pt) return null
+    return pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h ? r.iid : null
   }
 
   const onObjDragEnd = (inst: Instance) => (e: KonvaEventObject<DragEvent>) => {
@@ -605,15 +621,25 @@ export function Table(p: {
     e.cancelBubble = true
     clearGhost()
     const moves = lastMoves.current ?? movesOf(inst, node)
+    const into = overHand(node)
     lastMoves.current = null
+    const others = group.current?.lead === inst.iid ? group.current.others.map((o) => o.node) : []
     group.current = null
     let s = state
     const out: string[] = []
+    let rejected = false
     for (const m of moves) {
-      const r = playerDrop(game, s, m.iid, m.pose, viewer, m.point)
+      const r = playerDrop(game, s, m.iid, m.pose, viewer, m.point, into ?? undefined)
+      if (into && r.state.objects.find((o) => o.iid === m.iid)?.parent !== into) rejected = true
       s = r.state
       out.push(...r.logs)
     }
+    // 손패가 꽉 찼으면 원래 자리로 — 상태가 안 바뀌면 화면이 끈 자리에 남는다
+    if (rejected)
+      for (const n of [node, ...others]) {
+        const o = s.objects.find((i) => i.iid === n.id())
+        if (o) n.position({ x: o.x, y: o.y })
+      }
     apply({ state: s, logs: out })
   }
 
@@ -729,7 +755,11 @@ export function Table(p: {
 
   const roots = childrenOf(state.objects, null, defs)
   const top = roots.filter((o) => !screenAnchor(defs.get(o.def)!))
-  const pinned = roots.filter((o) => screenAnchor(defs.get(o.def)!))
+  // 화면에 붙은 것 — 남의 손패(주인만 보는 그릇)는 그리지 않는다
+  const pinned = roots.filter((o) => {
+    const d = defs.get(o.def)!
+    return screenAnchor(d) && !(d.privacy === 'owner' && o.owner !== null && o.owner !== viewer)
+  })
   // 화면에 붙은 것의 배율 — 확대와 상관없이 화면 너비에만 맞춘다 (1920 기준, 너무 작거나 크지 않게)
   const ui = Math.min(1.25, Math.max(0.6, vp.w / 1920))
   /** 화면에 붙은 것의 왼쪽 위 (화면 px) — CSS absolute 처럼: 가장자리에서 떨어뜨리고, 한 축에 둘 다 없으면 가운데. 그다음 x·y 만큼 민다 */
@@ -741,6 +771,11 @@ export function Table(p: {
     const x = a.left !== undefined ? a.left * ui : a.right !== undefined ? vp.w - w - a.right * ui : (vp.w - w) / 2
     const y = a.top !== undefined ? a.top * ui : a.bottom !== undefined ? vp.h - h - a.bottom * ui : (vp.h - h) / 2
     return { x: x + a.x * ui, y: y + a.y * ui }
+  }
+  {
+    const h = pinned.find((o) => o.owner !== null && o.owner === viewer && defs.get(o.def)!.classes.includes('hand'))
+    const sz = h && sizeOf(h, defs)
+    handRect.current = h && sz ? { iid: h.iid, ...pinAt(h), w: sz.w * ui, h: sz.h * ui } : null
   }
   const drawerPile = drawer && state.objects.find((o) => o.iid === drawer.pile)
 
@@ -808,6 +843,9 @@ export function Table(p: {
               {pinned.map((o) => (
                 <Group key={o.iid} {...pinAt(o)} scaleX={ui} scaleY={ui}>
                   {renderObj({ ...o, x: 0, y: 0 }, pinned)}
+                  {handHot && handRect.current?.iid === o.iid && (
+                    <Rect width={sizeOf(o, defs).w} height={sizeOf(o, defs).h} stroke="#facc15" strokeWidth={3} dash={[10, 6]} cornerRadius={14} listening={false} />
+                  )}
                 </Group>
               ))}
             </Group>
