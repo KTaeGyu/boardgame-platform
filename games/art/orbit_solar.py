@@ -159,12 +159,12 @@ def comet():
 def content(kind, seed):
     if kind == 'asteroid':
         return asteroids(seed)
-    if kind == 'comet':   # 명성 마크 — 머리 위(바깥 쪽)
+    if kind == 'comet':   # 명성 마크 — 머리 위(바깥 쪽). 뜻: 탐사선이 이 칸을 지나가면 명성 +1
         return comet() + '<g transform="translate(-24 -22)">%s</g>' % fame_mark(10)
     if kind in PLANET:
         s, r = planet(kind)
         s += name_tag(r + 4, kind.upper())
-        if kind != 'earth':   # 명성 마크 — 행성 오른쪽 위(지구 빼고)
+        if kind != 'earth':   # 명성 마크 — 행성 오른쪽 위(지구 빼고). 뜻: 탐사선이 이 칸을 지나가면 명성 +1
             s += '<g transform="translate(%s %s)">%s</g>' % (f(r * .8 + 6), f(-r * .8 - 6), fame_mark(10))
         return s
     return ''
