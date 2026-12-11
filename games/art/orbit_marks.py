@@ -416,7 +416,8 @@ def curved_arrow(x0, y0, x1, y1, bend, w, col='#ffffff'):
         f(x1 + w * .4 * math.cos(ang)), f(y1 + w * .4 * math.sin(ang)), f(hx + nx * w * 1.1), f(hy + ny * w * 1.1), f(hx - nx * w * 1.1), f(hy - ny * w * 1.1), col)
 
 
-SIGNAL = {'gray': '#8e95a3', 'red': '#d23c64', 'blue': '#4a7fd6', 'yellow': '#e9ad36', 'black': '#1c1c22'}
+# 신호 색 = 구역 색(orbit_solar 의 STAR)과 같게 — 빨·파·노·검
+SIGNAL = {'gray': '#8e95a3', 'red': '#dc3a3a', 'blue': '#4a7fd6', 'yellow': '#e9ad36', 'black': '#1c1c22'}
 
 
 def signal_mark(color, r):
