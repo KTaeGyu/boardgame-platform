@@ -360,9 +360,9 @@ def lander(s, col='#ffffff'):
 
 
 def hex_land_mark(s):
-    """착륙 — 주황 육각형 안 흰 착륙선"""
+    """착륙 — 짙은 적갈색 육각형 안 흰 착륙선(주황 판 위에서 묻히지 않게 같은 계열 어두운 색)"""
     pts = ' '.join('%s,%s' % (f(s * math.cos(math.radians(60 * k))), f(s * math.sin(math.radians(60 * k)))) for k in range(6))
-    return '<polygon points="%s" fill="#c27a2c" stroke="#ffe2b8" stroke-width="%s" stroke-linejoin="round"/>' % (pts, f(s * .06)) + \
+    return '<polygon points="%s" fill="#8f4416" stroke="#ffe2b8" stroke-width="%s" stroke-linejoin="round"/>' % (pts, f(s * .06)) + \
         '<g transform="translate(0 %s)">%s</g>' % (f(-s * .05), lander(s * .72))
 
 
@@ -375,8 +375,8 @@ def moon_mark(s):
 
 def orbiter_mark(s):
     """궤도선 — 작은 행성 + 비스듬한 궤도 고리 + 고리 위 위성(몸통 + 태양판)"""
-    o = '<ellipse rx="%s" ry="%s" fill="none" stroke="#ffffff" stroke-width="%s" stroke-opacity=".55" transform="rotate(-20)"/>' % (f(s), f(s * .42), f(s * .07))
-    o += '<circle r="%s" fill="#6a8fd0" stroke="%s" stroke-width="1"/>' % (f(s * .46), DARK)
+    o = '<ellipse rx="%s" ry="%s" fill="none" stroke="#ffffff" stroke-width="%s" stroke-opacity=".85" transform="rotate(-20)"/>' % (f(s), f(s * .42), f(s * .08))
+    o += '<circle r="%s" fill="#b5581f" stroke="%s" stroke-width="1"/>' % (f(s * .46), DARK)   # 착륙 육각형과 같은 계열(주황보다 짙은 적갈)
     a = math.radians(-20)
     x, y = s * math.cos(a) * .0 + s * .78 * math.cos(math.radians(-50)), s * .42 * math.sin(math.radians(-50)) - s * .2
     o += '<g transform="translate(%s %s) rotate(-20)">' % (f(x), f(y))
