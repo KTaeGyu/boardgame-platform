@@ -290,7 +290,7 @@ for name, cells, rings, fill, edge in (
 # ── 구역 보드 — 원판 바깥 도넛. 두 구역씩 한 조각(조각 k = 구역 2k-1·2k) ────────────
 SR1, SR2 = 560, 780          # 구역 보드 안·밖 반지름
 SPAD = 8
-STAR = {'yellow': '#e9ad36', 'red': '#d23c64', 'blue': '#4a7fd6', 'black': '#1c1c22'}
+STAR = {'yellow': '#e9ad36', 'red': '#dc3a3a', 'blue': '#4a7fd6', 'black': '#1c1c22'}
 SECTORS = [   # 구역 1~8 — 이름 · 색 · 데이터 칸 · 첫 보상 · 이후 보상(None = 매번 같음)
     ('KEPLER-22', 'yellow', 5, [('trace', 'red')], [('vp', 3)]),
     ('PROXIMA CENTAURI', 'red', 6, [('trace', 'red')], None),

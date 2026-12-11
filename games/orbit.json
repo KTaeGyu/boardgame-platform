@@ -1446,7 +1446,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:865c38e8579b27acdd040680739f8d16ec05bb711cd4eeeb5ed4ab87caee477d"
+              "asset": "sha256:16c3c6cba7f0f6bb67212d0f5d17489486b5642bec507935c9a3781f748e42b8"
             }
           ]
         }
@@ -1536,7 +1536,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:3f982fee92d1629e45e09463e9b96b63a2045eed13b1472c44e26d5d11ea121f"
+              "asset": "sha256:1919f5a09259a965bc39e6e7c80b21e179bead4e1e50274a6903d47f4671b513"
             }
           ]
         }
