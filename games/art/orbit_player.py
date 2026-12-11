@@ -23,6 +23,7 @@ PAD = 14               # 색 판 여백
 HR = 64                # 육각형 반지름(꼭짓점이 위아래) — 폭 2·HR·cos30
 HW = 2 * HR * math.cos(math.radians(30))
 M = 22                 # 판 가장자리 여백
+CV = 18                # > 폭
 DR = 22                # 데이터 칸 반지름 — 마커(36)보다 조금 크게
 LINE, PANEL = '#5d6880', '#141a2e'   # 상판 일반 테두리·바탕과 같게
 
@@ -137,6 +138,15 @@ def row(x, y, col, items):
         if it[0] == 'act':
             o += action(x, y, col, it[1], it[2])
             x += HW + G
+        elif it[0] == 'chev':   # > — 왼쪽 행동이 오른쪽 칸을 모두 한다(반투명 = 아직 없는 것은 빼고)
+            o += '<path d="M%s %s L%s %s L%s %s" fill="none" stroke="%s" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' % (
+                f(x), f(y + TH / 2 - 14), f(x + CV - 8), f(y + TH / 2), f(x), f(y + TH / 2 + 14), TECH[col][0])
+            x += CV + G
+        elif it[0] == 'fixed':   # 처음부터 있는 효과 — 칩이 덮지 않는 칸(점선 없음)
+            edge, bg = TECH[col]
+            o += '<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="%s" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), TW, TH, bg, edge)
+            o += _at(x + TW / 2, y + TH / 2 + 4, it[1])
+            x += TW + G
         else:
             o += slot(x, y, col, it[1])
             x += TW + G
@@ -144,13 +154,14 @@ def row(x, y, col, items):
 
 
 def row_w(items):
-    return sum(HW if it[0] == 'act' else TW for it in items) + G * (len(items) - 1)
+    return sum(HW if it[0] == 'act' else CV if it[0] == 'chev' else TW for it in items) + G * (len(items) - 1)
 
 
 ORANGE = [('act', launch_mark(24), [(credit_mark, 2)]), ('slot', 'probe1'), ('slot', 'asteroid2'),
           ('act', orbiter_mark(22), [(credit_mark, 1), (energy_mark, 1)]), ('slot', 'land'), ('slot', 'no_moon')]
-RED = [('act', radar_mark(26), [(credit_mark, 1), (energy_mark, 2)]), ('slot', 'earth1'),
-       ('act', card_signal_mark(24), None), ('slot', 'red2'), ('slot', 'red1'), ('slot', 'red0')]
+# 스캔 — 오른쪽 칸을 모두 한다: 처음엔 지구로 신호 1 + 카드 오른쪽 위 신호 1(펼친 선택 카드 줄에서 한 장 골라 그 색으로)
+RED = [('act', radar_mark(26), [(credit_mark, 1), (energy_mark, 2)]), ('chev',), ('slot', 'earth1'),
+       ('fixed', card_signal_mark(24)), ('slot', 'red2'), ('slot', 'red1'), ('slot', 'red0')]
 BLUE = [('slot', 'blue')] * 4   # 파랑 칩 자리 — 개발 전 효과는 아직(설명 대기)
 
 PH = TH + 2 * PAD                    # 색 판 높이(한 줄)
@@ -175,25 +186,50 @@ def value(x, y, w, prop, size=22):
     return '<rect x="%s" y="%s" width="%s" height="32" rx="16" fill="#0a0e1c" stroke="#ffffff" stroke-opacity=".18"/>' % (f(x), f(y - 16), w)
 
 
-def strip(x, y, w, items, step):
-    """띠 — [(마크, 특성)] 를 왼쪽부터: 마크 + 값 칸"""
+def strip(x, y, w, items, lead='', lw=0, mo=30):
+    """띠 — 앞머리 마크(lead, 폭 lw) 뒤로 [(마크, 특성)] 를 고르게: 마크 + 값 칸(마크에서 mo 만큼 오른쪽)"""
     o = '<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="#1a2036" stroke="%s" stroke-width="1.5" stroke-opacity=".8"/>' % (
         f(x), f(y), f(w), TOP, LINE)
-    vw = min(step - 40, 96)          # 값 칸 폭
-    cx = x + 11 + (step - (30 + vw)) / 2   # 마크 + 값 칸 묶음을 제 몫 가운데에
+    if lead:
+        o += _at(x + lw / 2 + 4, y + TOP / 2, lead)
+    step = (w - lw - 16) / len(items)
+    vw = min(step - mo - 10, 96)     # 값 칸 폭
+    cx = x + lw + 8 + (step - (mo + vw)) / 2   # 마크 + 값 칸 묶음을 제 몫 가운데에
     for mark, prop in items:
-        o += _at(cx + 12, y + TOP / 2, mark)
-        o += value(cx + 30, y + TOP / 2, vw, prop)
+        o += _at(cx + mo / 2 - 3, y + TOP / 2, mark)
+        o += value(cx + mo, y + TOP / 2, vw, prop, 22 if vw > 40 else 18)
         cx += step
     return o
 
 
-b = '<rect x="1" y="1" width="%s" height="%s" rx="18" fill="%s" stroke="%s" stroke-width="2"/>' % (W - 2, H - 2, PANEL, LINE)
+# 바탕 — 위 하늘(상판 아래 끝과 이어지는 색) → 아래 땅. 그라데이션 대신 8pt 띠(점·선·면만), 둥근 판 모양으로 자른다
+SKY = [(0, '#24488a'), (H * .55, '#6fa3d8'), (H - 70, '#a9d0ef')]
+
+
+def _mix(c0, c1, t):
+    a, b_ = [int(c0[i:i + 2], 16) for i in (1, 3, 5)], [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#%02x%02x%02x' % tuple(round(a[i] + (b_[i] - a[i]) * t) for i in range(3))
+
+
+def sky(y):
+    for (y0, c0), (y1, c1) in zip(SKY, SKY[1:]):
+        if y <= y1:
+            return _mix(c0, c1, max(0, (y - y0) / (y1 - y0)))
+    return SKY[-1][1]
+
+
+b = '<defs><clipPath id="pb"><rect x="1" y="1" width="%s" height="%s" rx="18"/></clipPath></defs><g clip-path="url(#pb)">' % (W - 2, H - 2)
+for y in range(0, H, 8):
+    b += '<rect x="0" y="%d" width="%d" height="9" fill="%s"/>' % (y, W, sky(y + 4))
+for i, col in enumerate(('#5d7a3e', '#4d6833', '#3f572a')):   # 땅 — 가운데가 살짝 높은 지평선
+    y = H - 46 + i * 16
+    b += '<path d="M0 %s Q%s %s %s %s V%s H0 Z" fill="%s"/>' % (f(y + 14), f(W / 2), f(y - 14), W, f(y + 14), H, col)
+b += '</g><rect x="1" y="1" width="%s" height="%s" rx="18" fill="none" stroke="%s" stroke-width="2"/>' % (W - 2, H - 2, LINE)
 # 위 띠 — 왼쪽: 내 수입(카드 칸 위) · 오른쪽: 내 자원(기술 판 위)
-b += _at(M + 26, M + TOP / 2, income_mark(16))
-b += strip(M + 50, M, KW - 50, [(credit_mark(13), 'income_credit'), (energy_mark(13), 'income_energy'), (card_mark(13), 'income_card')], (KW - 50 - 22) / 3)
+b += strip(M, M, KW, [(credit_mark(11), 'income_credit'), (energy_mark(11), 'income_energy'), (card_mark(11), 'income_card'),
+                      (fame_mark(11), 'income_fame')], income_mark(15), 34, 26)   # 카드 = 랜덤 카드 · 명성은 외계인·기업 카드로 생긴다
 b += strip(X0, M, OW + 20 + RW_, [(fame_mark(14), 'fame'), (data_mark(14), 'data'), (credit_mark(14), 'credit'),
-                                   (energy_mark(14), 'energy'), (vp_mark(0, 0, '', 13), 'vp')], (OW + 20 + RW_ - 22) / 5)
+                                   (energy_mark(14), 'energy'), (vp_mark(0, 0, '', 13), 'vp')])
 # 왼쪽 카드 칸 — 시작 자원 카드 · 고른 수입 카드(아래로 끼워 쌓는다)
 b += '<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="#1a2036" stroke="%s" stroke-width="1.5" stroke-opacity=".8"/>' % (
     f(M), f(Y0), f(KW), f(TECH_H), LINE)

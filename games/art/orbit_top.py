@@ -634,6 +634,9 @@ svg('alien_sealed', w, h, b, defs)
 svg('alien_icon', 64, 64, '<g transform="translate(32 32)">' + alien_mark(58) + '</g>')
 # 세로로 긴 테이블 배경 — 상판(태양계·하판 부분까지 한 판) 위아래 여백까지, 격자 40 에 맞춤
 BW, BH = 1920, -(-(140 + H + 60) // 40) * 40
+# 개인보드가 상판 아래로 이어진다 — 테이블 끝(orbit.json 의 table.h)까지 덮는다
+import json as _json
+BH = max(BH, _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'orbit.json'), encoding='utf-8'))['table']['h'])
 br = random.Random(21)
 d = ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1430"/>'
      '<stop offset=".5" stop-color="#0a0f24"/><stop offset="1" stop-color="#05070f"/></linearGradient>'
