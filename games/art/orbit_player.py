@@ -2,11 +2,12 @@
   python games/art/orbit_player.py <출력 폴더>  →  player_board.svg
 배치:  [내 수입      ][내 자원: 명성·데이터·크레딧·에너지·점수]
        [시작 자원 카드 ][주황 한 줄][빨강 한 줄]
-       [고른 수입 카드 ][파랑][데이터 6]
+       [고른 수입 카드 ][파랑: 데이터 저장소 3×2 ─ 칸 6 ─ 〈데이터 분석〉]
 수입·자원 값은 그림이 아니라 판의 props 를 글자로 얹는다 — player_board.json(같은 폴더)의 texts 를 orbit.json 판 faces 에
 내 것은 크게, 남의 것은 1/3 쯤으로 — orbit.json 의 spawn.mine · scale(화면이 보는 사람마다 자리를 돌린다)
-육각형 = 주요 행동(결과 마크 + 아래 비용). 칸 = 기술 칩 자리 — 개발 전 효과가 마크로 적혀 있고,
-기술을 개발하면 그 칩(90×150, 상판과 같은 칩)이 칸을 덮어 효과가 바뀐다. 개발 전엔 없는 효과는 반투명.
+작은 육각형 = 주요 행동(결과 마크 · 비용은 아래 꼭짓점에 반쯤 걸친 알약). 네모 = 기술 칩 자리(어두운 바탕 + 점선) — 개발 전 효과가
+마크로 적혀 있고, 기술을 개발하면 그 칩(90×150, 상판과 같은 칩)이 칸을 덮어 효과가 바뀐다. 개발 전엔 없는 효과는 반투명.
+기술이 필요 없는 효과는 네모 없이 색 판 위에 마크만. 색 판 바탕은 그 색(테두리 색).
 점·선·면만(필터·그라데이션 없음). 크기 pt, 파일 픽셀은 2배."""
 import math, os, sys
 from orbit_marks import (DARK, DATA_BG, CNT_S, asteroid_mark, count_num, credit_mark, curved_arrow, data_mark, energy_mark, f,
@@ -20,7 +21,7 @@ os.makedirs(OUT, exist_ok=True)
 
 G = 12                 # 칸 사이
 PAD = 14               # 색 판 여백
-HR = 64                # 육각형 반지름(꼭짓점이 위아래) — 폭 2·HR·cos30
+HR = 22                # 육각형 반지름(꼭짓점이 위아래) — 폭 2·HR·cos30
 HW = 2 * HR * math.cos(math.radians(30))
 M = 22                 # 판 가장자리 여백
 CV = 18                # > 폭
@@ -29,17 +30,30 @@ LINE, PANEL = '#5d6880', '#141a2e'   # 상판 일반 테두리·바탕과 같게
 
 
 def hexagon(cx, cy, col):
-    """주요 행동 육각형 — 색 판보다 진한 바탕 + 그 색 테두리"""
+    """주요 행동 육각형(꼭짓점이 위아래) — 어두운 바탕 + 흰 테두리(색 판이 그 색이라)"""
     edge, bg = TECH[col]
     pts = ' '.join('%s,%s' % (f(cx + HR * math.cos(math.radians(60 * k + 30))), f(cy + HR * math.sin(math.radians(60 * k + 30)))) for k in range(6))
-    return '<polygon points="%s" fill="%s" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (pts, bg, edge)
+    return '<polygon points="%s" fill="%s" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>' % (pts, bg)
+
+
+def computer_mark(s):
+    """데이터 분석 — 흰 모니터(화면에 0·1 줄) + 받침"""
+    w, h = s * 1.5, s * 1.05
+    o = '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#ffffff"/>' % (f(-w / 2), f(-h / 2 - s * .2), f(w), f(h), f(s * .12))
+    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>' % (f(-w / 2 + s * .14), f(-h / 2 - s * .06), f(w - s * .28), f(h - s * .28), DATA_BG)
+    for k in range(3):
+        o += '<path d="M%s %s H%s" stroke="#ffffff" stroke-width="%s"/>' % (f(-w / 2 + s * .3), f(-h / 2 + s * (.12 + k * .22)), f(w / 2 - s * (.3 + .25 * (k % 2))), f(s * .09))
+    o += '<path d="M%s %s L%s %s L%s %s L%s %s Z" fill="#ffffff"/>' % (f(-s * .14), f(h / 2 - s * .2), f(s * .14), f(h / 2 - s * .2), f(s * .3), f(h / 2 + s * .14), f(-s * .3), f(h / 2 + s * .14))
+    return o
 
 
 def costs(cx, y, items):
     """비용 줄 — [(마크 함수, 개수)] 를 가운데 맞춰 늘어놓는다. 숫자는 마크 왼쪽에 겹친다"""
     step = 30
+    pw = step * len(items) + 8
+    o = '<rect x="%s" y="%s" width="%s" height="26" rx="13" fill="#0a0e1c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.5"/>' % (f(cx - pw / 2), f(y - 13), f(pw))
     x0 = cx - (len(items) - 1) * step / 2 + 3
-    return ''.join(_at(x0 + i * step, y, fn(10) + count_num(-10, 0, n, CNT_S * .8)) for i, (fn, n) in enumerate(items))
+    return o + ''.join(_at(x0 + i * step, y, fn(10) + count_num(-10, 0, n, CNT_S * .8)) for i, (fn, n) in enumerate(items))
 
 
 def radar_mark(s):
@@ -114,21 +128,20 @@ def slot(x, y, col, kind):
     return o + before(kind, x, y)
 
 
-def action(x, y, col, mark, cost):
-    """주요 행동 — 줄 높이(TH) 가운데 육각형. 위에 결과 마크, 아래에 비용"""
-    cx, cy = x + HW / 2, y + TH / 2
-    o = hexagon(cx, cy, col) + _at(cx, cy - 14, mark)
+def action(x, y, col, mark, cost, cy=None):
+    """주요 행동 — 작은 육각형(결과 마크) + 아래 꼭짓점에 반쯤 걸친 비용 알약. 칸 폭은 비용 알약 폭(AW)"""
+    cx, cy = x + AW / 2, (y + TH / 2 - 8) if cy is None else cy
+    o = hexagon(cx, cy, col) + _at(cx, cy, mark)
     if cost:
-        o += '<path d="M%s %s H%s" stroke="#ffffff" stroke-opacity=".25" stroke-width="1.2"/>' % (f(cx - 30), f(cy + 14), f(cx + 30))
-        o += costs(cx, cy + 32, cost)
+        o += costs(cx, cy + HR, cost)
     return o
 
 
 def panel(x, y, w, h, col):
+    """색 판 — 바탕이 그 색(테두리 색). 기술 칩 자리만 어둡게 뚫려 보인다"""
     edge, bg = TECH[col]
-    dark = '#%02x%02x%02x' % tuple(int(bg[i:i + 2], 16) // 2 for i in (1, 3, 5))
-    return '<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="%s" stroke="%s" stroke-width="1.5" stroke-opacity=".6"/>' % (
-        f(x), f(y), f(w), f(h), dark, edge)
+    return '<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="%s" stroke="%s" stroke-width="2"/>' % (
+        f(x), f(y), f(w), f(h), edge, bg)
 
 
 def row(x, y, col, items):
@@ -137,14 +150,12 @@ def row(x, y, col, items):
     for it in items:
         if it[0] == 'act':
             o += action(x, y, col, it[1], it[2])
-            x += HW + G
+            x += AW + G
         elif it[0] == 'chev':   # > — 왼쪽 행동이 오른쪽 칸을 모두 한다(반투명 = 아직 없는 것은 빼고)
             o += '<path d="M%s %s L%s %s L%s %s" fill="none" stroke="%s" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' % (
-                f(x), f(y + TH / 2 - 14), f(x + CV - 8), f(y + TH / 2), f(x), f(y + TH / 2 + 14), TECH[col][0])
+                f(x), f(y + TH / 2 - 14), f(x + CV - 8), f(y + TH / 2), f(x), f(y + TH / 2 + 14), '#ffffff')
             x += CV + G
-        elif it[0] == 'fixed':   # 처음부터 있는 효과 — 칩이 덮지 않는 칸(점선 없음)
-            edge, bg = TECH[col]
-            o += '<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="%s" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), TW, TH, bg, edge)
+        elif it[0] == 'fixed':   # 처음부터 있는 효과 — 기술이 필요 없으니 네모 없이 색 판 위에 마크만
             o += _at(x + TW / 2, y + TH / 2 + 4, it[1])
             x += TW + G
         else:
@@ -154,26 +165,35 @@ def row(x, y, col, items):
 
 
 def row_w(items):
-    return sum(HW if it[0] == 'act' else CV if it[0] == 'chev' else TW for it in items) + G * (len(items) - 1)
+    return sum(AW if it[0] == 'act' else CV if it[0] == 'chev' else TW for it in items) + G * (len(items) - 1)
 
 
-ORANGE = [('act', launch_mark(24), [(credit_mark, 2)]), ('slot', 'probe1'), ('slot', 'asteroid2'),
-          ('act', orbiter_mark(22), [(credit_mark, 1), (energy_mark, 1)]), ('slot', 'land'), ('slot', 'no_moon')]
+AW = 68                # 행동 칸 폭 — 비용 알약 둘(30·2+8)이 들어가게
+ORANGE = [('act', launch_mark(11), [(credit_mark, 2)]), ('slot', 'probe1'), ('slot', 'asteroid2'),
+          ('act', orbiter_mark(10), [(credit_mark, 1), (energy_mark, 1)]), ('slot', 'land'), ('slot', 'no_moon')]
 # 스캔 — 오른쪽 칸을 모두 한다: 처음엔 지구로 신호 1 + 카드 오른쪽 위 신호 1(펼친 선택 카드 줄에서 한 장 골라 그 색으로)
-RED = [('act', radar_mark(26), [(credit_mark, 1), (energy_mark, 2)]), ('chev',), ('slot', 'earth1'),
+RED = [('act', radar_mark(12), [(credit_mark, 1), (energy_mark, 2)]), ('chev',), ('slot', 'earth1'),
        ('fixed', card_signal_mark(24)), ('slot', 'red2'), ('slot', 'red1'), ('slot', 'red0')]
-BLUE = [('slot', 'blue')] * 4   # 파랑 칩 자리 — 개발 전 효과는 아직(설명 대기)
+# 파랑 — [데이터 저장소 3×2]─[빈 기술]─[명성]─[빈 기술]─[수입]─[빈 기술]─[빈 기술]─〈데이터 분석〉
+#  저장소는 왼쪽 위부터 찬다. 보조 행동으로 저장소의 데이터를 왼쪽 칸부터 하나씩 옮긴다(선이 잇는 차례).
+#  〈데이터 분석〉(에너지 1)은 저장소를 뺀 칸의 데이터를 모두 쓴다.
+#  빈 기술 칸 = 파랑 칩(위 2점 · 아래 명성2/카드1/크레딧1/에너지1) 자리. 개발 전엔 위 칸(데이터 자리)만 있다.
+#  개발하면 빈 기술 칸 아무 데나 칩을 넣고, 위 칸(2점)을 채우면 아래 칸까지 채울 수 있다.
+#  위 칸에 이미 데이터가 있어도 칩을 넣을 수 있다 — 위 보상은 못 얻고 데이터는 그대로 얹힌 채.
+BLUE = ['slot', ('fixed', 'fame'), 'slot', ('fixed', 'income'), 'slot', 'slot']
+SW = 3 * 2 * DR + 2 * 10 + 2 * 12      # 저장소 폭
+BW_ROW = SW + G + len(BLUE) * (TW + G) + AW
 
 PH = TH + 2 * PAD                    # 색 판 높이(한 줄)
 OW = row_w(ORANGE) + 2 * PAD
 RW_ = row_w(RED) + 2 * PAD
-BW = row_w(BLUE) + 2 * PAD
+BW = BW_ROW + 2 * PAD
 CW, CHh = 120, 168                   # 카드(상판 가운데 더미와 같은 크기)
 KW = 2 * CW + G + 2 * PAD            # 왼쪽 카드 칸 폭 — 시작 자원 카드 · 고른 수입 카드
 TOP = 64                             # 위 띠 높이 — 수입 · 자원
 TECH_H = PH + 20 + PH
 X0 = M + KW + 20                     # 기술 판 왼쪽
-W = int(math.ceil(X0 + OW + 20 + RW_ + M))
+W = int(math.ceil(X0 + max(OW + 20 + RW_, BW) + M))
 Y0 = M + TOP + 16                    # 카드 칸 · 기술 판 위
 H = int(math.ceil(Y0 + TECH_H + M))
 TEXTS = []                           # 값 글자 자리 — orbit.json 의 판 faces 에 글자(text)로 얹는다(값은 판의 props)
@@ -248,22 +268,34 @@ for k in range(1, 5):   # 끼운 카드 윗단 자리
 # 주황 — 왼쪽 위 · 빨강 — 오른쪽 위 (색마다 한 줄)
 ox, oy = X0, Y0
 b += panel(ox, oy, OW, PH, 'orange') + row(ox + PAD, oy + PAD, 'orange', ORANGE)
-rx = W - M - RW_
+rx = X0 + OW + 20
 b += panel(rx, oy, RW_, PH, 'red') + row(rx + PAD, oy + PAD, 'red', RED)
-# 파랑 — 왼쪽 아래
+# 파랑 — 아래 한 줄: 저장소 3×2 ─ 칸 6 ─ 〈데이터 분석〉
 by = oy + PH + 20
-b += panel(ox, by, BW, PH, 'blue') + row(ox + PAD, by + PAD, 'blue', BLUE)
-# 데이터 6칸 — 파랑 옆, 한 줄
-dx0 = ox + BW + 20
-dw = 80 + 6 * (2 * DR + 16)        # 마크 + 6칸 한 줄
-b += '<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="#1a2036" stroke="%s" stroke-width="1.5" stroke-opacity=".7"/>' % (
-    f(dx0), f(by), f(dw), f(PH), DATA_BG)
-b += _at(dx0 + 34, by + PH / 2, data_mark(20))
-gx0 = dx0 + 70
-gs = (dw - 70 - 8) / 6
-for k in range(6):
-    b += '<circle cx="%s" cy="%s" r="%s" fill="%s" fill-opacity=".25" stroke="%s" stroke-width="2" stroke-dasharray="5 4"/>' % (
-        f(gx0 + gs * (k + .5)), f(by + PH / 2), DR, DATA_BG, '#c9d3e8')
+b += panel(ox, by, BW, PH, 'blue')
+x, y = ox + PAD, by + PAD
+LY = y + TH / 4                     # 위 칸(데이터 자리) 줄 — 칩의 위 절반 가운데
+
+
+def spot(cx, cy):
+    return '<circle cx="%s" cy="%s" r="%s" fill="#0a0e1c" fill-opacity=".55" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 4"/>' % (f(cx), f(cy), DR)
+
+
+xs = [x + SW + G + k * (TW + G) + TW / 2 for k in range(len(BLUE))]
+hx = x + SW + G + len(BLUE) * (TW + G) + AW / 2
+b += '<path d="M%s %s H%s" stroke="#ffffff" stroke-width="4" stroke-opacity=".85"/>' % (f(x + SW - 14 - DR), f(LY), f(hx))   # 저장소 → 칸 → 분석
+b += '<rect x="%s" y="%s" width="%s" height="%s" rx="12" fill="%s" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.5"/>' % (
+    f(x), f(y), SW, TH, TECH['blue'][1])
+for r_ in range(2):                  # 저장소 — 왼쪽 위부터
+    for c_ in range(3):
+        b += spot(x + 12 + DR + c_ * (2 * DR + 10), LY + r_ * (2 * DR + 14))
+for cx, it in zip(xs, BLUE):
+    if it == 'slot':                 # 빈 기술 칸 — 파랑 칩이 덮는다(개발 전엔 위 칸만)
+        b += slot(cx - TW / 2, y, 'blue', '')
+    else:                            # 기술이 필요 없는 칸 — 네모 없이, 아래에 보상
+        b += _at(cx, y + TH * .72, fame_mark(15) if it[1] == 'fame' else income_mark(18))
+    b += spot(cx, LY)
+b += action(hx - AW / 2, y, 'blue', computer_mark(11), [(energy_mark, 1)], LY)
 
 open(os.path.join(OUT, 'player_board.svg'), 'w', encoding='utf-8').write(
     '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (W * 2, H * 2, W, H, b))
