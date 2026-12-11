@@ -16,7 +16,12 @@ import type { KonvaEventObject } from 'konva/lib/Node'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Group, Layer, Line, Rect, Shape, Stage, Text } from 'react-konva'
 import {
+  collectCmd,
+  cutCmd,
+  dealCmd,
+  deckCardDefs,
   destroyCmd,
+  homeDeckOf,
   extractCmd,
   flipCmd,
   gatherCmd,
@@ -24,12 +29,15 @@ import {
   hideCmd,
   lockCmd,
   numberCmd,
+  revealTopCmd,
   rotateCmd,
   rootsOf,
   searchPile,
   shuffleCmd,
   spawnPrefabCmd,
   SPAWNABLE,
+  splitCmd,
+  spreadCmd,
   type CmdResult,
 } from '../engine/commands.ts'
 import { fillTemplate } from '../engine/eval.ts'
@@ -439,12 +447,31 @@ export function Table(p: {
     const pile = isPile(inst, d) || def.layout === 'stack'
     const cls = def.classes
     if (!many && pile) {
-      items.push({ label: `🔍 검색  (${childrenOf(s.objects, root, d).length}장)`, run: () => setDrawer({ pile: root, query: '' }) })
+      const n = childrenOf(s.objects, root, d).length
+      /** 숫자를 고르는 하위 메뉴 — 같은 자리에 갈아 끼운다 */
+      const pick = (label: string, title: string, nums: number[], unit: string, f: (g: Game, s: State, k: number) => CmdResult): MenuItem => ({
+        label: `${label} ▸`,
+        keep: true,
+        run: () => setMenu({ x, y, title, items: nums.map((k) => ({ label: `${k}${unit}`, run: run((g, s) => f(g, s, k)) })) }),
+      })
+      items.push({ label: `🔍 검색  (${n}장)`, run: () => setDrawer({ pile: root, query: '' }) })
       items.push({ label: `✋ 맨 위 1장 손패로 · 1`, hint: '숫자 n 을 누르면 n 장', run: run((g, s) => numberCmd(g, s, root, 1, viewer)) })
+      if (n) {
+        items.push(pick('🃏 배분', '손패마다 몇 장씩', [1, 2, 3, 4, 5, 6, 7], '장씩', (g, s, k) => dealCmd(g, s, root, k, viewer)))
+        items.push({ label: '👁 한 장 공개', hint: '맨 위 카드를 앞면으로 옆에', run: run((g, s) => revealTopCmd(g, s, root)) })
+      }
+      if (n > 1) {
+        items.push(pick('✂ 분할', '몇 더미로', [2, 3, 4, 5, 6], '등분', (g, s, k) => splitCmd(g, s, root, k)))
+        items.push({ label: '↔ 펼치기', hint: '오른쪽으로 겹쳐 늘어놓기', run: run((g, s) => spreadCmd(g, s, root)) })
+        items.push({ label: '⇅ 컷', hint: '위 절반을 아래로', run: run((g, s) => cutCmd(g, s, root)) })
+      }
     } else if (!many && isCardLike(inst, d) && handOf(g, s, viewer)) {
       if (inst.parent === handOf(g, s, viewer)!.iid) items.push({ label: '🂠 테이블에 내기 · 두 번 누르기', hint: '화면 가운데로', run: () => playToTable(root) })
       else items.push({ label: `✋ 손패로 · 1`, run: run((g, s) => numberCmd(g, s, root, 1, viewer)) })
     }
+    // 덱 자신 · 덱에서 시작한 카드·더미 — 덱이 카드 밑에 깔려도 여기서 회수한다
+    const home = deckCardDefs(g, s, root).size ? root : homeDeckOf(g, s, root)
+    if (!many && home) items.push({ label: '♻ 모두 회수', hint: '이 덱의 카드를 손패·테이블·버림더미에서 모아 뒷면으로 섞기', run: run((g, s) => collectCmd(g, s, home, viewer)) })
     if (pile) items.push({ label: `🔀 섞기 · ${k('shuffle')}`, run: run((g, s) => shuffleCmd(g, s, tg, viewer)) })
     else if (cls.includes('dice') || cls.includes('coin')) items.push({ label: `🎲 ${cls.includes('dice') ? '굴리기' : '던지기'} · ${k('shuffle')}`, run: run((g, s) => shuffleCmd(g, s, tg, viewer)) })
     items.push({ label: `↻ 뒤집기 · ${k('flip')}`, run: run((g, s) => flipCmd(g, s, tg)) })

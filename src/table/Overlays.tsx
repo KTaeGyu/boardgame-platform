@@ -11,7 +11,7 @@ import { COMMANDS, keyLabel, RESERVED, type Command, type KeyMap } from './keys.
 import { ShapeNode } from './shapes.tsx'
 
 /** 메뉴 한 줄 */
-export type MenuItem = { label: string; hint?: string; run: () => void }
+export type MenuItem = { label: string; hint?: string; run: () => void; /** 누른 뒤 닫지 않는다 — 하위 메뉴(숫자 고르기)로 갈아 끼울 때 */ keep?: boolean }
 
 /** 우클릭 메뉴 — 화면 좌표 (x,y) 에 뜬다. 밖을 누르면 닫힌다 */
 export function ContextMenu({ x, y, title, items, onClose }: { x: number; y: number; title?: string; items: MenuItem[]; onClose: () => void }) {
@@ -26,7 +26,7 @@ export function ContextMenu({ x, y, title, items, onClose }: { x: number; y: num
             key={i}
             onClick={() => {
               it.run()
-              onClose()
+              if (!it.keep) onClose()
             }}
             title={it.hint}
           >

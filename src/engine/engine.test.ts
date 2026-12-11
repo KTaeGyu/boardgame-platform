@@ -6,7 +6,7 @@ import { evaluate, fillTemplate } from './eval.ts'
 import { apply } from './geometry.ts'
 import { parseGame } from './parse.ts'
 import { hitRegion, inHit } from './hit.ts'
-import { flipCmd, gatherCmd, numberCmd, rotateCmd, shuffleCmd, spawnPrefabCmd } from './commands.ts'
+import { collectCmd, cutCmd, dealCmd, flipCmd, homeDeckOf, gatherCmd, numberCmd, revealTopCmd, rotateCmd, shuffleCmd, spawnPrefabCmd, splitCmd, spreadCmd } from './commands.ts'
 import { dispatch, endTurnBy, MAX_CALL_DEPTH, playerClick, playerDrop, startGame } from './rules.ts'
 import { childrenOf, indexDefs, sizeOf, spawn, worldMatrix, type State } from './state.ts'
 import { seatView, seenBy } from './view.ts'
@@ -513,5 +513,73 @@ describe('자유 모양 · 고리 · 가운데 회전 · 개수 상한', () => {
     expect(find(s, 'tile-1').parent).toBe('slot-1')
     const r = drop(g, s, 'tile-2', { x: 460, y: 460, rot: 0 }, [450, 450])
     expect(r.target).not.toBe('slot-1')
+  })
+})
+
+describe('카드 다루기 (포커)', () => {
+  const poker = () => parse(JSON.parse(readFileSync(new URL('../../games/poker.json', import.meta.url), 'utf8')))
+  const setup = () => {
+    const g = poker()
+    const s = startGame(g, 7).state
+    const deck = s.objects.find((o) => o.def === 'deck')!
+    return { g, s, deck, defs: indexDefs(g) }
+  }
+  const handCount = (g: Game, s: State, owner: number) => {
+    const h = s.objects.find((o) => o.owner === owner && indexDefs(g).get(o.def)!.classes.includes('hand'))!
+    return childrenOf(s.objects, h.iid, indexDefs(g)).length
+  }
+  it('배분 — 손패 넷에 2장씩, 덱은 44장', () => {
+    const { g, s, deck, defs } = setup()
+    const out = dealCmd(g, s, deck.iid, 2, 1).state
+    expect([1, 2, 3, 4].map((p) => handCount(g, out, p))).toEqual([2, 2, 2, 2])
+    expect(childrenOf(out.objects, deck.iid, defs)).toHaveLength(44)
+  })
+  it('분할 — 52장을 3등분하면 18·17·17, 새 더미는 오른쪽에', () => {
+    const { g, s, deck, defs } = setup()
+    const out = splitCmd(g, s, deck.iid, 3).state
+    // 버림더미도 pile 이다 — 카드가 든 것만
+    const piles = out.objects.filter((o) => defs.get(o.def)!.classes.includes('pile') && childrenOf(out.objects, o.iid, defs).length)
+    expect(piles.map((p) => childrenOf(out.objects, p.iid, defs).length).sort()).toEqual([17, 17, 18])
+    expect(piles.filter((p) => p.iid !== deck.iid).every((p) => p.x > deck.x)).toBe(true)
+    // 버림더미를 덮지 않는다
+    const dis = out.objects.find((o) => o.def === 'discard')!
+    const w = sizeOf(dis, defs).w
+    expect(piles.every((p) => p.x >= dis.x + w || p.x + w <= dis.x)).toBe(true)
+  })
+  it('펼치기 — 더미가 풀려 52장이 테이블에 따로', () => {
+    const { g, s, deck, defs } = setup()
+    const out = spreadCmd(g, s, deck.iid).state
+    expect(childrenOf(out.objects, deck.iid, defs)).toHaveLength(0)
+    expect(new Set(out.objects.filter((o) => o.def.startsWith('c_')).map((o) => o.x)).size).toBe(52)
+  })
+  it('한 장 공개 — 맨 위가 앞면으로 덱 오른쪽에', () => {
+    const { g, s, deck, defs } = setup()
+    const top = childrenOf(s.objects, deck.iid, defs).at(-1)!
+    const out = revealTopCmd(g, s, deck.iid).state
+    const t = find(out, top.iid)
+    expect(t.face).toBe(0)
+    expect(t.parent).toBe(deck.parent)
+    expect(t.x).toBeGreaterThan(deck.x)
+    // 옆 버림더미와 겹치지 않는다
+    const dis = out.objects.find((o) => o.def === 'discard')!
+    expect(t.x >= dis.x + sizeOf(dis, defs).w || t.x + sizeOf(t, defs).w <= dis.x).toBe(true)
+  })
+  it('컷 — 위 절반이 아래로', () => {
+    const { g, s, deck, defs } = setup()
+    const before = childrenOf(s.objects, deck.iid, defs).map((c) => c.iid)
+    const after = childrenOf(cutCmd(g, s, deck.iid).state.objects, deck.iid, defs).map((c) => c.iid)
+    expect(after).toEqual([...before.slice(26), ...before.slice(0, 26)])
+  })
+  it('모두 회수 — 손패·테이블의 카드가 뒷면으로 덱에', () => {
+    const { g, s, deck, defs } = setup()
+    let cur = dealCmd(g, s, deck.iid, 3, 1).state
+    cur = revealTopCmd(g, cur, deck.iid).state
+    // 공개한 카드에서도 그 덱을 찾는다 (덱이 카드 밑에 깔렸을 때)
+    const shown = cur.objects.find((o) => o.parent === deck.parent && o.def.startsWith('c_'))!
+    expect(homeDeckOf(g, cur, shown.iid)).toBe(deck.iid)
+    cur = collectCmd(g, cur, deck.iid, 1).state
+    const kids = childrenOf(cur.objects, deck.iid, defs)
+    expect(kids).toHaveLength(52)
+    expect(kids.every((c) => c.face === 1)).toBe(true)
   })
 })
