@@ -5,7 +5,7 @@
   "players": 4,
   "table": {
     "w": 1920,
-    "h": 4760,
+    "h": 4720,
     "grid": 40
   },
   "objects": [
@@ -72,13 +72,13 @@
         "board"
       ],
       "size": {
-        "w": 1404,
-        "h": 420
+        "w": 1704,
+        "h": 500
       },
       "spawn": {
         "x": 60,
-        "y": 4518,
-        "scale": 0.4131,
+        "y": 4508,
+        "scale": 0.3404,
         "arrange": "row",
         "cols": 3,
         "gap": 30,
@@ -86,7 +86,7 @@
         "mine": {
           "x": 60,
           "y": 3940,
-          "scale": 1.2821
+          "scale": 1.0563
         }
       },
       "layer": -50,
@@ -98,11 +98,109 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:bf86cb658a1c08d8020f667e4fa2ade55709a49b8590f50efd0c08188373f3b9"
+              "asset": "sha256:3b7d19e80d2327bc5a60db13afa6f65bce6bbda8ba2510a295f92ef0ee188df6"
+            },
+            {
+              "shape": "text",
+              "x": 118.0,
+              "y": 38.0,
+              "w": 29.33333333333333,
+              "h": 32,
+              "text": "{self.income_credit}",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "shape": "text",
+              "x": 187.3,
+              "y": 38.0,
+              "w": 29.33333333333333,
+              "h": 32,
+              "text": "{self.income_energy}",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "shape": "text",
+              "x": 256.7,
+              "y": 38.0,
+              "w": 29.33333333333333,
+              "h": 32,
+              "text": "{self.income_card}",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "shape": "text",
+              "x": 433.7,
+              "y": 38.0,
+              "w": 96,
+              "h": 32,
+              "text": "{self.fame}",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "shape": "text",
+              "x": 701.2,
+              "y": 38.0,
+              "w": 96,
+              "h": 32,
+              "text": "{self.data}",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "shape": "text",
+              "x": 968.7,
+              "y": 38.0,
+              "w": 96,
+              "h": 32,
+              "text": "{self.credit}",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "shape": "text",
+              "x": 1236.2,
+              "y": 38.0,
+              "w": 96,
+              "h": 32,
+              "text": "{self.energy}",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "shape": "text",
+              "x": 1503.7,
+              "y": 38.0,
+              "w": 96,
+              "h": 32,
+              "text": "{self.vp}",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "align": "center"
             }
           ]
         }
-      ]
+      ],
+      "props": {
+        "fame": 0,
+        "data": 0,
+        "credit": 0,
+        "energy": 0,
+        "vp": 0,
+        "income_credit": 0,
+        "income_energy": 0,
+        "income_card": 0
+      }
     },
     {
       "id": "alien_slot_1",

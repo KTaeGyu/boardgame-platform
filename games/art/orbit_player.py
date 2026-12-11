@@ -1,7 +1,9 @@
 """궤도 탐사(가칭) 개인보드 — 1~4P 같은 그림, 모두 공개. 테이블 아래쪽에 2×2 로 놓는다.
   python games/art/orbit_player.py <출력 폴더>  →  player_board.svg
-배치:  [주황 한 줄][빨강 한 줄]
-       [파랑][데이터 6]
+배치:  [내 수입      ][내 자원: 명성·데이터·크레딧·에너지·점수]
+       [시작 자원 카드 ][주황 한 줄][빨강 한 줄]
+       [고른 수입 카드 ][파랑][데이터 6]
+수입·자원 값은 그림이 아니라 판의 props 를 글자로 얹는다 — player_board.json(같은 폴더)의 texts 를 orbit.json 판 faces 에
 내 것은 크게, 남의 것은 1/3 쯤으로 — orbit.json 의 spawn.mine · scale(화면이 보는 사람마다 자리를 돌린다)
 육각형 = 주요 행동(결과 마크 + 아래 비용). 칸 = 기술 칩 자리 — 개발 전 효과가 마크로 적혀 있고,
 기술을 개발하면 그 칩(90×150, 상판과 같은 칩)이 칸을 덮어 효과가 바뀐다. 개발 전엔 없는 효과는 반투명.
@@ -9,6 +11,8 @@
 import math, os, sys
 from orbit_marks import (DARK, DATA_BG, CNT_S, asteroid_mark, count_num, credit_mark, curved_arrow, data_mark, energy_mark, f,
                          hex_land_mark, launch_mark, moon_mark, orbiter_mark, rocket, signal_mark)
+from orbit_marks import card_mark, fame_mark, income_mark, vp_mark
+import json
 from orbit_lower import TECH, TW, TH, desc_red, desc_orange, _at, _cost
 
 OUT = sys.argv[1]
@@ -153,12 +157,60 @@ PH = TH + 2 * PAD                    # 색 판 높이(한 줄)
 OW = row_w(ORANGE) + 2 * PAD
 RW_ = row_w(RED) + 2 * PAD
 BW = row_w(BLUE) + 2 * PAD
-W = int(math.ceil(M + OW + 20 + RW_ + M))
-H = int(math.ceil(M + PH + 20 + PH + M))
+CW, CHh = 120, 168                   # 카드(상판 가운데 더미와 같은 크기)
+KW = 2 * CW + G + 2 * PAD            # 왼쪽 카드 칸 폭 — 시작 자원 카드 · 고른 수입 카드
+TOP = 64                             # 위 띠 높이 — 수입 · 자원
+TECH_H = PH + 20 + PH
+X0 = M + KW + 20                     # 기술 판 왼쪽
+W = int(math.ceil(X0 + OW + 20 + RW_ + M))
+Y0 = M + TOP + 16                    # 카드 칸 · 기술 판 위
+H = int(math.ceil(Y0 + TECH_H + M))
+TEXTS = []                           # 값 글자 자리 — orbit.json 의 판 faces 에 글자(text)로 얹는다(값은 판의 props)
+
+
+def value(x, y, w, prop, size=22):
+    """값 칸 — 어두운 알약 + 글자 자리. 글자는 이 그림이 아니라 게임 JSON 이 {self.prop} 으로 그린다"""
+    TEXTS.append({'shape': 'text', 'x': round(x, 1), 'y': round(y - 16, 1), 'w': w, 'h': 32, 'text': '{self.%s}' % prop,
+                  'fontSize': size, 'color': '#ffffff', 'align': 'center'})
+    return '<rect x="%s" y="%s" width="%s" height="32" rx="16" fill="#0a0e1c" stroke="#ffffff" stroke-opacity=".18"/>' % (f(x), f(y - 16), w)
+
+
+def strip(x, y, w, items, step):
+    """띠 — [(마크, 특성)] 를 왼쪽부터: 마크 + 값 칸"""
+    o = '<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="#1a2036" stroke="%s" stroke-width="1.5" stroke-opacity=".8"/>' % (
+        f(x), f(y), f(w), TOP, LINE)
+    vw = min(step - 40, 96)          # 값 칸 폭
+    cx = x + 11 + (step - (30 + vw)) / 2   # 마크 + 값 칸 묶음을 제 몫 가운데에
+    for mark, prop in items:
+        o += _at(cx + 12, y + TOP / 2, mark)
+        o += value(cx + 30, y + TOP / 2, vw, prop)
+        cx += step
+    return o
+
 
 b = '<rect x="1" y="1" width="%s" height="%s" rx="18" fill="%s" stroke="%s" stroke-width="2"/>' % (W - 2, H - 2, PANEL, LINE)
+# 위 띠 — 왼쪽: 내 수입(카드 칸 위) · 오른쪽: 내 자원(기술 판 위)
+b += _at(M + 26, M + TOP / 2, income_mark(16))
+b += strip(M + 50, M, KW - 50, [(credit_mark(13), 'income_credit'), (energy_mark(13), 'income_energy'), (card_mark(13), 'income_card')], (KW - 50 - 22) / 3)
+b += strip(X0, M, OW + 20 + RW_, [(fame_mark(14), 'fame'), (data_mark(14), 'data'), (credit_mark(14), 'credit'),
+                                   (energy_mark(14), 'energy'), (vp_mark(0, 0, '', 13), 'vp')], (OW + 20 + RW_ - 22) / 5)
+# 왼쪽 카드 칸 — 시작 자원 카드 · 고른 수입 카드(아래로 끼워 쌓는다)
+b += '<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="#1a2036" stroke="%s" stroke-width="1.5" stroke-opacity=".8"/>' % (
+    f(M), f(Y0), f(KW), f(TECH_H), LINE)
+dash = 'fill="none" stroke="#c9d3e8" stroke-width="2" stroke-dasharray="6 5" opacity=".7"'
+cx0 = M + PAD
+b += '<rect x="%s" y="%s" width="%s" height="%s" rx="10" %s/>' % (f(cx0), f(Y0 + PAD), CW, CHh, dash)   # 시작 자원 카드
+b += _at(cx0 + CW / 2, Y0 + PAD + CHh / 2, credit_mark(14) + _at(0, 34, energy_mark(14)))
+ix = cx0 + CW + G
+b += '<rect x="%s" y="%s" width="%s" height="%s" rx="10" %s/>' % (f(ix), f(Y0 + PAD), CW, f(TECH_H - 2 * PAD), dash)   # 수입 카드 — 아래로 끼운다
+b += '<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="#ffffff" fill-opacity=".05"/>' % (f(ix), f(Y0 + PAD), CW, CHh)
+b += _at(ix + CW / 2, Y0 + PAD + CHh / 2, income_mark(20))
+for k in range(1, 5):   # 끼운 카드 윗단 자리
+    yy = Y0 + PAD + CHh + k * 38
+    if yy < Y0 + TECH_H - PAD - 6:
+        b += '<path d="M%s %s H%s" stroke="#c9d3e8" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="4 4"/>' % (f(ix + 8), f(yy), f(ix + CW - 8))
 # 주황 — 왼쪽 위 · 빨강 — 오른쪽 위 (색마다 한 줄)
-ox, oy = M, M
+ox, oy = X0, Y0
 b += panel(ox, oy, OW, PH, 'orange') + row(ox + PAD, oy + PAD, 'orange', ORANGE)
 rx = W - M - RW_
 b += panel(rx, oy, RW_, PH, 'red') + row(rx + PAD, oy + PAD, 'red', RED)
@@ -179,4 +231,5 @@ for k in range(6):
 
 open(os.path.join(OUT, 'player_board.svg'), 'w', encoding='utf-8').write(
     '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (W * 2, H * 2, W, H, b))
+json.dump({'size': {'w': W, 'h': H}, 'texts': TEXTS}, open(os.path.join(OUT, 'player_board.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('player_board', W, H)
