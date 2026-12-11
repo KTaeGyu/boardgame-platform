@@ -138,7 +138,7 @@ def comet():
     """혜성 — 꼬리는 시계 방향(칸의 +x). 위로 그린 것을 90° 돌리고 머리~꼬리 끝이 칸 가운데에 오게 민다.
     꼬리는 머리에서 끝으로 넓어지고(끝 폭 40) 끝은 흐리게 — 흐림 필터 대신 띠를 잘게 나눠 끝으로 갈수록 옅게, 폭 다른 꼬리를 겹쳐 가장자리를 부드럽게"""
     s = '<g transform="translate(-10 0) rotate(90)">'
-    y0, L, N = 12, 56, 24          # 꼬리 시작 y · 길이 · 흐려지는 띠 수
+    y0, L, N = 12, 84, 24          # 꼬리 시작 y · 길이 · 흐려지는 띠 수
 
     def cone(k, col, op, ln=1.0):   # ln — 길이 비율. 겹친 꼬리마다 끝을 어긋나게 해 끝 경계가 한 줄로 서지 않게
         hw = lambda u: k * (7 + 13 * u)
@@ -159,11 +159,14 @@ def comet():
 def content(kind, seed):
     if kind == 'asteroid':
         return asteroids(seed)
-    if kind == 'comet':
-        return comet()
+    if kind == 'comet':   # 명성 마크 — 머리 위(바깥 쪽)
+        return comet() + '<g transform="translate(-24 -22)">%s</g>' % fame_mark(10)
     if kind in PLANET:
         s, r = planet(kind)
-        return s + name_tag(r + 4, kind.upper())
+        s += name_tag(r + 4, kind.upper())
+        if kind != 'earth':   # 명성 마크 — 행성 오른쪽 위(지구 빼고)
+            s += '<g transform="translate(%s %s)">%s</g>' % (f(r * .8 + 6), f(-r * .8 - 6), fame_mark(10))
+        return s
     return ''
 
 
