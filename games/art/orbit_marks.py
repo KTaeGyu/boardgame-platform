@@ -279,6 +279,10 @@ def credit_mark(s):
     return o
 
 
+# 탐사선 관련 마크 — 모두 주황 계열, 서로 다른 색
+PROBE = {'launch': '#f08a24', 'move': '#d9a01c', 'land': '#8f4416', 'orbit': '#d1462f'}
+
+
 def rocket(s, col='#ffffff', window=DARK):
     """우주선 실루엣 — 위를 향함, s 는 반 높이쯤"""
     o = '<path d="M0 %s C%s %s %s %s %s %s L%s %s C%s %s %s %s 0 %s Z" fill="%s"/>' % (
@@ -293,13 +297,13 @@ def rocket(s, col='#ffffff', window=DARK):
 
 def launch_mark(s):
     """발사 — 주황 마름모 안 흰 우주선(위로)"""
-    return diamond(s, '#e8892c') + rocket(s * .78, window='#e8892c')
+    return diamond(s, PROBE['launch']) + rocket(s * .78, window=PROBE['launch'])
 
 
 def move_mark(s):
-    """탐사선 이동 — 남색 마름모 안 비스듬히 나는 흰 우주선 + 뒤로 속도 줄 둘"""
-    o = diamond(s, '#3f5c9e')
-    o += '<g transform="rotate(45)">' + rocket(s * .7, window='#3f5c9e') + '</g>'
+    """탐사선 이동 — 호박색 마름모 안 비스듬히 나는 흰 우주선 + 뒤로 속도 줄 둘"""
+    o = diamond(s, PROBE['move'])
+    o += '<g transform="rotate(45)">' + rocket(s * .7, window=PROBE['move']) + '</g>'
     for k in (-1, 1):
         x0, y0 = -s * .2 + k * s * .14, s * .2 + k * s * .14
         o += '<path d="M%s %s L%s %s" stroke="#ffffff" stroke-width="%s" stroke-linecap="round" opacity=".8"/>' % (
@@ -362,7 +366,7 @@ def lander(s, col='#ffffff'):
 def hex_land_mark(s):
     """착륙 — 짙은 적갈색 육각형 안 흰 착륙선(주황 판 위에서 묻히지 않게 같은 계열 어두운 색)"""
     pts = ' '.join('%s,%s' % (f(s * math.cos(math.radians(60 * k))), f(s * math.sin(math.radians(60 * k)))) for k in range(6))
-    return '<polygon points="%s" fill="#8f4416" stroke="#ffe2b8" stroke-width="%s" stroke-linejoin="round"/>' % (pts, f(s * .06)) + \
+    return '<polygon points="%s" fill="%s" stroke="#ffe2b8" stroke-width="%s" stroke-linejoin="round"/>' % (pts, PROBE['land'], f(s * .06)) + \
         '<g transform="translate(0 %s)">%s</g>' % (f(-s * .05), lander(s * .72))
 
 
@@ -374,16 +378,16 @@ def moon_mark(s):
 
 
 def orbiter_mark(s):
-    """궤도선 — 작은 행성 + 비스듬한 궤도 고리 + 고리 위 위성(몸통 + 태양판)"""
-    o = '<ellipse rx="%s" ry="%s" fill="none" stroke="#ffffff" stroke-width="%s" stroke-opacity=".85" transform="rotate(-20)"/>' % (f(s), f(s * .42), f(s * .08))
-    o += '<circle r="%s" fill="#b5581f" stroke="%s" stroke-width="1"/>' % (f(s * .46), DARK)   # 착륙 육각형과 같은 계열(주황보다 짙은 적갈)
-    a = math.radians(-20)
-    x, y = s * math.cos(a) * .0 + s * .78 * math.cos(math.radians(-50)), s * .42 * math.sin(math.radians(-50)) - s * .2
+    """궤도선 — 다홍 원 바탕 + 흰 비스듬한 궤도 고리 + 옅은 작은 행성 + 고리 위 위성(몸통 + 태양판)"""
+    o = '<circle r="%s" fill="%s" stroke="#ffe2b8" stroke-width="%s"/>' % (f(s), PROBE['orbit'], f(s * .06))
+    o += '<ellipse rx="%s" ry="%s" fill="none" stroke="#ffffff" stroke-width="%s" transform="rotate(-20)"/>' % (f(s * .74), f(s * .3), f(s * .07))
+    o += '<circle r="%s" fill="#ffe2c4"/>' % f(s * .3)
+    x, y = s * .74 * math.cos(math.radians(-55)), s * .3 * math.sin(math.radians(-55)) - s * .2
     o += '<g transform="translate(%s %s) rotate(-20)">' % (f(x), f(y))
-    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff"/>' % (f(-s * .12), f(-s * .12), f(s * .24), f(s * .24))
-    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#9fd0ff" stroke="#ffffff" stroke-width=".8"/>' % (f(-s * .48), f(-s * .08), f(s * .3), f(s * .16))
-    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#9fd0ff" stroke="#ffffff" stroke-width=".8"/></g>' % (f(s * .18), f(-s * .08), f(s * .3), f(s * .16))
-    return o
+    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff"/>' % (f(-s * .09), f(-s * .09), f(s * .18), f(s * .18))
+    for dx in (-.4, .16):
+        o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff"/>' % (f(dx * s), f(-s * .05), f(s * .24), f(s * .1))
+    return o + '</g>'
 
 
 def asteroid_mark(s):
