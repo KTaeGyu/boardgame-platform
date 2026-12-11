@@ -7,8 +7,9 @@
 공전: 1·2·3링 칸 셋을 삼각형으로 — 공전 토큰이 반시계 방향으로 돈다(1 → 2 → 3 → 1). 공전판도 반시계로 돈다. 링 색은 공전판 테두리 색.
 명성: 오른쪽 아래 빈 곳, 0(아래) ~ 10(위) 세로 칸. 점·선·면만."""
 import math
-from orbit_marks import (MR, CNT_S, card_effect_mark, count_num, down_chevron, earth_fan_mark, energy_mark, f, fame_mark,
-                         launch_mark, move_mark, reward_icon, vp_mark)
+from orbit_marks import (MR, CNT_S, asteroid_mark, card_effect_mark, count_num, curved_arrow, down_chevron, earth_fan_mark,
+                         energy_mark, f, fame_mark, hex_land_mark, launch_mark, moon_mark, move_mark, orbiter_mark, reward_icon,
+                         rocket, text, vp_mark)
 
 TECH = {'red': ('#d9534f', '#3a1c22'), 'orange': ('#e8a23a', '#3a2a16'), 'blue': ('#4a7fd6', '#16233f')}
 RINGC = {1: '#e9ad36', 2: '#d9534f', 3: '#4a7fd6'}   # 공전판 테두리 색과 같다 — 1 노랑 · 2 빨강 · 3 파랑
@@ -31,7 +32,7 @@ def label(x, y, s, size=12, fill='#aeb8d0', anchor='middle', spacing=3):
             'fill="%s" text-anchor="%s">%s</text>' % (f(x), f(y), f(size), spacing, fill, anchor, s))
 
 
-# 기술 설명 칸 — 파랑: 위 2점 · 아래 보상(종류, 수). 빨강: 기술 효과(desc_red). 주황은 아직
+# 기술 설명 칸 — 파랑: 위 2점 · 아래 보상(종류, 수). 빨강·주황: 기술 효과(desc_red · desc_orange)
 TECH_DESC = {'blue': [('fame', 2), ('card', 1), ('credit', 1), ('energy', 1)]}
 
 
@@ -57,6 +58,29 @@ def desc_red(i, x, y):
     return ''
 
 
+def _cost(x, y, n):
+    """«: n 에너지» — 쌍점 + 개수 숫자 + 에너지"""
+    return text(x, y + 6, ':', 18, '#ffffff', 'middle', 800, 0) + _at(x + 26, y, energy_mark(10) + count_num(-10, 0, n, CNT_S * .8))
+
+
+def desc_orange(i, x, y):
+    """주황 기술 설명 — (x, y) 칸 왼쪽 위, TW×DH 칸"""
+    cx = x + TW / 2
+    if i == 0:   # 위성에도 착륙할 수 있다
+        return _at(cx - 4, y + DH * .46, hex_land_mark(27)) + _at(cx + 20, y + DH * .73, moon_mark(10))
+    if i == 1:   # 착륙 2 에너지(원래 3) · 궤도선이 있으면 1(원래 2)
+        return (_at(x + TW * .26, y + DH * .3, hex_land_mark(14)) + _cost(x + TW * .48, y + DH * .3, 2)
+                + _at(x + TW * .26, y + DH * .72, orbiter_mark(14)) + _cost(x + TW * .48, y + DH * .72, 1))
+    if i == 2:   # 소행성에서 나갈 때 에너지 1(원래 2) · 소행성에 들어가면 명성
+        o = _at(x + TW * .27, y + DH * .36, asteroid_mark(17))
+        o += curved_arrow(x + TW * .46, y + DH * .36, x + TW * .86, y + DH * .5, 16, 6)
+        o += _at(x + TW * .7, y + DH * .7, energy_mark(9) + count_num(-9, 0, 1, CNT_S * .75))
+        return o + _at(x + TW * .22, y + DH * .76, fame_mark(10))
+    if i == 3:   # 태양계에 탐사선 2개까지(원래 1)
+        return _at(cx - 16, y + DH / 2, rocket(34)) + _at(cx + 16, y + DH / 2, rocket(34))
+    return ''
+
+
 def tech_slot(x, y, col, i=0):
     edge, bg = TECH[col]
     s = '<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="%s" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), TW, TH, bg, edge)
@@ -69,6 +93,8 @@ def tech_slot(x, y, col, i=0):
         s += vp_mark(x + TW / 2, dy + DH * .29, 2, 14) + reward_icon(kind, v, x + TW / 2 - 6, dy + DH * .71)
     if col == 'red':
         s += desc_red(i, x, y + TH + DG)
+    if col == 'orange':
+        s += desc_orange(i, x, y + TH + DG)
     return s
 
 

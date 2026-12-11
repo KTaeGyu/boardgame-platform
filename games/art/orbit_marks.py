@@ -349,6 +349,68 @@ def earth_fan_mark(s):
     return o
 
 
+def lander(s, col='#ffffff'):
+    """착륙선 — 둥근 머리 + 몸통 + 벌린 다리 둘(발판)"""
+    o = '<path d="M%s %s A%s %s 0 0 1 %s %s Z" fill="%s"/>' % (f(-s * .32), f(-s * .1), f(s * .32), f(s * .32), f(s * .32), f(-s * .1), col)
+    o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s"/>' % (f(-s * .4), f(-s * .1), f(s * .8), f(s * .26), f(s * .05), col)
+    for k in (-1, 1):
+        o += '<path d="M%s %s L%s %s M%s %s H%s" stroke="%s" stroke-width="%s" stroke-linecap="round"/>' % (
+            f(k * s * .26), f(s * .16), f(k * s * .5), f(s * .5), f(k * s * .4), f(s * .5), f(k * s * .6), col, f(s * .1))
+    return o
+
+
+def hex_land_mark(s):
+    """착륙 — 주황 육각형 안 흰 착륙선"""
+    pts = ' '.join('%s,%s' % (f(s * math.cos(math.radians(60 * k))), f(s * math.sin(math.radians(60 * k)))) for k in range(6))
+    return '<polygon points="%s" fill="#c27a2c" stroke="#ffe2b8" stroke-width="%s" stroke-linejoin="round"/>' % (pts, f(s * .06)) + \
+        '<g transform="translate(0 %s)">%s</g>' % (f(-s * .05), lander(s * .72))
+
+
+def moon_mark(s):
+    """위성 — 회색 원 + 구덩이"""
+    o = '<circle r="%s" fill="#b9bcc4" stroke="%s" stroke-width="1"/>' % (f(s), DARK)
+    return o + '<circle cx="%s" cy="%s" r="%s" fill="#80848f"/><circle cx="%s" cy="%s" r="%s" fill="#80848f"/>' % (
+        f(-s * .3), f(-s * .2), f(s * .24), f(s * .35), f(s * .3), f(s * .17))
+
+
+def orbiter_mark(s):
+    """궤도선 — 작은 행성 + 비스듬한 궤도 고리 + 고리 위 위성(몸통 + 태양판)"""
+    o = '<ellipse rx="%s" ry="%s" fill="none" stroke="#ffffff" stroke-width="%s" stroke-opacity=".55" transform="rotate(-20)"/>' % (f(s), f(s * .42), f(s * .07))
+    o += '<circle r="%s" fill="#6a8fd0" stroke="%s" stroke-width="1"/>' % (f(s * .46), DARK)
+    a = math.radians(-20)
+    x, y = s * math.cos(a) * .0 + s * .78 * math.cos(math.radians(-50)), s * .42 * math.sin(math.radians(-50)) - s * .2
+    o += '<g transform="translate(%s %s) rotate(-20)">' % (f(x), f(y))
+    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff"/>' % (f(-s * .12), f(-s * .12), f(s * .24), f(s * .24))
+    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#9fd0ff" stroke="#ffffff" stroke-width=".8"/>' % (f(-s * .48), f(-s * .08), f(s * .3), f(s * .16))
+    o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#9fd0ff" stroke="#ffffff" stroke-width=".8"/></g>' % (f(s * .18), f(-s * .08), f(s * .3), f(s * .16))
+    return o
+
+
+def asteroid_mark(s):
+    """소행성 — 울퉁불퉁한 회갈색 돌 셋"""
+    o = ''
+    for cx, cy, r in ((-.3, .1, .46), (.36, -.18, .34), (.3, .42, .22)):
+        pts = []
+        for k in range(9):
+            a = math.radians(40 * k + 13)
+            rr = r * s * (1 + .16 * math.sin(k * 2.3 + cx * 7))
+            pts.append('%s,%s' % (f(cx * s + rr * math.cos(a)), f(cy * s + rr * math.sin(a))))
+        o += '<polygon points="%s" fill="#9a8f80" stroke="%s" stroke-width="1" stroke-linejoin="round"/>' % (' '.join(pts), DARK)
+    return o
+
+
+def curved_arrow(x0, y0, x1, y1, bend, w, col='#ffffff'):
+    """두꺼운 곡선 화살표 — (x0,y0) 에서 (x1,y1) 로, bend 만큼 위로 휜다"""
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2 - bend
+    ang = math.atan2(y1 - my, x1 - mx)
+    hx, hy = x1 - w * 1.1 * math.cos(ang), y1 - w * 1.1 * math.sin(ang)
+    o = '<path d="M%s %s Q%s %s %s %s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round"/>' % (
+        f(x0), f(y0), f(mx), f(my), f(hx), f(hy), col, f(w))
+    nx, ny = -math.sin(ang), math.cos(ang)
+    return o + '<path d="M%s %s L%s %s L%s %s Z" fill="%s"/>' % (
+        f(x1 + w * .4 * math.cos(ang)), f(y1 + w * .4 * math.sin(ang)), f(hx + nx * w * 1.1), f(hy + ny * w * 1.1), f(hx - nx * w * 1.1), f(hy - ny * w * 1.1), col)
+
+
 SIGNAL = {'gray': '#8e95a3', 'red': '#d9534f', 'blue': '#4a7fd6', 'yellow': '#e9ad36', 'black': '#1c1c22'}
 
 
