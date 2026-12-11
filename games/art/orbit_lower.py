@@ -14,7 +14,7 @@ from orbit_marks import (MR, CNT_S, asteroid_mark, card_effect_mark, count_num, 
 TECH = {'red': ('#d9534f', '#3a1c22'), 'orange': ('#e8a23a', '#3a2a16'), 'blue': ('#4a7fd6', '#16233f')}
 RINGC = {1: '#e9ad36', 2: '#d9534f', 3: '#4a7fd6'}   # 공전판 테두리 색과 같다 — 1 노랑 · 2 빨강 · 3 파랑
 TW, TH, TG = 90, 150, 12           # 칩 자리 너비·높이·사이 — 칩은 세로로 긴 플로피디스크 모양, 3:5
-DH, DG = TW, 6                     # 칩 자리 밑 설명 칸(어떤 기술인지 마크가 들어갈 자리 — 아직 빈칸) 높이(정사각 1:1) · 칩 자리와 사이
+DH, DG = TW, 0                     # 칩 자리 밑 설명 칸(어떤 기술인지 마크) 높이(정사각 1:1) · 칩 자리와 사이(붙임)
 TT = TH + DG + DH                  # 칩 자리 + 설명 칸
 SPOT = 0                           # 칸 위로 튀어나온 것 없음(2점 칩은 더미 맨 위에 작게 얹는다 — 판에 표시 없음)
 RW = 4 * TW + 3 * TG               # 한 색 줄 폭
@@ -83,10 +83,15 @@ def desc_orange(i, x, y):
 
 def tech_slot(x, y, col, i=0):
     edge, bg = TECH[col]
-    s = '<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="%s" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), TW, TH, bg, edge)
+    # 칩 자리(위, 바탕색) + 설명 칸(아래, 테두리 색으로 칠함)을 한 덩어리로 — 위 모서리만·아래 모서리만 둥글게
+    R = 10
+    s = '<path d="M%s %s V%s A%s %s 0 0 1 %s %s H%s A%s %s 0 0 1 %s %s V%s Z" fill="%s"/>' % (
+        f(x), f(y + TH), f(y + R), R, R, f(x + R), f(y), f(x + TW - R), R, R, f(x + TW), f(y + R), f(y + TH), bg)
+    s += '<path d="M%s %s H%s V%s A%s %s 0 0 1 %s %s H%s A%s %s 0 0 1 %s %s Z" fill="%s"/>' % (
+        f(x), f(y + TH), f(x + TW), f(y + TT - R), R, R, f(x + TW - R), f(y + TT), f(x + R), R, R, f(x), f(y + TT - R), edge)
+    s += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="none" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), TW, f(TT), R, edge)
     s += '<rect x="%s" y="%s" width="%s" height="%s" rx="8" fill="none" stroke="%s" stroke-width="1.2" stroke-dasharray="5 4" opacity=".55"/>' % (
         f(x + 8), f(y + 8), TW - 16, TH - 16, edge)
-    s += '<rect x="%s" y="%s" width="%s" height="%s" rx="8" fill="%s" stroke="%s" stroke-width="2"/>' % (f(x), f(y + TH + DG), TW, f(DH), bg, edge)   # 설명 칸
     if col in TECH_DESC:
         kind, v = TECH_DESC[col][i]
         dy = y + TH + DG
