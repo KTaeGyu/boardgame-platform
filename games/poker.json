@@ -1,7 +1,7 @@
 {
  "$schema": "../schema/game.schema.json",
  "id": "poker",
- "name": "포커 — 카드 52장 (손패에 들고 내려놓기만)",
+ "name": "포커 — 카드 조작 시험판 (52장 · 규칙 없음)",
  "players": 4,
  "objects": [
   {

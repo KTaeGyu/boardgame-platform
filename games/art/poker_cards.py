@@ -1,4 +1,5 @@
-"""포커 — 트럼프 52장을 games/poker.json 으로 찍는다. 그림 파일 없이 글자·사각형만.
+"""포커 — 카드 조작(손패·끌기·뒤집기·메뉴)을 시험하는 판. 규칙은 넣지 않는다.
+트럼프 52장을 games/poker.json 으로 찍는다. 그림 파일 없이 글자·사각형만.
 python games/art/poker_cards.py → npm run validate -- poker"""
 import json, pathlib
 
@@ -35,7 +36,7 @@ for code, sym, color in SUITS:
         objects.append({'id': f'c_{code.lower()}{r.lower()}', 'extends': 'card', 'name': f'{sym}{r}', 'classes': ['playing_card'],
                         'spawn': {'on': 'deck', 'face': 1}, 'faces': [front(r, sym, color), BACK]})
 
-game = {'$schema': '../schema/game.schema.json', 'id': 'poker', 'name': '포커 — 카드 52장 (손패에 들고 내려놓기만)', 'players': 4, 'objects': objects}
+game = {'$schema': '../schema/game.schema.json', 'id': 'poker', 'name': '포커 — 카드 조작 시험판 (52장 · 규칙 없음)', 'players': 4, 'objects': objects}
 out = pathlib.Path(__file__).resolve().parent.parent / 'poker.json'
 out.write_text(json.dumps(game, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 print(out, len(objects) - 4, '장')
