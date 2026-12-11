@@ -33,7 +33,7 @@ def label(x, y, s, size=12, fill='#aeb8d0', anchor='middle', spacing=3):
 
 
 # 기술 설명 칸 — 파랑: 위 2점 · 아래 보상(종류, 수). 빨강·주황: 기술 효과(desc_red · desc_orange)
-TECH_DESC = {'blue': [('fame', 2), ('card', 1), ('credit', 1), ('energy', 1)]}
+TECH_DESC = {'blue': [('fame', 2), ('pick', 1), ('credit', 1), ('energy', 1)]}   # pick = 고르는 카드(빈 카드)
 
 
 def _at(x, y, inner):
