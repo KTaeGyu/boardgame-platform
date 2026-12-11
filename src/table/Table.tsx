@@ -20,6 +20,7 @@ import {
   extractCmd,
   flipCmd,
   gatherCmd,
+  handOf,
   hideCmd,
   lockCmd,
   numberCmd,
@@ -34,14 +35,14 @@ import {
 import { fillTemplate } from '../engine/eval.ts'
 import { hitRegion } from '../engine/hit.ts'
 import { apply as applyMat } from '../engine/geometry.ts'
-import { isPile, rootOf } from '../engine/piles.ts'
+import { isCardLike, isPile, rootOf } from '../engine/piles.ts'
 import { endTurnBy, playerClick, playerDrop, startGame, type Outcome } from '../engine/rules.ts'
 import { drop } from '../engine/drop.ts'
 import { childrenOf, indexDefs, isSelfOrDescendant, sizeOf, worldMatrix, type Instance, type State } from '../engine/state.ts'
 import { seatView, seenBy } from '../engine/view.ts'
 import type { Game } from '../schema/game.ts'
 import { screenAnchor } from '../engine/anchor.ts'
-import { useKeyMap, type Command } from './keys.ts'
+import { keyLabel, useKeyMap, type Command } from './keys.ts'
 import { ContextMenu, GameMenu, Peek, SearchDrawer, type MenuItem } from './Overlays.tsx'
 import { FONT, FONT_NAME, HitNode, ShapeNode } from './shapes.tsx'
 
@@ -428,16 +429,30 @@ export function Table(p: {
     const inst = s.objects.find((o) => o.iid === root)!
     const def = d.get(inst.def)!
     const now = () => live.current
+    // 단축키와 같은 대상 — 누른 것이 고른 것 중 하나면 고른 것 전부
+    const sel = [...live.current.selected]
+    const many = sel.length > 1 && rootsOf(g, s, sel).includes(root)
+    const tg = many ? sel : [root]
+    const k = (c: Command) => keyLabel(keys[c])
+    const run = (f: (g: Game, s: State) => CmdResult) => () => apply(f(now().game, now().state))
     const items: MenuItem[] = []
-    if (isPile(inst, d) || def.layout === 'stack') {
+    const pile = isPile(inst, d) || def.layout === 'stack'
+    const cls = def.classes
+    if (!many && pile) {
       items.push({ label: `🔍 검색  (${childrenOf(s.objects, root, d).length}장)`, run: () => setDrawer({ pile: root, query: '' }) })
-      items.push({ label: `🔀 섞기 · ${keys.shuffle.toUpperCase()}`, run: () => apply(shuffleCmd(now().game, now().state, [root], viewer)) })
+      items.push({ label: `✋ 맨 위 1장 손패로 · 1`, hint: '숫자 n 을 누르면 n 장', run: run((g, s) => numberCmd(g, s, root, 1, viewer)) })
+    } else if (!many && isCardLike(inst, d) && handOf(g, s, viewer) && inst.parent !== handOf(g, s, viewer)!.iid) {
+      items.push({ label: `✋ 손패로 · 1`, run: run((g, s) => numberCmd(g, s, root, 1, viewer)) })
     }
-    items.push({ label: `↻ 뒤집기 · ${keys.flip.toUpperCase()}`, run: () => apply(flipCmd(now().game, now().state, [root])) })
-    items.push({ label: `🔒 고정 · ${keys.lock.toUpperCase()}`, run: () => apply(lockCmd(now().game, now().state, [root])) })
-    items.push({ label: `🙈 숨기기 · ${keys.hide.toUpperCase()}`, run: () => apply(hideCmd(now().game, now().state, [root])) })
-    items.push({ label: '🗑 지우기 · Del', run: () => apply(destroyCmd(now().game, now().state, [root])) })
-    setMenu({ x, y, title: def.name ?? inst.def, items })
+    if (pile) items.push({ label: `🔀 섞기 · ${k('shuffle')}`, run: run((g, s) => shuffleCmd(g, s, tg, viewer)) })
+    else if (cls.includes('dice') || cls.includes('coin')) items.push({ label: `🎲 ${cls.includes('dice') ? '굴리기' : '던지기'} · ${k('shuffle')}`, run: run((g, s) => shuffleCmd(g, s, tg, viewer)) })
+    items.push({ label: `↻ 뒤집기 · ${k('flip')}`, run: run((g, s) => flipCmd(g, s, tg)) })
+    items.push({ label: `⟲ 왼쪽으로 돌리기 · ${k('rotateLeft')}`, run: run((g, s) => rotateCmd(g, s, tg, -rotStep)) })
+    items.push({ label: `⟳ 오른쪽으로 돌리기 · ${k('rotateRight')}`, run: run((g, s) => rotateCmd(g, s, tg, rotStep)) })
+    items.push({ label: `🔒 고정 · ${k('lock')}`, run: run((g, s) => lockCmd(g, s, tg)) })
+    items.push({ label: `🙈 숨기기 · ${k('hide')}`, run: run((g, s) => hideCmd(g, s, tg)) })
+    items.push({ label: `🗑 지우기 · ${k('destroy')}`, run: run((g, s) => destroyCmd(g, s, tg)) })
+    setMenu({ x, y, title: many ? `고른 것 ${rootsOf(g, s, sel).length}개` : (def.name ?? inst.def), items })
   }
 
   // ── 고르기 ───────────────────────────────────────────────────
@@ -461,6 +476,23 @@ export function Table(p: {
       return n
     })
     apply(playerClick(game, state, inst.iid, viewer))
+  }
+
+  /** 두 번 누르기 — 내 손패의 카드는 화면 가운데 테이블로 내고, 테이블의 카드·더미는 뒤집는다 */
+  const onObjDblClick = (inst: Instance) => (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+    if ('button' in e.evt && e.evt.button !== 0) return
+    e.cancelBubble = true
+    const { game: g, state: s } = live.current
+    const d = indexDefs(g)
+    const root = s.objects.find((o) => o.iid === rootOf(s.objects, d, inst.iid))
+    if (!root || frozen(root) || !(isCardLike(root, d) || isPile(root, d))) return
+    const hand = handOf(g, s, viewer)
+    if (hand && root.parent === hand.iid) {
+      const sz = sizeOf(root, d)
+      const c = toWorld({ x: vp.w / 2, y: vp.h / 2 })
+      return apply(playerDrop(g, s, root.iid, { x: c.x - sz.w / 2, y: c.y - sz.h / 2, rot: 0 }, viewer, [c.x, c.y]))
+    }
+    apply(flipCmd(g, s, [root.iid]))
   }
 
   const boxDone = useRef(false)
@@ -735,6 +767,8 @@ export function Table(p: {
         onDragEnd={onObjDragEnd(inst)}
         onClick={onObjClick(inst)}
         onTap={onObjClick(inst)}
+        onDblClick={onObjDblClick(inst)}
+        onDblTap={onObjDblClick(inst)}
       >
         <Group listening={false}>
           {face.draw.map((sh, i) => (
