@@ -271,11 +271,12 @@ def energy_mark(s):
 def credit_mark(s):
     """크레딧 — 금색 마름모 안 흰 «각진 C»: 두꺼운 < 의 두 끝에 네모가 달렸다"""
     o = diamond(s, '#c8962e')
-    w = s * .2
+    k = s * .68   # 글자는 마름모 안쪽 여백에 들게 줄인다
+    w = k * .2
     o += '<path d="M%s %s L%s 0 L%s %s" fill="none" stroke="#ffffff" stroke-width="%s" stroke-linejoin="miter"/>' % (
-        f(s * .24), f(-s * .4), f(-s * .3), f(s * .24), f(s * .4), f(w))
+        f(k * .24), f(-k * .4), f(-k * .3), f(k * .24), f(k * .4), f(w))
     for sy in (-1, 1):
-        o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff"/>' % (f(s * .14), f(sy * s * .42 - s * .13), f(s * .26), f(s * .26))
+        o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff"/>' % (f(k * .14), f(sy * k * .42 - k * .13), f(k * .26), f(k * .26))
     return o
 
 
