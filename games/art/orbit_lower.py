@@ -95,7 +95,7 @@ def tech_slot(x, y, col, i=0):
     if col in TECH_DESC:
         kind, v = TECH_DESC[col][i]
         dy = y + TH + DG
-        s += vp_mark(x + TW / 2, dy + DH * .29, 2, 14) + reward_icon(kind, v, x + TW / 2 - 6, dy + DH * .71)
+        s += vp_mark(x + TW / 2, dy + DH * .29, 2, 14) + reward_icon(kind, v, x + TW / 2 + 1.5, dy + DH * .71)   # 숫자(왼쪽에 겹침)까지 묶음 가운데를 칸 가운데에
     if col == 'red':
         s += desc_red(i, x, y + TH + DG)
     if col == 'orange':
