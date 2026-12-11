@@ -52,7 +52,7 @@ def desc_red(i, x, y):
     if i == 1:   # 손패 카드의 오른쪽 위 효과를 쓴다
         return _at(cx - 3, y + DH / 2 - 2, card_effect_mark(24))
     if i == 2:   # 명성 1 소모 → 수성으로 신호
-        return (_at(cx, y + DH * .2, fame_mark(10)) + _at(cx, y + DH * .47, down_chevron(5))
+        return (_at(cx, y + DH * .21, fame_mark(13.5)) + _at(cx, y + DH * .47, down_chevron(5))
                 + reward_icon('signal', 'mercury', cx - 2, y + DH * .76))
     if i == 3:   # 지구에서 신호 — 양쪽 구역 포함 세 구역 중 고른다
         return _at(cx, y + DH * .5, earth_fan_mark(26))
@@ -76,7 +76,7 @@ def desc_orange(i, x, y):
         o = _at(x + TW * .27, y + DH * .36, asteroid_mark(17))
         o += curved_arrow(x + TW * .46, y + DH * .36, x + TW * .86, y + DH * .5, 16, 6)
         o += _at(x + TW * .7, y + DH * .7, energy_mark(9) + count_num(-9, 0, 1, CNT_S * .75))
-        return o + _at(x + TW * .22, y + DH * .76, fame_mark(10))
+        return o + _at(x + TW * .24, y + DH * .76, fame_mark(13.5))
     if i == 3:   # 태양계에 탐사선 2개까지(원래 1)
         return _at(cx - 16, y + DH / 2, rocket(34)) + _at(cx + 16, y + DH / 2, rocket(34))
     return ''
