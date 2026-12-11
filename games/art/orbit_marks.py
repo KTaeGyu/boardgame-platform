@@ -227,6 +227,8 @@ def reward_icon(kind, v, x, y):
         return t(signal_mark(v, 12))
     if kind == 'income':
         return t(income_mark(14))
+    if kind == 'credit':
+        return t(credit_mark(13.5) + (count_num(CNT_X, 0, v, CNT_S) if v else ''))
     return ''
 
 
@@ -264,6 +266,17 @@ def energy_mark(s):
     pts = [(.1, -.58), (-.26, .06), (-.02, .06), (-.12, .58), (.26, -.1), (.02, -.1)]
     return diamond(s, '#9baa40') + '<path d="M%s Z" fill="#ffffff" stroke="#ffffff" stroke-width="%s" stroke-linejoin="round"/>' % (
         ' L'.join('%s %s' % (f(a * s), f(b * s)) for a, b in pts), f(s * .04))
+
+
+def credit_mark(s):
+    """크레딧 — 금색 마름모 안 흰 «각진 C»: 두꺼운 < 의 두 끝에 네모가 달렸다"""
+    o = diamond(s, '#c8962e')
+    w = s * .2
+    o += '<path d="M%s %s L%s 0 L%s %s" fill="none" stroke="#ffffff" stroke-width="%s" stroke-linejoin="miter"/>' % (
+        f(s * .24), f(-s * .4), f(-s * .3), f(s * .24), f(s * .4), f(w))
+    for sy in (-1, 1):
+        o += '<rect x="%s" y="%s" width="%s" height="%s" fill="#ffffff"/>' % (f(s * .14), f(sy * s * .42 - s * .13), f(s * .26), f(s * .26))
+    return o
 
 
 SIGNAL = {'gray': '#8e95a3', 'red': '#d9534f', 'blue': '#4a7fd6', 'yellow': '#e9ad36', 'black': '#1c1c22'}

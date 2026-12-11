@@ -7,7 +7,7 @@
 공전: 1·2·3링 칸 셋을 삼각형으로 — 공전 토큰이 반시계 방향으로 돈다(1 → 2 → 3 → 1). 공전판도 반시계로 돈다. 링 색은 공전판 테두리 색.
 명성: 오른쪽 아래 빈 곳, 0(아래) ~ 10(위) 세로 칸. 점·선·면만."""
 import math
-from orbit_marks import MR, f, fame_mark
+from orbit_marks import MR, f, fame_mark, reward_icon, vp_mark
 
 TECH = {'red': ('#d9534f', '#3a1c22'), 'orange': ('#e8a23a', '#3a2a16'), 'blue': ('#4a7fd6', '#16233f')}
 RINGC = {1: '#e9ad36', 2: '#d9534f', 3: '#4a7fd6'}   # 공전판 테두리 색과 같다 — 1 노랑 · 2 빨강 · 3 파랑
@@ -30,12 +30,20 @@ def label(x, y, s, size=12, fill='#aeb8d0', anchor='middle', spacing=3):
             'fill="%s" text-anchor="%s">%s</text>' % (f(x), f(y), f(size), spacing, fill, anchor, s))
 
 
-def tech_slot(x, y, col):
+# 기술 설명 칸 — 칸마다 위는 2점, 아래는 그 기술의 보상(종류, 수). 빨강·주황은 아직
+TECH_DESC = {'blue': [('fame', 2), ('card', 1), ('credit', 1), ('energy', 1)]}
+
+
+def tech_slot(x, y, col, i=0):
     edge, bg = TECH[col]
     s = '<rect x="%s" y="%s" width="%s" height="%s" rx="10" fill="%s" stroke="%s" stroke-width="2.5"/>' % (f(x), f(y), TW, TH, bg, edge)
     s += '<rect x="%s" y="%s" width="%s" height="%s" rx="8" fill="none" stroke="%s" stroke-width="1.2" stroke-dasharray="5 4" opacity=".55"/>' % (
         f(x + 8), f(y + 8), TW - 16, TH - 16, edge)
     s += '<rect x="%s" y="%s" width="%s" height="%s" rx="8" fill="%s" stroke="%s" stroke-width="2"/>' % (f(x), f(y + TH + DG), TW, f(DH), bg, edge)   # 설명 칸
+    if col in TECH_DESC:
+        kind, v = TECH_DESC[col][i]
+        dy = y + TH + DG
+        s += vp_mark(x + TW / 2, dy + DH * .29, 2, 14) + reward_icon(kind, v, x + TW / 2 - 6, dy + DH * .71)
     return s
 
 
@@ -120,7 +128,7 @@ def lower(solar, keep, W):
     o += tech_panel(M, by, 'blue') + tech_panel(M, ry, 'red') + tech_panel(M + RW + 32, ry, 'orange')
     for i in range(4):
         x = M + i * (TW + TG)
-        o += tech_slot(x, by, 'blue') + tech_slot(x, ry, 'red') + tech_slot(x + RW + 32, ry, 'orange')
+        o += tech_slot(x, by, 'blue', i) + tech_slot(x, ry, 'red', i) + tech_slot(x + RW + 32, ry, 'orange', i)
     bottom = ry + TT
     # 명성 — 오른쪽 아래, 0 줄이 기술 줄 아래 끝과 같은 높이
     # 크기는 맨 윗줄 왼쪽 끝이 태양계 둘레 가까이 닿을 만큼 키운다
