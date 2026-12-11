@@ -12,7 +12,7 @@
 import math, os, sys
 from orbit_marks import (DARK, DATA_BG, CNT_S, asteroid_mark, count_num, credit_mark, curved_arrow, data_mark, energy_mark, f,
                          hex_land_mark, launch_mark, moon_mark, orbiter_mark, rocket, signal_mark)
-from orbit_marks import card_mark, fame_mark, income_mark, vp_mark
+from orbit_marks import card_mark, fame_mark, income_mark, reward_icon, vp_mark
 import json
 from orbit_lower import TECH, TW, TH, desc_red, desc_orange, _at, _cost
 
@@ -176,13 +176,13 @@ RED = [('act', radar_mark(12), [(credit_mark, 1), (energy_mark, 2)]), ('chev',),
        ('fixed', card_signal_mark(24)), ('slot', 'red2'), ('slot', 'red1'), ('slot', 'red0')]
 # 파랑 — [데이터 저장소 3×2]─[빈 기술]─[명성 1]─[빈 기술]─[수입]─[빈 기술]─[빈 기술]─〈데이터 분석〉
 #  저장소는 왼쪽 위부터 찬다. 보조 행동으로 저장소의 데이터를 왼쪽 칸부터 하나씩 옮긴다(선이 잇는 차례).
-#  〈데이터 분석〉(에너지 1)은 저장소를 뺀 칸의 데이터를 모두 쓴다.
+#  〈데이터 분석〉(에너지 1)은 저장소를 뺀 칸의 데이터를 모두 쓰고 파랑 외계인 흔적을 얻는다.
 #  빈 기술 칸 = 파랑 칩(위 2점 · 아래 명성2/카드1/크레딧1/에너지1) 자리. 개발 전엔 위 칸(데이터 자리)만 있다.
 #  개발하면 빈 기술 칸 아무 데나 칩을 넣고, 위 칸(2점)을 채우면 아래 칸까지 채울 수 있다.
 #  위 칸에 이미 데이터가 있어도 칩을 넣을 수 있다 — 위 보상은 못 얻고 데이터는 그대로 얹힌 채.
 BLUE = ['slot', ('fixed', 'fame'), 'slot', ('fixed', 'income'), 'slot', 'slot']
 SW = 3 * 2 * DR + 2 * 10 + 2 * 12      # 저장소 폭
-BW_ROW = SW + G + len(BLUE) * (TW + G) + AW
+BW_ROW = SW + G + len(BLUE) * (TW + G) + AW + 42   # + 분석 보상(흔적)
 
 PH = TH + 2 * PAD                    # 색 판 높이(한 줄)
 OW = row_w(ORANGE) + 2 * PAD
@@ -297,6 +297,8 @@ for cx, it in zip(xs, BLUE):
               else _at(cx, y + TH * .72, income_mark(18)))   # 수입 — 숫자 없음(수입 1번)
     b += spot(cx, LY)
 b += action(hx - AW / 2, y, 'blue', computer_mark(11), [(energy_mark, 1)], LY)
+b += '<circle cx="%s" cy="%s" r="19" fill="%s" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.5"/>' % (f(hx + AW / 2 + 20), f(LY), TECH['blue'][1])
+b += reward_icon('trace', 'blue', hx + AW / 2 + 20, LY)   # 데이터 분석 보상 — 파랑 외계인 흔적, 육각형 오른쪽(파랑 판 위라 어두운 원 위에)
 
 open(os.path.join(OUT, 'player_board.svg'), 'w', encoding='utf-8').write(
     '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (W * 2, H * 2, W, H, b))
