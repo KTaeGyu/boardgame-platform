@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { Id, PropName } from './common.ts'
 
 /** 기호로 가리키는 대상 */
-export const TARGET_SYMBOLS = ['$self', '$dropped', '$target', '$source', '$parent', '$it', '$spawned', '$hand', '$game'] as const
+export const TARGET_SYMBOLS = ['$self', '$dropped', '$target', '$source', '$parent', '$it', '$spawned', '$hand', '$ownerHand', '$game'] as const
 export type TargetSymbol = (typeof TARGET_SYMBOLS)[number]
 
 /** 기호 설명 — 설명서 표로 나간다 */
@@ -19,6 +19,7 @@ export const TARGET_SYMBOL_DOCS: Record<TargetSymbol, string> = {
   $it: 'forEach 안에서 지금 차례의 오브젝트 · select 의 where 안에서 검사 중인 오브젝트',
   $spawned: '방금 spawn 으로 만든 오브젝트 (여럿이면 마지막)',
   $hand: '이벤트를 일으킨 사람(행동한 사람)의 손패 — classes 에 hand 가 있고 owner 가 그 사람인 오브젝트',
+  $ownerHand: '이 오브젝트 주인(owner)의 손패 — 개인보드에 남의 손패 장수를 띄울 때 `{ownerHand.#children}` (주인이 없으면 없음)',
   $game: '게임 전체. set·add·unset·toggle 로 게임 변수를, field 로 turn·round·players·actor 를 읽는다',
 }
 

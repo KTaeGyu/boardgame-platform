@@ -6,8 +6,8 @@
       오른쪽 아래 = 수입(수입으로 낼 때 1회 보상 + 라운드마다 돌아오는 보상 — 같은 것)
 외계인 카드도 앞면 구성은 같다(뒷면만 외계인마다 따로 — 나중에 그린다). 157종쯤 — 값은 표로 받고 그림·효과 마크는 생성기에서 카드마다 더한다(지금 표는 예시)."""
 import csv, json, math, os, random, sys
-from orbit_marks import (CNT_S, SIGNAL, card_mark, count_num, credit_mark, data_mark, energy_mark, f, fame_mark,
-                         income_mark, move_mark, text)
+from orbit_marks import (CNT_S, CNT_X, SIGNAL, card_mark, count_num, credit_mark, data_mark, energy_mark, f, fame_mark,
+                         hex_land_mark, income_mark, launch_mark, move_mark, orbiter_mark, reward_icon, text)
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
@@ -74,9 +74,87 @@ def at(x, y, inner):
     return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y), inner)
 
 
-def wrap(t, n=11):
-    """효과 글 — n 글자마다 줄바꿈(한글 기준)"""
-    return [t[i:i + n] for i in range(0, len(t), n)][:4]
+# 효과 — 표의 effect 칸: "/" 가 줄바꿈, {종류:값} 이 마크, 나머지는 글.
+#   예) {move:2}/{land}/이번 행동으로 화성에 착륙했다면, {vp:2}
+#   마크: move launch orbit land (탐사선 이동·발사·궤도·착륙) · vp fame data credit energy card pick income ·
+#         sig:red|yellow|blue|black (색 신호) · trace:red|yellow|blue|any (외계인 흔적)
+ES, TS = 9, 8          # 마크 크기 · 글 크기(효과 칸 안, 맞추기 전)
+
+
+def mark(kind, v):
+    """효과 마크 하나 — (그림, 폭). 원점 가운데"""
+    n = int(v) if v and v.isdigit() else 0
+    cnt = count_num(CNT_X * ES / 13.5, 0, n, CNT_S * ES / 13.5) if n else ''
+    own = {'move': move_mark, 'launch': launch_mark, 'orbit': orbiter_mark, 'land': hex_land_mark}
+    if kind in own:
+        return own[kind](ES) + cnt, 2 * ES + (8 if n else 0) + 4
+    k = {'sig': 'sig', 'trace': 'trace'}.get(kind, kind)
+    val = v if kind in ('sig', 'trace') else (n or None)
+    g = reward_icon(k, val, 0, 0)
+    return '<g transform="scale(%s)">%s</g>' % (f(ES / 13.5), g), 2 * ES + (8 if n else 0) + 4
+
+
+def tw(t):
+    """글 폭 어림 — 한글·한자는 글 크기만큼, 나머지는 그 반쯤"""
+    return sum(TS if ord(ch) > 0x2e80 else TS * .55 for ch in t)
+
+
+def layout(spec, w):
+    """효과를 폭 w 로 줄 나눔 — [[(그림, 폭, 높이)]]"""
+    import re
+    rows = []                                  # 한 줄 = [(그림, 폭, 높이)]
+    for line in spec.split('/'):
+        row, used = [], 0.0
+        for part in re.split(r'(\{[^}]*\})', line.strip()):
+            if not part:
+                continue
+            if part.startswith('{'):
+                kind, _, v = part[1:-1].partition(':')
+                g, gw = mark(kind.strip(), v.strip())
+                if used + gw > w and row:
+                    rows.append(row); row, used = [], 0.0
+                row.append((g, gw, 2 * ES + 2)); used += gw
+                continue
+            buf = ''
+            for ch in part:            # 글은 폭이 차면 줄을 바꾼다
+                if used + tw(buf + ch) > w and (buf or row):
+                    if buf:
+                        row.append(('T' + buf, tw(buf), TS + 4))
+                    rows.append(row); row, used, buf = [], 0.0, ''
+                    if ch == ' ':
+                        continue
+                buf += ch
+            if buf:
+                row.append(('T' + buf, tw(buf), TS + 4)); used += tw(buf)
+        if row:
+            rows.append(row)
+    return rows
+
+
+def effect(spec, x0, y0, w, h, alt):
+    """효과 칸 (x0, y0, w, h) 에 맞춰 그린다 — 넘치면 통째로 줄인다. alt = (x, y, w, h) 다른 칸(수입 알약 왼쪽으로 길게) 중 덜 줄어드는 쪽"""
+    best = None
+    for (ax, ay, aw, ah) in ((x0, y0, w, h), alt):
+        rows = layout(spec, aw)
+        bw = max(sum(it[1] for it in r) for r in rows)
+        bh = sum(max(it[2] for it in r) for r in rows) + (len(rows) - 1)
+        k = min(1, aw / bw, ah / bh)
+        if not best or k > best[0] + .02:
+            best = (k, rows, bw, bh, ax, ay, aw, ah)
+    k, rows, bw, bh, x0, y0, w, h = best
+    o = '<g transform="translate(%s %s) scale(%s)">' % (f(x0 + w / 2), f(y0 + (h - bh * k) / 2), f(k))
+    y = 0
+    for r in rows:
+        rh = max(it[2] for it in r)
+        x = -sum(it[1] for it in r) / 2
+        for g, gw, _ in r:
+            if g.startswith('T'):
+                o += text(x + gw / 2, y + rh / 2 + TS * .36, g[1:], TS, '#1b2a52', 'middle', 600, 0)
+            else:
+                o += at(x + gw / 2 + (4 if 'count' in g or '<text' in g else 0), y + rh / 2, g)
+            x += gw
+        y += rh + 1
+    return o + '</g>'
 
 
 def front(c):
@@ -102,9 +180,8 @@ def front(c):
     # 가운데 왼쪽 — 비용(위아래 경계에 걸침)
     o += '<circle cx="19" cy="%s" r="15" fill="#0b1126" stroke="#ffffff" stroke-width="1.5"/>' % MID
     o += at(23, MID, COST[c['cost_kind']](10) + count_num(-11, 0, int(c['cost']), CNT_S))
-    # 아래 절반 — 효과(지금은 글)
-    for i, line in enumerate(wrap(c['effect'])):
-        o += text(W / 2, MID + 26 + i * 14, line, 10, '#1b2a52', 'middle', 600, 0)
+    # 아래 절반 — 효과(마크 + 글). 비용 원과 수입 알약을 피한다
+    o += effect(c['effect'], 8, MID + 17, W - 16, H - 36 - (MID + 17), (8, MID + 17, W - 16 - 54, H - 8 - (MID + 17)))
     # 오른쪽 아래 — 수입: 수입 마크 + 보상
     o += '<rect x="%s" y="%s" width="50" height="26" rx="13" fill="#0b1126"/>' % (W - 56, H - 32)
     o += at(W - 42, H - 19, income_mark(9)) + at(W - 19, H - 19, INCOME[c['income']](9))

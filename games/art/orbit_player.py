@@ -201,7 +201,7 @@ TEXTS = []                           # 값 글자 자리 — orbit.json 의 판 
 
 def value(x, y, w, prop, size=22):
     """값 칸 — 어두운 알약 + 글자 자리. 글자는 이 그림이 아니라 게임 JSON 이 {self.prop} 으로 그린다"""
-    TEXTS.append({'shape': 'text', 'x': round(x, 1), 'y': round(y - 16, 1), 'w': w, 'h': 32, 'text': '{self.%s}' % prop,
+    TEXTS.append({'shape': 'text', 'x': round(x, 1), 'y': round(y - 16, 1), 'w': w, 'h': 32, 'text': prop if prop.startswith('{') else '{self.%s}' % prop,
                   'fontSize': size, 'color': '#ffffff', 'align': 'center'})
     return '<rect x="%s" y="%s" width="%s" height="32" rx="16" fill="#0a0e1c" stroke="#ffffff" stroke-opacity=".18"/>' % (f(x), f(y - 16), w)
 
@@ -249,7 +249,8 @@ b += '</g><rect x="1" y="1" width="%s" height="%s" rx="18" fill="none" stroke="%
 b += strip(M, M, KW, [(credit_mark(11), 'income_credit'), (energy_mark(11), 'income_energy'), (card_mark(11), 'income_card'),
                       (fame_mark(11), 'income_fame')], income_mark(15), 34, 26)   # 카드 = 랜덤 카드 · 명성은 외계인·기업 카드로 생긴다
 b += strip(X0, M, OW + 20 + RW_, [(fame_mark(14), 'fame'), (data_mark(14), 'data'), (credit_mark(14), 'credit'),
-                                   (energy_mark(14), 'energy'), (vp_mark(0, 0, '', 13), 'vp')])
+                                   (energy_mark(14), 'energy'), (vp_mark(0, 0, '', 13), 'vp'),
+                                   (card_mark(14, False), '{ownerHand.#children}')])   # 손패 장수 — 보드 주인의 화면 손패(내용은 비공개, 장수만)
 # 왼쪽 카드 칸 — 시작 자원 카드 · 고른 수입 카드(아래로 끼워 쌓는다)
 b += '<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="#1a2036" stroke="%s" stroke-width="1.5" stroke-opacity=".8"/>' % (
     f(M), f(Y0), f(KW), f(TECH_H), LINE)

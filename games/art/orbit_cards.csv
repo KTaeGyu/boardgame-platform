@@ -1,9 +1,9 @@
 id,aux,signal,cost_kind,cost,income,effect
-ex01,move,blue,credit,1,credit,예시 효과 — 실제 카드 값이 오면 바꾼다
-ex02,fame,yellow,credit,2,energy,예시 효과
-ex03,data,red,credit,3,card,예시 효과
-ex04,move,black,credit,2,credit,예시 효과
-ex05,fame,blue,credit,1,card,예시 효과
-ex06,data,yellow,credit,2,energy,예시 효과
-ex07,move,red,credit,0,credit,예시 효과
-ex08,fame,black,credit,2,energy,예시 효과
+ex01,move,blue,credit,1,credit,{move:2}/{land}/이번 행동으로 화성에 착륙했다면 {vp:2}
+ex02,fame,yellow,credit,2,energy,{launch}/{fame:1}
+ex03,data,red,credit,3,card,{data:2} {vp:3}
+ex04,move,black,credit,2,credit,{sig:red} {sig:blue}
+ex05,fame,blue,credit,1,card,{orbit}/궤도에 들어간 행성마다 {fame:1}
+ex06,data,yellow,credit,2,energy,{energy:2} {card:1}
+ex07,move,red,credit,0,credit,{trace:any}
+ex08,fame,black,credit,2,energy,예시 효과 — 줄글만 있는 카드

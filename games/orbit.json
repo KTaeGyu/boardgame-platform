@@ -1370,7 +1370,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:5449f2fc230eaa896e9b2b90bc57fb295299daaa1cdbb1ddf1f742da7e3cc291"
+              "asset": "sha256:b1a51e67ceedb6e341933796a48692094cdfec53439488e19362388e4ccd1f87"
             },
             {
               "shape": "text",
@@ -1418,7 +1418,7 @@
             },
             {
               "shape": "text",
-              "x": 419.4,
+              "x": 399.0,
               "y": 38.0,
               "w": 96,
               "h": 32,
@@ -1429,7 +1429,7 @@
             },
             {
               "shape": "text",
-              "x": 664.2,
+              "x": 603.0,
               "y": 38.0,
               "w": 96,
               "h": 32,
@@ -1440,7 +1440,7 @@
             },
             {
               "shape": "text",
-              "x": 909.0,
+              "x": 807.0,
               "y": 38.0,
               "w": 96,
               "h": 32,
@@ -1451,7 +1451,7 @@
             },
             {
               "shape": "text",
-              "x": 1153.8,
+              "x": 1011.0,
               "y": 38.0,
               "w": 96,
               "h": 32,
@@ -1462,11 +1462,22 @@
             },
             {
               "shape": "text",
-              "x": 1398.6,
+              "x": 1215.0,
               "y": 38.0,
               "w": 96,
               "h": 32,
               "text": "{self.vp}",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "shape": "text",
+              "x": 1419.0,
+              "y": 38.0,
+              "w": 96,
+              "h": 32,
+              "text": "{ownerHand.#children}",
               "fontSize": 22,
               "color": "#ffffff",
               "align": "center"
@@ -1496,7 +1507,7 @@
       "extends": "deck",
       "name": "카드 덱",
       "spawn": {
-        "x": 675,
+        "x": 600,
         "y": 3920
       },
       "on": [
@@ -1546,7 +1557,7 @@
       ],
       "max": 1,
       "spawn": {
-        "x": 825,
+        "x": 750,
         "y": 3920,
         "arrange": "row",
         "gap": 30
@@ -1578,7 +1589,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:3b9cd34e47b1771b2fe427937b57e5e27c5e3256980190ca1c82db13befb1391"
+              "asset": "sha256:02a39d8ec92ffc126d472755452bf5f8c569c7df2381c85ced5bc966d1814c6c"
             }
           ]
         },
@@ -1605,7 +1616,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:1db08af6a2fd2570911a305507a6034c80bf38ff07d518de303f30560cffea6a"
+              "asset": "sha256:d7c087be7d0a6578e1fd483a3ee36f54468b5f78c2d022b92eba5b2d3002dadf"
             }
           ]
         },
@@ -1632,7 +1643,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:80e6fc3de2018ec9c8b8159aee201e60cfde05c90130dcfaa381f7f85d8e6710"
+              "asset": "sha256:eb55ef6a3ac65d867a83533b0cbb10fde9a7e87ac46bb5633023fb438673b8cc"
             }
           ]
         },
@@ -1659,7 +1670,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:2d4838386119a668fc043b9cc505c33521e6ad87084de00a83937b0990c07a20"
+              "asset": "sha256:bb9d8b1905e2586cac8b14469c45fef2bf11f1cf5d55f82ec753c1a46a10cca7"
             }
           ]
         },
@@ -1686,7 +1697,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:9113ccf4bf74520e7d11f382f0a429e9a0c0b7d73df260413985d2e8f6cc86ed"
+              "asset": "sha256:08b1f1d36ce37046c0dde6cca031a3d826228830877b5058fc957b4bcbaafdd4"
             }
           ]
         },
@@ -1713,7 +1724,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:dc7a3d4384a14a280011c88cc38c45092498b04602776691fc63c78042d33180"
+              "asset": "sha256:a5721a259af1965208d2e4b5ae82ef26b2f2ba808c1a9ee43e7b8e22d216d213"
             }
           ]
         },
@@ -1740,7 +1751,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:db866248ed5b2fa4772e5bc0546afb50bb98cffb24e8f6297af666d3d7e9f1e6"
+              "asset": "sha256:370b5754f0985201417126be15f482f9f54aee95bec1cafc0f24a25a01916cc0"
             }
           ]
         },
@@ -1767,7 +1778,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:1fb419bcbea54661e7f2955415501eed615729b83bcadfe5c27af8f1e618ce8d"
+              "asset": "sha256:052b8755341b6bc843a7ebb21d5d33869c8d1bae110bdfdf0608571714cdee86"
             }
           ]
         },
@@ -1780,6 +1791,19 @@
           ]
         }
       ]
+    },
+    {
+      "id": "card_discard",
+      "extends": "discard",
+      "name": "버림 더미",
+      "size": {
+        "w": 120,
+        "h": 168
+      },
+      "spawn": {
+        "x": 1200,
+        "y": 3920
+      }
     },
     {
       "id": "alien_slot_1",

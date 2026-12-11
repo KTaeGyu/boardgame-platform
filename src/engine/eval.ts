@@ -53,6 +53,10 @@ export function resolve(v: View, ref: TargetRef): Instance | undefined {
         return v.ctx.actor === null
           ? undefined
           : v.state.objects.find((o) => o.owner === v.ctx.actor && v.defs.get(o.def)?.classes.includes('hand'))
+      case '$ownerHand': {
+        const owner = byIid(v, v.ctx.self)?.owner ?? null
+        return owner === null ? undefined : v.state.objects.find((o) => o.owner === owner && v.defs.get(o.def)?.classes.includes('hand'))
+      }
       case '$game':
         return undefined
     }
@@ -231,7 +235,7 @@ function same(a: PropValue, b: PropValue): boolean {
   return String(a) === String(b)
 }
 
-const WHO = ['self', 'dropped', 'target', 'source', 'parent', 'it', 'spawned', 'hand', 'game', 'var'] as const
+const WHO = ['self', 'dropped', 'target', 'source', 'parent', 'it', 'spawned', 'hand', 'ownerHand', 'game', 'var'] as const
 const TEMPLATE = new RegExp(`\\{(${WHO.join('|')})\\.(#?[\\p{L}_][\\p{L}\\p{N}_]*)\\}`, 'gu')
 
 /**

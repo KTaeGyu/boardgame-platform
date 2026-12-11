@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Game } from '../schema/game.ts'
 import { drop } from './drop.ts'
-import { evaluate } from './eval.ts'
+import { evaluate, fillTemplate } from './eval.ts'
 import { apply } from './geometry.ts'
 import { parseGame } from './parse.ts'
 import { hitRegion, inHit } from './hit.ts'
@@ -119,6 +119,24 @@ describe('시작', () => {
 })
 
 describe('손패 · 공개 범위', () => {
+  it('{ownerHand.#children} — 보는 사람이 아니라 오브젝트 주인의 손패 장수', () => {
+    const g = parse({
+      id: 't', name: 't', players: 2,
+      objects: [
+        { id: 'hand', extends: 'screen_hand' },
+        { id: 'pb', size: { w: 10, h: 10 }, faces: [{ draw: [{ shape: 'rect' }] }], spawn: { x: 0, y: 0, perPlayer: true } },
+        { id: 'c', extends: 'card', count: 3, spawn: { on: 'hand' } },
+      ],
+    })
+    const s = startGame(g, 1).state
+    const defs = indexDefs(g)
+    const t = (self: string, actor: number) => fillTemplate({ game: g, defs, state: s, ctx: { self, actor, vars: {} }, random: () => 0 }, '{ownerHand.#children}')
+    const p1 = s.objects.find((o) => o.def === 'pb' && o.owner === 1)!.iid
+    const p2 = s.objects.find((o) => o.def === 'pb' && o.owner === 2)!.iid
+    const n1 = s.objects.filter((o) => o.parent === s.objects.find((h) => h.def === 'hand' && h.owner === 1)!.iid).length
+    expect(t(p1, 2)).toBe(String(n1))
+    expect(t(p2, 1)).toBe(String(3 - n1))
+  })
   it('화면 손패(screen_hand) — 정해 준 그릇(into)에 앞면으로 들어가고, max 만큼 차면 안 들어간다', () => {
     const g = parse({
       id: 't', name: 't', players: 2,
