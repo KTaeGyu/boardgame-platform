@@ -16,7 +16,7 @@ export type MenuItem = { label: string; hint?: string; run: () => void }
 /** 우클릭 메뉴 — 화면 좌표 (x,y) 에 뜬다. 밖을 누르면 닫힌다 */
 export function ContextMenu({ x, y, title, items, onClose }: { x: number; y: number; title?: string; items: MenuItem[]; onClose: () => void }) {
   const left = Math.min(x, innerWidth - 240)
-  const top = Math.min(y, innerHeight - 40 - items.length * 34)
+  const top = Math.min(y, innerHeight - 64 - items.length * 34)
   return (
     <div className="ctx-veil" onPointerDown={onClose} onContextMenu={(e) => (e.preventDefault(), onClose())}>
       <div className="ctx" style={{ left, top: Math.max(8, top) }} onPointerDown={(e) => e.stopPropagation()}>

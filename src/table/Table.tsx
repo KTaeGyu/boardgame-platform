@@ -441,8 +441,9 @@ export function Table(p: {
     if (!many && pile) {
       items.push({ label: `🔍 검색  (${childrenOf(s.objects, root, d).length}장)`, run: () => setDrawer({ pile: root, query: '' }) })
       items.push({ label: `✋ 맨 위 1장 손패로 · 1`, hint: '숫자 n 을 누르면 n 장', run: run((g, s) => numberCmd(g, s, root, 1, viewer)) })
-    } else if (!many && isCardLike(inst, d) && handOf(g, s, viewer) && inst.parent !== handOf(g, s, viewer)!.iid) {
-      items.push({ label: `✋ 손패로 · 1`, run: run((g, s) => numberCmd(g, s, root, 1, viewer)) })
+    } else if (!many && isCardLike(inst, d) && handOf(g, s, viewer)) {
+      if (inst.parent === handOf(g, s, viewer)!.iid) items.push({ label: '🂠 테이블에 내기 · 두 번 누르기', hint: '화면 가운데로', run: () => playToTable(root) })
+      else items.push({ label: `✋ 손패로 · 1`, run: run((g, s) => numberCmd(g, s, root, 1, viewer)) })
     }
     if (pile) items.push({ label: `🔀 섞기 · ${k('shuffle')}`, run: run((g, s) => shuffleCmd(g, s, tg, viewer)) })
     else if (cls.includes('dice') || cls.includes('coin')) items.push({ label: `🎲 ${cls.includes('dice') ? '굴리기' : '던지기'} · ${k('shuffle')}`, run: run((g, s) => shuffleCmd(g, s, tg, viewer)) })
@@ -487,12 +488,17 @@ export function Table(p: {
     const root = s.objects.find((o) => o.iid === rootOf(s.objects, d, inst.iid))
     if (!root || frozen(root) || !(isCardLike(root, d) || isPile(root, d))) return
     const hand = handOf(g, s, viewer)
-    if (hand && root.parent === hand.iid) {
-      const sz = sizeOf(root, d)
-      const c = toWorld({ x: vp.w / 2, y: vp.h / 2 })
-      return apply(playerDrop(g, s, root.iid, { x: c.x - sz.w / 2, y: c.y - sz.h / 2, rot: 0 }, viewer, [c.x, c.y]))
-    }
+    if (hand && root.parent === hand.iid) return playToTable(root.iid)
     apply(flipCmd(g, s, [root.iid]))
+  }
+  /** 내 손패의 카드를 화면 가운데 테이블로 — 그 자리에 카드·더미가 있으면 그 위에 */
+  const playToTable = (iid: string) => {
+    const { game: g, state: s } = live.current
+    const o = s.objects.find((x) => x.iid === iid)
+    if (!o) return
+    const sz = sizeOf(o, indexDefs(g))
+    const c = toWorld({ x: vp.w / 2, y: vp.h / 2 })
+    apply(playerDrop(g, s, iid, { x: c.x - sz.w / 2, y: c.y - sz.h / 2, rot: 0 }, viewer, [c.x, c.y]))
   }
 
   const boxDone = useRef(false)
@@ -778,7 +784,8 @@ export function Table(p: {
         <HitNode region={hitRegion(def, seen.face, sz)} />
         {kids.map((k) => renderObj(k, kids))}
         {sel && <Rect x={-4} y={-4} width={sz.w + 8} height={sz.h + 8} stroke="#3b82f6" strokeWidth={3} strokeScaleEnabled={false} cornerRadius={6} listening={false} />}
-        {inst.lockMove && <Text x={sz.w - 18} y={-20} text="🔒" fontSize={16} listening={false} />}
+        {/* 처음부터 고정인 보드·자리·손패는 빼고, 쌓는 그릇(버림더미)은 L 로 풀 수 있으니 보인다 */}
+        {(inst.lockMove ?? (def.lock.move && def.layout === 'stack')) && <Text x={sz.w - 18} y={-20} text="🔒" fontSize={16} listening={false} />}
       </Group>
     )
   }
