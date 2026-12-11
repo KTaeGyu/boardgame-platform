@@ -1,0 +1,5367 @@
+{
+ "$schema": "../schema/game.schema.json",
+ "id": "poker",
+ "name": "포커 — 카드 52장 (손패에 들고 내려놓기만)",
+ "players": 4,
+ "objects": [
+  {
+   "id": "felt",
+   "extends": "board",
+   "name": "테이블",
+   "size": {
+    "w": 1920,
+    "h": 1080
+   },
+   "spawn": {
+    "x": 0,
+    "y": 0
+   },
+   "lock": {
+    "pick": true
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1f5f3a"
+      },
+      {
+       "shape": "ellipse",
+       "x": 260,
+       "y": 140,
+       "w": 1400,
+       "h": 640,
+       "stroke": "#e5d08a55",
+       "strokeWidth": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deck",
+   "extends": "deck",
+   "spawn": {
+    "x": 780,
+    "y": 380
+   }
+  },
+  {
+   "id": "discard",
+   "extends": "discard",
+   "spawn": {
+    "x": 1020,
+    "y": 380
+   }
+  },
+  {
+   "id": "hand",
+   "extends": "screen_hand"
+  },
+  {
+   "id": "c_sa",
+   "extends": "card",
+   "name": "♠A",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "A",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "A",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_s2",
+   "extends": "card",
+   "name": "♠2",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "2",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "2",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_s3",
+   "extends": "card",
+   "name": "♠3",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "3",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "3",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_s4",
+   "extends": "card",
+   "name": "♠4",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "4",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "4",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_s5",
+   "extends": "card",
+   "name": "♠5",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "5",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "5",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_s6",
+   "extends": "card",
+   "name": "♠6",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "6",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "6",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_s7",
+   "extends": "card",
+   "name": "♠7",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "7",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "7",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_s8",
+   "extends": "card",
+   "name": "♠8",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "8",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "8",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_s9",
+   "extends": "card",
+   "name": "♠9",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "9",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "9",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_s10",
+   "extends": "card",
+   "name": "♠10",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "10",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "10",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_sj",
+   "extends": "card",
+   "name": "♠J",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "J",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "J",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_sq",
+   "extends": "card",
+   "name": "♠Q",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "Q",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "Q",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_sk",
+   "extends": "card",
+   "name": "♠K",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "K",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♠",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♠",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "K",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_ha",
+   "extends": "card",
+   "name": "♥A",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "A",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "A",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_h2",
+   "extends": "card",
+   "name": "♥2",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "2",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "2",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_h3",
+   "extends": "card",
+   "name": "♥3",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "3",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "3",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_h4",
+   "extends": "card",
+   "name": "♥4",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "4",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "4",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_h5",
+   "extends": "card",
+   "name": "♥5",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "5",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "5",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_h6",
+   "extends": "card",
+   "name": "♥6",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "6",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "6",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_h7",
+   "extends": "card",
+   "name": "♥7",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "7",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "7",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_h8",
+   "extends": "card",
+   "name": "♥8",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "8",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "8",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_h9",
+   "extends": "card",
+   "name": "♥9",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "9",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "9",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_h10",
+   "extends": "card",
+   "name": "♥10",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "10",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "10",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_hj",
+   "extends": "card",
+   "name": "♥J",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "J",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "J",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_hq",
+   "extends": "card",
+   "name": "♥Q",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "Q",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "Q",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_hk",
+   "extends": "card",
+   "name": "♥K",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "K",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♥",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♥",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "K",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_da",
+   "extends": "card",
+   "name": "♦A",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "A",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "A",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_d2",
+   "extends": "card",
+   "name": "♦2",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "2",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "2",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_d3",
+   "extends": "card",
+   "name": "♦3",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "3",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "3",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_d4",
+   "extends": "card",
+   "name": "♦4",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "4",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "4",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_d5",
+   "extends": "card",
+   "name": "♦5",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "5",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "5",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_d6",
+   "extends": "card",
+   "name": "♦6",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "6",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "6",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_d7",
+   "extends": "card",
+   "name": "♦7",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "7",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "7",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_d8",
+   "extends": "card",
+   "name": "♦8",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "8",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "8",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_d9",
+   "extends": "card",
+   "name": "♦9",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "9",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "9",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_d10",
+   "extends": "card",
+   "name": "♦10",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "10",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "10",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_dj",
+   "extends": "card",
+   "name": "♦J",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "J",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "J",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_dq",
+   "extends": "card",
+   "name": "♦Q",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "Q",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "Q",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_dk",
+   "extends": "card",
+   "name": "♦K",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "K",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♦",
+       "fontSize": 60,
+       "color": "#c81e1e"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♦",
+       "fontSize": 18,
+       "color": "#c81e1e",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "K",
+       "fontSize": 20,
+       "color": "#c81e1e",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_ca",
+   "extends": "card",
+   "name": "♣A",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "A",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "A",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_c2",
+   "extends": "card",
+   "name": "♣2",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "2",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "2",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_c3",
+   "extends": "card",
+   "name": "♣3",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "3",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "3",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_c4",
+   "extends": "card",
+   "name": "♣4",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "4",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "4",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_c5",
+   "extends": "card",
+   "name": "♣5",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "5",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "5",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_c6",
+   "extends": "card",
+   "name": "♣6",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "6",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "6",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_c7",
+   "extends": "card",
+   "name": "♣7",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "7",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "7",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_c8",
+   "extends": "card",
+   "name": "♣8",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "8",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "8",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_c9",
+   "extends": "card",
+   "name": "♣9",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "9",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "9",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_c10",
+   "extends": "card",
+   "name": "♣10",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "10",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "10",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_cj",
+   "extends": "card",
+   "name": "♣J",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "J",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "J",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_cq",
+   "extends": "card",
+   "name": "♣Q",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "Q",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "Q",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_ck",
+   "extends": "card",
+   "name": "♣K",
+   "classes": [
+    "playing_card"
+   ],
+   "spawn": {
+    "on": "deck",
+    "face": 1
+   },
+   "faces": [
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#ffffff",
+       "stroke": "#555555",
+       "strokeWidth": 2,
+       "radius": 8
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 6,
+       "w": 40,
+       "h": 22,
+       "text": "K",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "x": 8,
+       "y": 28,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "left"
+      },
+      {
+       "shape": "text",
+       "text": "♣",
+       "fontSize": 60,
+       "color": "#111111"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 120,
+       "w": 40,
+       "h": 20,
+       "text": "♣",
+       "fontSize": 18,
+       "color": "#111111",
+       "align": "right"
+      },
+      {
+       "shape": "text",
+       "x": 72,
+       "y": 140,
+       "w": 40,
+       "h": 22,
+       "text": "K",
+       "fontSize": 20,
+       "color": "#111111",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "draw": [
+      {
+       "shape": "rect",
+       "fill": "#1e3a8a",
+       "stroke": "#ffffff",
+       "strokeWidth": 4,
+       "radius": 8
+      },
+      {
+       "shape": "rect",
+       "x": 12,
+       "y": 12,
+       "w": 96,
+       "h": 144,
+       "stroke": "#93c5fd",
+       "strokeWidth": 2,
+       "radius": 4
+      },
+      {
+       "shape": "text",
+       "text": "♠♥\n♦♣",
+       "fontSize": 26,
+       "color": "#93c5fd"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
