@@ -11,7 +11,8 @@ from orbit_marks import (MR, CNT_S, asteroid_mark, card_effect_mark, count_num, 
                          energy_mark, f, fame_mark, hex_land_mark, launch_mark, moon_mark, move_mark, orbiter_mark, reward_icon,
                          rocket, text, vp_mark)
 
-TECH = {'red': ('#d9534f', '#3a1c22'), 'orange': ('#e8a23a', '#3a2a16'), 'blue': ('#4a7fd6', '#16233f')}
+TECH = {'red': ('#d23c64', '#3a1628'),   # 빨강은 명성(벽돌 #af543f)과 갈리게 차가운 진홍
+        'orange': ('#e8a23a', '#3a2a16'), 'blue': ('#4a7fd6', '#16233f')}
 RINGC = {1: '#e9ad36', 2: '#d9534f', 3: '#4a7fd6'}   # 공전판 테두리 색과 같다 — 1 노랑 · 2 빨강 · 3 파랑
 TW, TH, TG = 90, 150, 12           # 칩 자리 너비·높이·사이 — 칩은 세로로 긴 플로피디스크 모양, 3:5
 DH, DG = TW, 0                     # 칩 자리 밑 설명 칸(어떤 기술인지 마크) 높이(정사각 1:1) · 칩 자리와 사이(붙임)
