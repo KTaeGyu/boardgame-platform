@@ -42,7 +42,7 @@ import { seenBy } from '../engine/view.ts'
 import type { Game } from '../schema/game.ts'
 import { screenAnchor } from '../engine/anchor.ts'
 import { useKeyMap, type Command } from './keys.ts'
-import { ContextMenu, GameMenu, SearchDrawer, type MenuItem } from './Overlays.tsx'
+import { ContextMenu, GameMenu, Peek, SearchDrawer, type MenuItem } from './Overlays.tsx'
 import { FONT, FONT_NAME, HitNode, ShapeNode } from './shapes.tsx'
 
 Konva.hitOnDragEnabled = true
@@ -145,6 +145,10 @@ export function Table(p: {
   const [keys, bindKey, resetKeys] = useKeyMap()
   const stageRef = useRef<Konva.Stage>(null)
   const overStage = useRef(false)
+  /** 크게 보기 — Alt 를 누르는 동안 마우스 아래 것. opp = Shift 도 눌러 반대 면 */
+  const [peek, setPeek] = useState<{ iid: string; opp: boolean } | null>(null)
+  const peekRef = useRef(peek)
+  peekRef.current = peek
 
   // 타이머·창 이벤트에서 최신 값을 읽으려고
   const live = useRef({ game, state, selected })
@@ -300,6 +304,12 @@ export function Table(p: {
         else setGameMenu((v) => (v ? false : 'main'))
         return
       }
+      if (!gameMenu && !e.ctrlKey && !e.metaKey && (k === 'alt' || (k === 'shift' && e.altKey))) {
+        e.preventDefault()
+        const h = hovered()
+        setPeek(h ? { iid: h, opp: e.shiftKey } : null)
+        return
+      }
       if (gameMenu || e.ctrlKey || e.metaKey || e.altKey) return
       if (/^[0-9]$/.test(k)) {
         const d = digits.current
@@ -322,8 +332,22 @@ export function Table(p: {
       e.preventDefault()
       cmd(c)
     }
+    // Alt 를 떼면 닫는다(브라우저 메뉴 막대로 가지 않게) · Shift 만 떼면 보던 면으로 · 창을 떠나면 닫는다
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === 'Alt') {
+        e.preventDefault()
+        setPeek(null)
+      } else if (e.key === 'Shift' && peekRef.current) setPeek({ ...peekRef.current, opp: false })
+    }
+    const onBlur = () => setPeek(null)
     addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
+    addEventListener('keyup', onKeyUp)
+    addEventListener('blur', onBlur)
+    return () => {
+      removeEventListener('keydown', onKey)
+      removeEventListener('keyup', onKeyUp)
+      removeEventListener('blur', onBlur)
+    }
   })
 
   // ── 오른쪽 끌기 = 스크롤, 오른쪽 누르기 = 메뉴 ───────────────
@@ -441,6 +465,12 @@ export function Table(p: {
     setBox({ a: w, b: w, onEmpty: !h })
   }
   const onStageMove = () => {
+    // Alt 를 누른 채 옮기면 그 아래 것으로 바꿔 보인다
+    const pk = peekRef.current
+    if (pk) {
+      const h = hovered()
+      if (h !== pk.iid) setPeek(h ? { ...pk, iid: h } : null)
+    }
     if (!box) return
     const pt = stageRef.current!.getPointerPosition()
     if (pt) setBox({ ...box, b: toWorld(pt) })
@@ -603,6 +633,28 @@ export function Table(p: {
   }
 
   // ── 그리기 ───────────────────────────────────────────────────
+  /**
+   * 크게 보기 — 지금 보이는 면, Shift 면 반대 면.
+   * 숨은 앞면(남의 손패 · 뒤집힌 카드)은 반대 면으로도 안 보인다 — 엿보기가 된다
+   */
+  const peekView = () => {
+    const inst = peek && state.objects.find((o) => o.iid === peek.iid)
+    if (!inst) return null
+    const def = defs.get(inst.def)!
+    const seen = seenBy(state.objects, defs, inst.iid, viewer)
+    if (!seen.visible || frozenId(inst.iid)) return null
+    const sz = sizeOf(inst, defs)
+    const n = def.faces.length
+    const back = n - 1
+    if (!peek.opp || n < 2) return <Peek def={def} inst={inst} w={sz.w} h={sz.h} face={seen.face} shown={seen.face} text={textFor} note={peek.opp ? '면이 하나뿐이에요' : undefined} />
+    const other = seen.face === back ? 0 : back
+    const hidden = seen.face !== inst.face || (seen.face === back && def.classes.includes('card'))
+    return hidden ? (
+      <Peek def={def} inst={inst} w={sz.w} h={sz.h} face={null} shown={seen.face} text={textFor} note="뒤집지 않으면 반대 면은 볼 수 없어요" />
+    ) : (
+      <Peek def={def} inst={inst} w={sz.w} h={sz.h} face={other} shown={seen.face} text={textFor} note={other === back ? '뒷면' : '앞면'} />
+    )
+  }
   const textFor = (iid: string, t: string) => fillTemplate({ game, defs, state, ctx: { self: iid, actor: viewer, vars: {} } }, t)
 
   const renderObj = (inst: Instance, siblings: Instance[]): React.ReactNode => {
@@ -782,6 +834,7 @@ export function Table(p: {
         ))}
       </div>
 
+      {peekView()}
       {menu && <ContextMenu {...menu} onClose={() => setMenu(null)} />}
       {drawer && (
         <SearchDrawer

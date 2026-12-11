@@ -164,6 +164,33 @@ button.ghost {
 .ctx button:hover {
   background: #3b82f6;
 }
+/* 크게 보기(Alt) — 누르기는 아래로 통과 */
+.peek {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #000000a0;
+  pointer-events: none;
+  z-index: 50;
+}
+.peek > div {
+  filter: drop-shadow(0 8px 24px #000c);
+}
+.peek > div.blocked {
+  opacity: 0.45;
+}
+.peek p {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: #1b1b1bee;
+  color: #ddd;
+}
+
 .drawer {
   position: fixed;
   top: 52px;

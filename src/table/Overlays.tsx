@@ -53,6 +53,28 @@ function CardThumb({ def, inst, width, text }: { def: ObjectDef; inst: Instance;
 }
 
 /**
+ * 크게 보기(Alt) — 마우스 아래 것을 화면 가운데에 크게. 손을 대지 않는 그림일 뿐(누르기는 통과)
+ * @param face 그릴 면. null 이면 «볼 수 없는 면» — `shown` 면을 그리고 그렇다고 적는다
+ */
+export function Peek({ def, inst, w, h, face, shown, note, text }: { def: ObjectDef; inst: Instance; w: number; h: number; face: number | null; shown: number; note?: string; text: (iid: string, t: string) => string }) {
+  const s = Math.min((innerWidth * 0.8) / w, (innerHeight * 0.75) / h)
+  return (
+    <div className="peek">
+      <div className={face === null ? 'blocked' : ''}>
+        <Stage width={w * s} height={h * s} scaleX={s} scaleY={s} listening={false}>
+          <Layer imageSmoothingEnabled={false}>
+            {def.faces[face ?? shown].draw.map((sh, i) => (
+              <ShapeNode key={i} shape={sh} w={w} h={h} text={(t) => text(inst.iid, t)} />
+            ))}
+          </Layer>
+        </Stage>
+      </div>
+      {note && <p>{note}</p>}
+    </div>
+  )
+}
+
+/**
  * 검색 드로어 — 더미 안 카드를 앞면으로 늘어놓는다. 이름으로 거르고, 끌어서 테이블에 놓으면 꺼내진다.
  * 꺼내도 닫히지 않는다.
  */
@@ -207,7 +229,7 @@ export function GameMenu(p: {
           <>
             <h2>
               단축키 변경
-              <Help text={'바꿀 칸을 누른 뒤 새 키를 누르세요.\n이미 쓰는 키를 고르면 두 키가 서로 바뀌어요.\n\n숫자 키와 Esc는 바꿀 수 없어요.'} />
+              <Help text={'바꿀 칸을 누른 뒤 새 키를 누르세요.\n이미 쓰는 키를 고르면 두 키가 서로 바뀌어요.\n\n숫자 키와 Esc는 바꿀 수 없어요.\n\nAlt를 누르고 있으면 마우스 아래 것을 크게 봐요. Shift도 누르면 반대 면이에요(뒤집힌 카드의 앞면은 안 보여요).'} />
             </h2>
             <table className="keys">
               <tbody>
