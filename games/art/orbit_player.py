@@ -174,7 +174,7 @@ ORANGE = [('act', launch_mark(11), [(credit_mark, 2)]), ('slot', 'probe1'), ('sl
 # 스캔 — 오른쪽 칸을 모두 한다: 처음엔 지구로 신호 1 + 카드 오른쪽 위 신호 1(펼친 선택 카드 줄에서 한 장 골라 그 색으로)
 RED = [('act', radar_mark(12), [(credit_mark, 1), (energy_mark, 2)]), ('chev',), ('slot', 'earth1'),
        ('fixed', card_signal_mark(24)), ('slot', 'red2'), ('slot', 'red1'), ('slot', 'red0')]
-# 파랑 — [데이터 저장소 3×2]─[빈 기술]─[명성]─[빈 기술]─[수입]─[빈 기술]─[빈 기술]─〈데이터 분석〉
+# 파랑 — [데이터 저장소 3×2]─[빈 기술]─[명성 1]─[빈 기술]─[수입]─[빈 기술]─[빈 기술]─〈데이터 분석〉
 #  저장소는 왼쪽 위부터 찬다. 보조 행동으로 저장소의 데이터를 왼쪽 칸부터 하나씩 옮긴다(선이 잇는 차례).
 #  〈데이터 분석〉(에너지 1)은 저장소를 뺀 칸의 데이터를 모두 쓴다.
 #  빈 기술 칸 = 파랑 칩(위 2점 · 아래 명성2/카드1/크레딧1/에너지1) 자리. 개발 전엔 위 칸(데이터 자리)만 있다.
@@ -293,7 +293,8 @@ for cx, it in zip(xs, BLUE):
     if it == 'slot':                 # 빈 기술 칸 — 파랑 칩이 덮는다(개발 전엔 위 칸만)
         b += slot(cx - TW / 2, y, 'blue', '')
     else:                            # 기술이 필요 없는 칸 — 네모 없이, 아래에 보상
-        b += _at(cx, y + TH * .72, fame_mark(15) if it[1] == 'fame' else income_mark(18))
+        b += (_at(cx + 5, y + TH * .72, fame_mark(15) + count_num(-17, 0, 1, CNT_S)) if it[1] == 'fame'   # 명성 1
+              else _at(cx, y + TH * .72, income_mark(18)))   # 수입 — 숫자 없음(수입 1번)
     b += spot(cx, LY)
 b += action(hx - AW / 2, y, 'blue', computer_mark(11), [(energy_mark, 1)], LY)
 
