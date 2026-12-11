@@ -170,12 +170,16 @@ def content(kind, seed):
 # ── 판 그리기 ───────────────────────────────────────────────
 def board(cells, c, fill, edge, upright=False, tab=None):
     """cells = {(링, 구역): 내용}. 있는 칸만 그린다 — 칸 사이는 옅은 선, 없는 칸과 맞닿은 가장자리는 밝은 선.
-    tab = 링 번호 — 그 링 8번 빈칸의 바깥쪽, 1번 칸에 붙은 구석에 판 조각을 더하고 반시계 화살표(판이 도는 방향)를 둔다"""
+    tab = 링 번호 — 그 링의 빈칸 중 반시계 쪽 이웃이 칸인 곳마다, 빈칸의 왼쪽 위(바깥 · 반시계 쪽) 구석에 작은 판 조각을 더한다.
+    조각은 이웃 칸에 붙고 오른쪽(시계 쪽) 끝이 둥글며, 안에 < (판이 도는 반시계 방향) 표시"""
     s = ''
+    holes = []
     if tab:
         tr1, tr2 = RING[tab - 1], RING[tab]
-        trt = tr2 - (tr2 - tr1) * .5          # 조각 안쪽 반지름
-        tda = math.degrees(64 / tr2)          # 조각 너비(바깥 호 ≈ 64)
+        trt = tr2 - (tr2 - tr1) * .25         # 조각 안쪽 반지름(깊이 ≈ 링 폭의 1/4)
+        th = tr2 - trt
+        tda = math.degrees((34 - th / 2) / tr2)   # 둥근 끝 앞까지의 너비(전체 ≈ 34)
+        holes = [h for h in range(1, 9) if (tab, h) not in cells and (tab, (h - 2) % 8 + 1) in cells]
     for (ring, sec) in cells:
         s += '<path d="%s" fill="%s"/>' % (cell_path(c, RING[ring - 1], RING[ring], sec), fill[ring % 2])
     lines, edges = '', ''
@@ -188,16 +192,16 @@ def board(cells, c, fill, edge, upright=False, tab=None):
                 if nb > (ring, sec):   # 맞닿은 선은 한 번만
                     lines += '<path d="%s"/>' % path
             else:
-                if tab and (ring, sec) == (tab, 1) and nb == (ring, 8):   # 조각이 붙는 쪽 — 조각 높이만큼 선을 비운다
-                    path = radial(c, r1, trt, a0)
+                if ring == tab and nb[1] in holes and nb[1] == sec % 8 + 1:   # 조각이 붙는 쪽 — 조각 높이만큼 선을 비운다
+                    path = radial(c, r1, trt, a1)
                 edges += '<path d="%s"/>' % path
-    if tab:
-        x0, y0 = pt(c, tr2, 360 - tda); x1, y1 = pt(c, tr2, 360); x2, y2 = pt(c, trt, 360); x3, y3 = pt(c, trt, 360 - tda)
-        s += '<path d="M%s %s A%s %s 0 0 1 %s %s L%s %s A%s %s 0 0 0 %s %s Z" fill="%s"/>' % (
-            f(x0), f(y0), f(tr2), f(tr2), f(x1), f(y1), f(x2), f(y2), f(trt), f(trt), f(x3), f(y3), fill[tab % 2])
-        edges += '<path d="%s"/>' % arc(c, tr2, 360 - tda, 360)
-        edges += '<path d="M%s %s A%s %s 0 0 1 %s %s"/>' % (f(x3), f(y3), f(trt), f(trt), f(x2), f(y2))
-        edges += '<path d="%s"/>' % radial(c, trt, tr2, 360 - tda)
+    for h in holes:
+        A = 45 * (h - 1)                      # 빈칸의 반시계 쪽 경계 — 여기에 붙는다
+        x0, y0 = pt(c, tr2, A); x1, y1 = pt(c, tr2, A + tda); x2, y2 = pt(c, trt, A + tda); x3, y3 = pt(c, trt, A)
+        d = 'M%s %s A%s %s 0 0 1 %s %s A%s %s 0 0 1 %s %s A%s %s 0 0 0 %s %s' % (
+            f(x0), f(y0), f(tr2), f(tr2), f(x1), f(y1), f(th / 2), f(th / 2), f(x2), f(y2), f(trt), f(trt), f(x3), f(y3))
+        s += '<path d="%s Z" fill="%s"/>' % (d, fill[tab % 2])
+        edges += '<path d="%s"/>' % d
     s += '<g fill="none" stroke="#0b0f1c" stroke-width="1.6" opacity=".55">%s</g>' % lines
     s += '<g fill="none" stroke="#04060d" stroke-width="7" stroke-linecap="round" opacity=".55">%s</g>' % edges   # 판 두께 그늘
     s += '<g fill="none" stroke="%s" stroke-width="2.6" stroke-linecap="round">%s</g>' % (edge, edges)
@@ -208,13 +212,12 @@ def board(cells, c, fill, edge, upright=False, tab=None):
         x, y = pt(c, (RING[ring - 1] + RING[ring]) / 2, mid)
         rot = mid + (180 if upright and 90 < mid < 270 and kind != 'comet' else 0)   # 혜성은 뒤집지 않는다 — 꼬리가 늘 시계 방향
         s += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x), f(y), f(rot), content(kind, '%d-%d-%s' % (ring, sec, kind)))
-    if tab:   # 반원 화살표 — 반시계(판이 도는 방향). 조각 가운데, 위가 바깥
-        mid = 360 - tda / 2
+    for h in holes:   # < — 반시계(판이 도는 방향). 조각 가운데, 위가 바깥
+        mid = 45 * (h - 1) + math.degrees(17 / tr2)
         x, y = pt(c, (trt + tr2) / 2, mid)
-        rr = min(15, (tr2 - trt) / 2 - 8)
-        arw = '<path d="M%s 0 A%s %s 0 0 0 %s 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>' % (f(rr), f(rr), f(rr), f(-rr))
-        arw += '<path d="M%s %s L%s %s L%s %s Z" fill="#ffffff"/>' % (f(-rr - 6), f(-1), f(-rr + 6), f(-1), f(-rr), f(8))
-        s += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x), f(y), f(mid), arw)
+        u = th * .22
+        s += '<g transform="translate(%s %s) rotate(%s)"><path d="M%s %s L%s 0 L%s %s" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>' % (
+            f(x), f(y), f(mid), f(u * .6), f(-u), f(-u * .6), f(u * .6), f(u))
     return s
 
 
