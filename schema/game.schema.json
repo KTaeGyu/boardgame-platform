@@ -732,6 +732,36 @@
               "type": "number",
               "minimum": 0
             },
+            "scale": {
+              "description": "배율 — 그림과 붙은 것이 함께 줄고 는다(놓기·누르기도 그 크기로). 생략하면 1",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "mine": {
+              "description": "perPlayer 일 때 «내 것» 자리 — 화면은 보는 사람마다 자리를 돌려 자기 것을 여기에, 다음 사람부터 차례로 x·y 부터의 자리에 보인다(개인판: 내 것 크게, 남의 것 작게). 저장되는 상태에서는 P1 이 여기. count 1 일 때만",
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "description": "왼쪽 위 x pt"
+                },
+                "y": {
+                  "type": "number",
+                  "description": "왼쪽 위 y pt"
+                },
+                "scale": {
+                  "default": 1,
+                  "description": "배율",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            },
             "on": {
               "description": "이 정의의 배치 위에 붙여 시작 (카드를 덱 위에). 둘 다 perPlayer 면 같은 주인끼리",
               "type": "string",

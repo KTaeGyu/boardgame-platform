@@ -38,7 +38,7 @@ import { isPile, rootOf } from '../engine/piles.ts'
 import { endTurnBy, playerClick, playerDrop, startGame, type Outcome } from '../engine/rules.ts'
 import { drop } from '../engine/drop.ts'
 import { childrenOf, indexDefs, isSelfOrDescendant, sizeOf, worldMatrix, type Instance, type State } from '../engine/state.ts'
-import { seenBy } from '../engine/view.ts'
+import { seatView, seenBy } from '../engine/view.ts'
 import type { Game } from '../schema/game.ts'
 import { screenAnchor } from '../engine/anchor.ts'
 import { useKeyMap, type Command } from './keys.ts'
@@ -131,7 +131,8 @@ export function Table(p: {
   const [game, setGame] = useState(p.game)
   const defs = useMemo(() => indexDefs(game), [game])
   const [first] = useState<Outcome>(() => (p.init ? { state: p.init, logs: [] } : startGame(p.game, Math.floor(Math.random() * 2 ** 32))))
-  const [state, setState] = useState<State>(first.state)
+  // 화면이 드는 상태는 «내 자리 돌려 보기»를 한 것 — 방에 보낼 때 되돌린다(seatView)
+  const [state, setState] = useState<State>(() => seatView(p.game, first.state, viewer))
   const [logs, setLogs] = useState<string[]>(first.logs.slice(-LOG_LINES))
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [box, setBox] = useState<{ a: Pt; b: Pt; onEmpty: boolean } | null>(null)
@@ -154,6 +155,15 @@ export function Table(p: {
   const live = useRef({ game, state, selected })
   live.current = { game, state, selected }
 
+  // 시점(P1~P4)을 바꾸면 자리를 다시 돌린다
+  const seatOf = useRef(viewer)
+  useEffect(() => {
+    if (seatOf.current === viewer) return
+    const g = live.current.game
+    setState((s) => seatView(g, seatView(g, s, seatOf.current, true), viewer))
+    seatOf.current = viewer
+  }, [viewer])
+
   // 새로 깐 테이블은 방에 한 번 알린다
   useEffect(() => {
     if (p.announce) p.onChange?.(p.game, first.state)
@@ -164,7 +174,7 @@ export function Table(p: {
     const r = p.remote
     if (!r) return
     setGame(r.game)
-    setState(r.state)
+    setState(seatView(r.game, r.state, viewer))
     const alive = new Set(r.state.objects.map((o) => o.iid))
     setSelected((s) => new Set([...s].filter((i) => alive.has(i))))
   }, [remoteN]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -204,7 +214,10 @@ export function Table(p: {
   const apply = (out: CmdResult) => {
     setState(out.state)
     if (out.game) setGame(out.game)
-    if (out.state !== live.current.state || out.game) p.onChange?.(out.game ?? live.current.game, out.state)
+    if (out.state !== live.current.state || out.game) {
+      const g = out.game ?? live.current.game
+      p.onChange?.(g, seatView(g, out.state, viewer, true))
+    }
     if (out.logs.length) setLogs((l) => [...l, ...out.logs].slice(-LOG_LINES))
     // 방 메뉴 버튼(openMenu) — 누른 이 화면에만
     if (out.ui?.includes('leave')) p.onLeave()
@@ -667,7 +680,7 @@ export function Table(p: {
       const parentSeen = !inst.parent || seenBy(state.objects, defs, inst.parent, viewer).visible
       if (!inst.hidden || !parentSeen) return null
       return (
-        <Group key={inst.iid} id={inst.iid} x={inst.x} y={inst.y} rotation={inst.rot} onClick={onObjClick(inst)} onTap={onObjClick(inst)}>
+        <Group key={inst.iid} id={inst.iid} x={inst.x} y={inst.y} rotation={inst.rot} scaleX={inst.scale ?? 1} scaleY={inst.scale ?? 1} onClick={onObjClick(inst)} onTap={onObjClick(inst)}>
           <Rect width={sz.w} height={sz.h} stroke={sel ? '#3b82f6' : '#ffffff55'} dash={[8, 6]} strokeWidth={2} strokeScaleEnabled={false} fill="#00000001" />
           <Text width={sz.w} height={sz.h} text="숨김" fontFamily={FONT} align="center" verticalAlign="middle" fill="#ffffff66" fontSize={16} />
         </Group>
@@ -688,7 +701,7 @@ export function Table(p: {
         id={inst.iid}
         x={inst.x}
         y={inst.y}
-        rotation={inst.rot}
+        rotation={inst.rot} scaleX={inst.scale ?? 1} scaleY={inst.scale ?? 1}
         draggable={seen.interactive && !locked && !buried && !frozenRoot}
         listening={!def.lock.pick}
         onDragStart={onObjDragStart(inst)}

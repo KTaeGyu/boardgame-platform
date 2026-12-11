@@ -9,7 +9,7 @@ import { hitRegion, inHit } from './hit.ts'
 import { flipCmd, gatherCmd, numberCmd, rotateCmd, shuffleCmd, spawnPrefabCmd } from './commands.ts'
 import { dispatch, endTurnBy, MAX_CALL_DEPTH, playerClick, playerDrop, startGame } from './rules.ts'
 import { childrenOf, indexDefs, sizeOf, spawn, worldMatrix, type State } from './state.ts'
-import { seenBy } from './view.ts'
+import { seatView, seenBy } from './view.ts'
 
 const rawDemo = () => JSON.parse(readFileSync(new URL('../../games/demo.json', import.meta.url), 'utf8'))
 const parse = (raw: unknown): Game => {
@@ -102,6 +102,19 @@ describe('시작', () => {
     const g = parse(game1({ size: { w: 100, h: 40 }, spawn: { x: 10, y: 20, arrange: 'row', cols: 2, gap: 5, perPlayer: true } }, { players: 4 }))
     const at = spawn(g, 1).objects.map((o) => [o.owner, o.x, o.y])
     expect(at).toEqual([[1, 10, 20], [2, 115, 20], [3, 10, 65], [4, 115, 65]])
+  })
+  it('spawn.mine — 보는 사람 것이 내 자리에, 다음 사람부터 작은 자리에 · 되돌리면 정본', () => {
+    const g = parse(game1({ size: { w: 100, h: 40 }, spawn: { x: 0, y: 100, scale: 0.5, arrange: 'row', cols: 3, gap: 10, perPlayer: true, mine: { x: 0, y: 0, scale: 2 } } }, { players: 4 }))
+    const s = spawn(g, 1)
+    const at = (st: State) => st.objects.map((o) => [o.owner, o.x, o.y, o.scale ?? 1])
+    expect(at(s)).toEqual([[1, 0, 0, 2], [2, 0, 100, 0.5], [3, 60, 100, 0.5], [4, 120, 100, 0.5]])
+    const v3 = seatView(g, s, 3)
+    expect(at(v3)).toEqual([[1, 60, 100, 0.5], [2, 120, 100, 0.5], [3, 0, 0, 2], [4, 0, 100, 0.5]])
+    expect(at(seatView(g, v3, 3, true))).toEqual(at(s))
+    expect(seatView(g, s, null)).toBe(s)
+    // 배율은 붙은 것까지 — 판 가운데의 세계 좌표
+    const p1 = s.objects[0]
+    expect(apply(worldMatrix(s.objects, p1.iid), 50, 20)).toEqual([100, 40])
   })
 })
 

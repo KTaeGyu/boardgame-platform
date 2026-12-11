@@ -231,6 +231,15 @@ export const ObjectDef = z.strictObject({
         .describe('여럿일 때 stack: 2pt 씩 겹쳐 쌓기 · row: 가로로 늘어놓기'),
       cols: z.int().min(1).optional().describe('row 일 때 한 줄에 이만큼 놓고 다음 줄로 (개인판 2×2 = 2). 생략하면 한 줄'),
       gap: z.number().min(0).optional().describe('row 일 때 사이 pt (가로·세로 같음). 생략하면 12'),
+      scale: z.number().positive().optional().describe('배율 — 그림과 붙은 것이 함께 줄고 는다(놓기·누르기도 그 크기로). 생략하면 1'),
+      mine: z
+        .strictObject({
+          x: z.number().describe('왼쪽 위 x pt'),
+          y: z.number().describe('왼쪽 위 y pt'),
+          scale: z.number().positive().default(1).describe('배율'),
+        })
+        .optional()
+        .describe('perPlayer 일 때 «내 것» 자리 — 화면은 보는 사람마다 자리를 돌려 자기 것을 여기에, 다음 사람부터 차례로 x·y 부터의 자리에 보인다(개인판: 내 것 크게, 남의 것 작게). 저장되는 상태에서는 P1 이 여기. count 1 일 때만'),
       on: Id.optional().describe('이 정의의 배치 위에 붙여 시작 (카드를 덱 위에). 둘 다 perPlayer 면 같은 주인끼리'),
       perPlayer: z.boolean().default(false).describe('플레이어마다 count 개씩 만들고 주인을 정한다 (손패·개인판)'),
     })

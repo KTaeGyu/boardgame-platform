@@ -1,7 +1,8 @@
 """궤도 탐사(가칭) 개인보드 — 1~4P 같은 그림, 모두 공개. 테이블 아래쪽에 2×2 로 놓는다.
   python games/art/orbit_player.py <출력 폴더>  →  player_board.svg
-배치:  [주황][빨강]
+배치:  [주황 한 줄][빨강 한 줄]
        [파랑][데이터 6]
+내 것은 크게, 남의 것은 1/3 쯤으로 — orbit.json 의 spawn.mine · scale(화면이 보는 사람마다 자리를 돌린다)
 육각형 = 주요 행동(결과 마크 + 아래 비용). 칸 = 기술 칩 자리 — 개발 전 효과가 마크로 적혀 있고,
 기술을 개발하면 그 칩(90×150, 상판과 같은 칩)이 칸을 덮어 효과가 바뀐다. 개발 전엔 없는 효과는 반투명.
 점·선·면만(필터·그라데이션 없음). 크기 pt, 파일 픽셀은 2배."""
@@ -142,47 +143,39 @@ def row_w(items):
     return sum(HW if it[0] == 'act' else TW for it in items) + G * (len(items) - 1)
 
 
-ORANGE = [[('act', launch_mark(24), [(credit_mark, 2)]), ('slot', 'probe1'), ('slot', 'asteroid2')],
-          [('act', orbiter_mark(22), [(credit_mark, 1), (energy_mark, 1)]), ('slot', 'land'), ('slot', 'no_moon')]]
-RED = [[('act', radar_mark(26), [(credit_mark, 1), (energy_mark, 2)]), ('slot', 'earth1')],
-       [('act', card_signal_mark(24), None), ('slot', 'red2'), ('slot', 'red1'), ('slot', 'red0')]]
-BLUE = [('slot', 'blue')] * 4   # 파랑 칩 자리 — 개발 전 효과 없음(빈 칸)
+ORANGE = [('act', launch_mark(24), [(credit_mark, 2)]), ('slot', 'probe1'), ('slot', 'asteroid2'),
+          ('act', orbiter_mark(22), [(credit_mark, 1), (energy_mark, 1)]), ('slot', 'land'), ('slot', 'no_moon')]
+RED = [('act', radar_mark(26), [(credit_mark, 1), (energy_mark, 2)]), ('slot', 'earth1'),
+       ('act', card_signal_mark(24), None), ('slot', 'red2'), ('slot', 'red1'), ('slot', 'red0')]
+BLUE = [('slot', 'blue')] * 4   # 파랑 칩 자리 — 개발 전 효과는 아직(설명 대기)
 
-PH = 2 * TH + G + 2 * PAD            # 주황·빨강 판 높이
-OW = max(row_w(r) for r in ORANGE) + 2 * PAD
-RW_ = max(row_w(r) for r in RED) + 2 * PAD
+PH = TH + 2 * PAD                    # 색 판 높이(한 줄)
+OW = row_w(ORANGE) + 2 * PAD
+RW_ = row_w(RED) + 2 * PAD
 BW = row_w(BLUE) + 2 * PAD
-BH = TH + 2 * PAD
 W = int(math.ceil(M + OW + 20 + RW_ + M))
-H = int(math.ceil(M + PH + 20 + BH + M))
+H = int(math.ceil(M + PH + 20 + PH + M))
 
 b = '<rect x="1" y="1" width="%s" height="%s" rx="18" fill="%s" stroke="%s" stroke-width="2"/>' % (W - 2, H - 2, PANEL, LINE)
-# 주황 — 왼쪽 위
+# 주황 — 왼쪽 위 · 빨강 — 오른쪽 위 (색마다 한 줄)
 ox, oy = M, M
-b += panel(ox, oy, OW, PH, 'orange')
-for i, r in enumerate(ORANGE):
-    b += row(ox + PAD, oy + PAD + i * (TH + G), 'orange', r)
-# 빨강 — 오른쪽 위
+b += panel(ox, oy, OW, PH, 'orange') + row(ox + PAD, oy + PAD, 'orange', ORANGE)
 rx = W - M - RW_
-b += panel(rx, oy, RW_, PH, 'red')
-for i, r in enumerate(RED):
-    b += row(rx + PAD, oy + PAD + i * (TH + G), 'red', r)
+b += panel(rx, oy, RW_, PH, 'red') + row(rx + PAD, oy + PAD, 'red', RED)
 # 파랑 — 왼쪽 아래
 by = oy + PH + 20
-b += panel(ox, by, BW, BH, 'blue')
-b += row(ox + PAD, by + PAD, 'blue', BLUE)
-# 데이터 6칸 — 파랑 옆, 3×2
+b += panel(ox, by, BW, PH, 'blue') + row(ox + PAD, by + PAD, 'blue', BLUE)
+# 데이터 6칸 — 파랑 옆, 한 줄
 dx0 = ox + BW + 20
-dw = W - M - dx0
+dw = 80 + 6 * (2 * DR + 16)        # 마크 + 6칸 한 줄
 b += '<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="#1a2036" stroke="%s" stroke-width="1.5" stroke-opacity=".7"/>' % (
-    f(dx0), f(by), f(dw), f(BH), DATA_BG)
-b += _at(dx0 + 30, by + BH / 2, data_mark(18))
+    f(dx0), f(by), f(dw), f(PH), DATA_BG)
+b += _at(dx0 + 34, by + PH / 2, data_mark(20))
 gx0 = dx0 + 70
-gs = (dw - 70 - 10) / 3
+gs = (dw - 70 - 8) / 6
 for k in range(6):
-    cx, cy = gx0 + gs * (k % 3 + .5), by + BH / 2 + (k // 3 - .5) * (2 * DR + 18)
     b += '<circle cx="%s" cy="%s" r="%s" fill="%s" fill-opacity=".25" stroke="%s" stroke-width="2" stroke-dasharray="5 4"/>' % (
-        f(cx), f(cy), DR, DATA_BG, '#c9d3e8')
+        f(gx0 + gs * (k + .5)), f(by + PH / 2), DR, DATA_BG, '#c9d3e8')
 
 open(os.path.join(OUT, 'player_board.svg'), 'w', encoding='utf-8').write(
     '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (W * 2, H * 2, W, H, b))

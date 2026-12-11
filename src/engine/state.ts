@@ -21,6 +21,8 @@ export type Instance = {
   y: number
   /** 부모 기준 회전(도) */
   rot: number
+  /** 배율 — 붙은 것까지 함께 줄고 는다. 없으면 1 (`spawn.scale`·`spawn.mine`) */
+  scale?: number
   /** 보이는 면 번호 */
   face: number
   /** 붙어 있는 바닥 오브젝트의 iid. 없으면 null */
@@ -111,6 +113,8 @@ export function turnAboutCenter(inst: Instance, size: { w: number; h: number }, 
     const r = (deg * Math.PI) / 180
     return [(size.w / 2) * Math.cos(r) - (size.h / 2) * Math.sin(r), (size.w / 2) * Math.sin(r) + (size.h / 2) * Math.cos(r)]
   }
+  const k = inst.scale ?? 1
+  size = { w: size.w * k, h: size.h * k }
   const [ax, ay] = off(inst.rot)
   const [bx, by] = off(next)
   const round = (v: number) => Math.round(v * 100) / 100
@@ -138,15 +142,20 @@ export function spawn(game: Game, seed: number): State {
         const n = (counters[def.id] = (counters[def.id] ?? 0) + 1)
         const g = oi * def.count + k
         const arrange = sp?.arrange ?? 'stack'
+        // mine — P1(정본) 것은 «내 자리», 나머지는 x·y 부터 차례로 (화면은 보는 사람마다 돌려 보인다: view.ts 의 seatView)
+        const mine = sp?.mine && sp.perPlayer && k === 0 && oi === 0 ? sp.mine : null
+        const gi = sp?.mine && sp.perPlayer ? g - def.count : g
+        const scale = mine ? mine.scale : (sp?.scale ?? 1)
         const gap = sp?.gap ?? ROW_GAP
         const cols = sp?.cols ?? Infinity
-        const dx = arrange === 'row' ? (g % cols) * (def.size.w + gap) : g * STACK_OFFSET
-        const dy = arrange === 'row' ? Math.floor(g / cols) * (def.size.h + gap) : g * STACK_OFFSET
+        const dx = arrange === 'row' ? (gi % cols) * (def.size.w * scale + gap) : gi * STACK_OFFSET
+        const dy = arrange === 'row' ? Math.floor(gi / cols) * (def.size.h * scale + gap) : gi * STACK_OFFSET
         // 화면에 고정한 것은 자리를 anchor 가 정한다 — x·y 는 0
         const screen = screenAnchor(def) !== null
         const bx = screen ? 0 : (sp?.x ?? (sp?.on ? 0 : (game.table.w - def.size.w) / 2))
         const by = screen ? 0 : (sp?.y ?? (sp?.on ? 0 : (game.table.h - def.size.h) / 2))
-        const inst = makeInstance(def, `${def.id}-${n}`, bx + (sp?.on ? 0 : dx), by + (sp?.on ? 0 : dy), owner)
+        const base = makeInstance(def, `${def.id}-${n}`, bx + (sp?.on ? 0 : dx), by + (sp?.on ? 0 : dy), owner)
+        const inst = mine ? { ...base, x: mine.x, y: mine.y, scale } : scale !== 1 ? { ...base, scale } : base
         objects.push(inst)
         if (sp?.on) pending.push({ inst, on: sp.on })
       }
@@ -203,7 +212,7 @@ export function worldMatrix(objects: readonly Instance[], iid: string): Mat {
     chain.push(cur)
     cur = cur.parent ? byId.get(cur.parent) : undefined
   }
-  return chain.reduceRight<Mat>((m, i) => multiply(m, placement(i.x, i.y, i.rot)), IDENTITY)
+  return chain.reduceRight<Mat>((m, i) => multiply(m, placement(i.x, i.y, i.rot, i.scale ?? 1)), IDENTITY)
 }
 
 /** `ancestor` 가 `iid` 자신이거나 그 부모·조부모… 중 하나인가 */

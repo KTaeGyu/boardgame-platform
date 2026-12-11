@@ -22,10 +22,10 @@ export function multiply(m: Mat, n: Mat): Mat {
 }
 
 /** 위치 (x, y) 로 옮기고 rotDeg 도 돌리는 변환 — 오브젝트 하나의 자기 변환 */
-export function placement(x: number, y: number, rotDeg: number): Mat {
+export function placement(x: number, y: number, rotDeg: number, scale = 1): Mat {
   const r = (rotDeg * Math.PI) / 180
-  const c = Math.cos(r)
-  const s = Math.sin(r)
+  const c = Math.cos(r) * scale
+  const s = Math.sin(r) * scale
   return [c, s, -s, c, x, y]
 }
 

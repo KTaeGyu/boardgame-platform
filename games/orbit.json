@@ -5,7 +5,7 @@
   "players": 4,
   "table": {
     "w": 1920,
-    "h": 5200,
+    "h": 4760,
     "grid": 40
   },
   "objects": [
@@ -72,16 +72,22 @@
         "board"
       ],
       "size": {
-        "w": 852,
-        "h": 582
+        "w": 1404,
+        "h": 420
       },
       "spawn": {
-        "x": 72,
-        "y": 3940,
+        "x": 60,
+        "y": 4518,
+        "scale": 0.4131,
         "arrange": "row",
-        "cols": 2,
-        "gap": 72,
-        "perPlayer": true
+        "cols": 3,
+        "gap": 30,
+        "perPlayer": true,
+        "mine": {
+          "x": 60,
+          "y": 3940,
+          "scale": 1.2821
+        }
       },
       "layer": -50,
       "lock": {
@@ -92,7 +98,7 @@
           "draw": [
             {
               "shape": "image",
-              "asset": "sha256:c0a9b6afc475982bbb24be6bbab859fc9eae4c2326ca12fee75fa0e279a9c883"
+              "asset": "sha256:bf86cb658a1c08d8020f667e4fa2ade55709a49b8590f50efd0c08188373f3b9"
             }
           ]
         }
