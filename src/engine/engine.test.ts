@@ -98,6 +98,11 @@ describe('시작', () => {
     const [x, y] = apply(worldMatrix(spawn(g, 1).objects, a.iid), 50, 20)
     expect([Math.round(x), Math.round(y)]).toEqual([250, 320])
   })
+  it('spawn.cols — 플레이어 판 넷을 2×2 로', () => {
+    const g = parse(game1({ size: { w: 100, h: 40 }, spawn: { x: 10, y: 20, arrange: 'row', cols: 2, gap: 5, perPlayer: true } }, { players: 4 }))
+    const at = spawn(g, 1).objects.map((o) => [o.owner, o.x, o.y])
+    expect(at).toEqual([[1, 10, 20], [2, 115, 20], [3, 10, 65], [4, 115, 65]])
+  })
 })
 
 describe('손패 · 공개 범위', () => {

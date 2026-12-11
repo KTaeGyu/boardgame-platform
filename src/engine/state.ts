@@ -138,8 +138,10 @@ export function spawn(game: Game, seed: number): State {
         const n = (counters[def.id] = (counters[def.id] ?? 0) + 1)
         const g = oi * def.count + k
         const arrange = sp?.arrange ?? 'stack'
-        const dx = arrange === 'row' ? g * (def.size.w + ROW_GAP) : g * STACK_OFFSET
-        const dy = arrange === 'row' ? 0 : g * STACK_OFFSET
+        const gap = sp?.gap ?? ROW_GAP
+        const cols = sp?.cols ?? Infinity
+        const dx = arrange === 'row' ? (g % cols) * (def.size.w + gap) : g * STACK_OFFSET
+        const dy = arrange === 'row' ? Math.floor(g / cols) * (def.size.h + gap) : g * STACK_OFFSET
         // 화면에 고정한 것은 자리를 anchor 가 정한다 — x·y 는 0
         const screen = screenAnchor(def) !== null
         const bx = screen ? 0 : (sp?.x ?? (sp?.on ? 0 : (game.table.w - def.size.w) / 2))

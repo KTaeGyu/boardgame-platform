@@ -5,7 +5,7 @@
   "players": 4,
   "table": {
     "w": 1920,
-    "h": 3960,
+    "h": 5200,
     "grid": 40
   },
   "objects": [
@@ -60,6 +60,39 @@
             {
               "shape": "image",
               "asset": "sha256:27483f8a5624f6bf2fc4a27235586cc2a24b3bb6d423a83c4e9ff889b47ac878"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "player_board",
+      "name": "개인보드",
+      "classes": [
+        "board"
+      ],
+      "size": {
+        "w": 852,
+        "h": 582
+      },
+      "spawn": {
+        "x": 72,
+        "y": 3940,
+        "arrange": "row",
+        "cols": 2,
+        "gap": 72,
+        "perPlayer": true
+      },
+      "layer": -50,
+      "lock": {
+        "move": true
+      },
+      "faces": [
+        {
+          "draw": [
+            {
+              "shape": "image",
+              "asset": "sha256:c0a9b6afc475982bbb24be6bbab859fc9eae4c2326ca12fee75fa0e279a9c883"
             }
           ]
         }
