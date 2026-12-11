@@ -178,7 +178,7 @@ def board(cells, c, fill, edge, upright=False, tab=None):
         tr1, tr2 = RING[tab - 1], RING[tab]
         trt = tr2 - (tr2 - tr1) * .25         # 조각 안쪽 반지름(깊이 ≈ 링 폭의 1/4)
         th = tr2 - trt
-        tda = math.degrees((34 - th / 2) / tr2)   # 둥근 끝 앞까지의 너비(전체 ≈ 34)
+        tda = math.degrees((28 - th / 2) / tr2)   # 둥근 끝 앞까지의 너비(전체 ≈ 28)
         holes = [h for h in range(1, 9) if (tab, h) not in cells and (tab, (h - 2) % 8 + 1) in cells]
     for (ring, sec) in cells:
         s += '<path d="%s" fill="%s"/>' % (cell_path(c, RING[ring - 1], RING[ring], sec), fill[ring % 2])
@@ -213,10 +213,10 @@ def board(cells, c, fill, edge, upright=False, tab=None):
         rot = mid + (180 if upright and 90 < mid < 270 and kind != 'comet' else 0)   # 혜성은 뒤집지 않는다 — 꼬리가 늘 시계 방향
         s += '<g transform="translate(%s %s) rotate(%s)">%s</g>' % (f(x), f(y), f(rot), content(kind, '%d-%d-%s' % (ring, sec, kind)))
     for h in holes:   # < — 반시계(판이 도는 방향). 조각 가운데, 위가 바깥
-        mid = 45 * (h - 1) + math.degrees(17 / tr2)
+        mid = 45 * (h - 1) + math.degrees(14 / tr2)
         x, y = pt(c, (trt + tr2) / 2, mid)
-        u = th * .22
-        s += '<g transform="translate(%s %s) rotate(%s)"><path d="M%s %s L%s 0 L%s %s" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>' % (
+        u = th * .15
+        s += '<g transform="translate(%s %s) rotate(%s)"><path d="M%s %s L%s 0 L%s %s" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>' % (
             f(x), f(y), f(mid), f(u * .6), f(-u), f(-u * .6), f(u * .6), f(u))
     return s
 
