@@ -279,6 +279,76 @@ def credit_mark(s):
     return o
 
 
+def rocket(s, col='#ffffff', window=DARK):
+    """우주선 실루엣 — 위를 향함, s 는 반 높이쯤"""
+    o = '<path d="M0 %s C%s %s %s %s %s %s L%s %s C%s %s %s %s 0 %s Z" fill="%s"/>' % (
+        f(-s * .62), f(s * .24), f(-s * .4), f(s * .2), f(s * .1), f(s * .15), f(s * .32), f(-s * .15), f(s * .32),
+        f(-s * .2), f(s * .1), f(-s * .24), f(-s * .4), f(-s * .62), col)
+    for sx in (-1, 1):   # 날개
+        o += '<path d="M%s %s L%s %s L%s %s Z" fill="%s"/>' % (
+            f(sx * s * .14), f(s * .02), f(sx * s * .34), f(s * .42), f(sx * s * .14), f(s * .32), col)
+    o += '<path d="M%s %s L0 %s L%s %s Z" fill="%s"/>' % (f(-s * .1), f(s * .36), f(s * .58), f(s * .1), f(s * .36), col)   # 불꽃
+    return o + '<circle cy="%s" r="%s" fill="%s"/>' % (f(-s * .2), f(s * .1), window)
+
+
+def launch_mark(s):
+    """발사 — 주황 마름모 안 흰 우주선(위로)"""
+    return diamond(s, '#e8892c') + rocket(s * .78, window='#e8892c')
+
+
+def move_mark(s):
+    """탐사선 이동 — 남색 마름모 안 비스듬히 나는 흰 우주선 + 뒤로 속도 줄 둘"""
+    o = diamond(s, '#3f5c9e')
+    o += '<g transform="rotate(45)">' + rocket(s * .7, window='#3f5c9e') + '</g>'
+    for k in (-1, 1):
+        x0, y0 = -s * .2 + k * s * .14, s * .2 + k * s * .14
+        o += '<path d="M%s %s L%s %s" stroke="#ffffff" stroke-width="%s" stroke-linecap="round" opacity=".8"/>' % (
+            f(x0 - s * .12), f(y0 + s * .12), f(x0 - s * .3), f(y0 + s * .3), f(s * .07))
+    return o
+
+
+def down_chevron(s, col='#cfd6e6'):
+    """아래로 꺾인 쐐기 — «소모해서 → 얻는다»"""
+    return '<path d="M%s %s L0 %s L%s %s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"/>' % (
+        f(-s), f(-s * .45), f(s * .45), f(s), f(-s * .45), col, f(s * .42))
+
+
+def card_effect_mark(s):
+    """카드 효과 — 검은 마름모 안 빈 카드, 카드 오른쪽 위 구석이 대각선으로 칠해짐(오른쪽 위 효과) + 오른쪽 아래에 카드를 쥔 손(손패의 카드)"""
+    o = '<path d="M0 %s L%s 0 L0 %s L%s 0 Z" fill="#16171f" stroke="#ffffff" stroke-opacity=".25" stroke-width=".8"/>' % (f(-s), f(s), f(s), f(-s))
+    w, h = s * .62, s * .86
+    o += '<g transform="rotate(-8)"><rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#f4f6fa"/>' % (f(-w / 2), f(-h / 2), f(w), f(h), f(s * .08))
+    c = w * .55
+    o += '<path d="M%s %s H%s V%s Z" fill="#e8a23a"/>' % (f(w / 2 - c), f(-h / 2), f(w / 2), f(-h / 2 + c))   # 오른쪽 위 구석
+    o += '<path d="M%s %s L%s %s" stroke="#16171f" stroke-width="%s"/></g>' % (f(w / 2 - c), f(-h / 2), f(w / 2), f(-h / 2 + c), f(s * .04))
+    # 손 — 오른쪽 아래에서 카드 모서리를 쥔다: 손바닥 + 엄지(카드 위로 겹침)
+    hx, hy = s * .38, s * .5
+    o += '<g transform="translate(%s %s) rotate(-30)">' % (f(hx), f(hy))
+    o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#f2c9a0" stroke="#16171f" stroke-width="%s"/>' % (
+        f(-s * .26), f(-s * .1), f(s * .52), f(s * .4), f(s * .14), f(s * .05))
+    for i in range(3):   # 손가락 마디
+        o += '<path d="M%s %s V%s" stroke="#16171f" stroke-width="%s" stroke-linecap="round"/>' % (
+            f(-s * .1 + i * s * .12), f(s * .12), f(s * .28), f(s * .04))
+    o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#f2c9a0" stroke="#16171f" stroke-width="%s" transform="rotate(-50 %s %s)"/>' % (
+        f(-s * .3), f(-s * .26), f(s * .14), f(s * .3), f(s * .07), f(s * .05), f(-s * .23), f(-s * .1))   # 엄지
+    return o + '</g>'
+
+
+def earth_fan_mark(s):
+    """지구에서 신호 — 작은 지구 위로 1/8 조각 셋(흰 부채꼴 띠): 양쪽 구역 포함 세 구역 중 고른다"""
+    o = ''
+    r1, r2 = s * .62, s * 1.05
+    for k in (-1, 0, 1):
+        a0, a1 = math.radians(-90 + k * 45 - 21), math.radians(-90 + k * 45 + 21)
+        p = lambda r, a: '%s %s' % (f(r * math.cos(a)), f(s * .35 + r * math.sin(a)))
+        o += '<path d="M%s A%s %s 0 0 1 %s L%s A%s %s 0 0 0 %s Z" fill="#ffffff"/>' % (
+            p(r2, a0), f(r2), f(r2), p(r2, a1), p(r1, a1), f(r1), f(r1), p(r1, a0))
+    o += '<circle cy="%s" r="%s" fill="#3f86c8" stroke="%s" stroke-width="1"/>' % (f(s * .35), f(s * .4), DARK)
+    o += '<path d="M%s %s q%s %s %s %s q%s %s %s %s Z" fill="#4c9a52"/>' % (
+        f(-s * .22), f(s * .22), f(s * .12), f(-s * .1), f(s * .22), f(0), f(-s * .02), f(s * .2), f(-s * .2), f(s * .24))
+    return o
+
+
 SIGNAL = {'gray': '#8e95a3', 'red': '#d9534f', 'blue': '#4a7fd6', 'yellow': '#e9ad36', 'black': '#1c1c22'}
 
 

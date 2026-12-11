@@ -7,7 +7,8 @@
 공전: 1·2·3링 칸 셋을 삼각형으로 — 공전 토큰이 반시계 방향으로 돈다(1 → 2 → 3 → 1). 공전판도 반시계로 돈다. 링 색은 공전판 테두리 색.
 명성: 오른쪽 아래 빈 곳, 0(아래) ~ 10(위) 세로 칸. 점·선·면만."""
 import math
-from orbit_marks import MR, f, fame_mark, reward_icon, vp_mark
+from orbit_marks import (MR, CNT_S, card_effect_mark, count_num, down_chevron, earth_fan_mark, energy_mark, f, fame_mark,
+                         launch_mark, move_mark, reward_icon, vp_mark)
 
 TECH = {'red': ('#d9534f', '#3a1c22'), 'orange': ('#e8a23a', '#3a2a16'), 'blue': ('#4a7fd6', '#16233f')}
 RINGC = {1: '#e9ad36', 2: '#d9534f', 3: '#4a7fd6'}   # 공전판 테두리 색과 같다 — 1 노랑 · 2 빨강 · 3 파랑
@@ -30,8 +31,30 @@ def label(x, y, s, size=12, fill='#aeb8d0', anchor='middle', spacing=3):
             'fill="%s" text-anchor="%s">%s</text>' % (f(x), f(y), f(size), spacing, fill, anchor, s))
 
 
-# 기술 설명 칸 — 칸마다 위는 2점, 아래는 그 기술의 보상(종류, 수). 빨강·주황은 아직
+# 기술 설명 칸 — 파랑: 위 2점 · 아래 보상(종류, 수). 빨강: 기술 효과(desc_red). 주황은 아직
 TECH_DESC = {'blue': [('fame', 2), ('card', 1), ('credit', 1), ('energy', 1)]}
+
+
+def _at(x, y, inner):
+    return '<g transform="translate(%s %s)">%s</g>' % (f(x), f(y), inner)
+
+
+def desc_red(i, x, y):
+    """빨강 기술 설명 — (x, y) 칸 왼쪽 위, TW×DH 칸"""
+    cx = x + TW / 2
+    if i == 0:   # 에너지 1 소모 → 지구에서 탐사선 발사 | 탐사선 이동 1
+        lx, rx = x + TW * .28, x + TW * .74
+        o = _at(lx, y + DH * .2, energy_mark(10)) + _at(lx, y + DH * .47, down_chevron(5)) + _at(lx, y + DH * .76, launch_mark(12))
+        o += '<path d="M%s %s V%s" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/>' % (f(x + TW * .52), f(y + DH * .14), f(y + DH * .86))
+        return o + _at(rx + 3, y + DH / 2, move_mark(12) + count_num(-10, 0, 1, CNT_S * .85))
+    if i == 1:   # 손패 카드의 오른쪽 위 효과를 쓴다
+        return _at(cx - 3, y + DH / 2 - 2, card_effect_mark(24))
+    if i == 2:   # 명성 1 소모 → 수성으로 신호
+        return (_at(cx, y + DH * .2, fame_mark(10)) + _at(cx, y + DH * .47, down_chevron(5))
+                + reward_icon('signal', 'mercury', cx - 2, y + DH * .76))
+    if i == 3:   # 지구에서 신호 — 양쪽 구역 포함 세 구역 중 고른다
+        return _at(cx, y + DH * .5, earth_fan_mark(26))
+    return ''
 
 
 def tech_slot(x, y, col, i=0):
@@ -44,6 +67,8 @@ def tech_slot(x, y, col, i=0):
         kind, v = TECH_DESC[col][i]
         dy = y + TH + DG
         s += vp_mark(x + TW / 2, dy + DH * .29, 2, 14) + reward_icon(kind, v, x + TW / 2 - 6, dy + DH * .71)
+    if col == 'red':
+        s += desc_red(i, x, y + TH + DG)
     return s
 
 
