@@ -14,9 +14,9 @@ def text(x, y, s, size, fill='#c9d3e8', anchor='middle', weight=700, spacing=3, 
 
 # 외계인 흔적 — 빨·노·파, 원색보다 부드럽게. 면마다 밝기만 다르게 (빛 왼쪽 위)
 TRACE_COLORS = {
-    'red':    ('#f4a3a3', '#e07a7a', '#c45e5e', '#9a4545'),
+    'red':    ('#f08aa5', '#d23c64', '#a82d4f', '#7d2039'),   # 기술 개발 빨강(진홍)과 같은 계열
     'yellow': ('#f6cf7e', '#e9ad36', '#c98f22', '#9a6a14'),   # rgb(233,173,54)
-    'blue':   ('#a9cbf2', '#7aa9e0', '#5d8bc4', '#43689a'),
+    'blue':   ('#9fc0f0', '#4a7fd6', '#3a66b0', '#2b4c85'),   # 기술 개발 파랑과 같은 계열
 }
 
 
