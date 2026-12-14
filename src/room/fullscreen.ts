@@ -20,6 +20,10 @@ export const standalone =
   matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true
 
+type Orient = ScreenOrientation & { lock?: (o: 'landscape') => Promise<void> }
+/** 전체화면이 된 뒤 가로로 고정 — 안드로이드 크롬만 해 준다(아이폰·PC 는 거절 → 그대로). 전체화면을 나가면 브라우저가 저절로 푼다 */
+const lockLandscape = () => void (screen.orientation as Orient | undefined)?.lock?.('landscape').catch(() => {})
+
 export function useFullscreen() {
   const [on, setOn] = useState(() => current() !== null)
   useEffect(() => {
@@ -34,7 +38,10 @@ export function useFullscreen() {
   /** 켜기가 거절되면(앱 안 브라우저 등) onFail */
   const toggle = (onFail: () => void) => {
     if (current()) void (doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.())?.catch(() => {})
-    else (el().requestFullscreen?.({ navigationUI: 'hide' }) ?? el().webkitRequestFullscreen?.())?.catch(onFail)
+    else
+      (el().requestFullscreen?.({ navigationUI: 'hide' }) ?? el().webkitRequestFullscreen?.())
+        ?.then(lockLandscape)
+        .catch(onFail)
   }
   return { on, toggle }
 }
