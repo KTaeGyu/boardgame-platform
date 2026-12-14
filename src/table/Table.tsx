@@ -154,6 +154,8 @@ export function Table(p: {
   const [rotStep, setRotStep] = useState<number>(() => Number(localStorage.getItem(ROT_STORE) ?? 90))
   const [keys, bindKey, resetKeys] = useKeyMap()
   const stageRef = useRef<Konva.Stage>(null)
+  /** 화면에 붙은 층 — 폰에서 화면을 끄는 동안(cam 은 손 뗄 때만 바뀐다) 직접 따라 옮긴다 */
+  const pinRef = useRef<Konva.Group>(null)
   const overStage = useRef(false)
   /** 크게 보기 — Alt 를 누르는 동안 마우스 아래 것. opp = Shift 도 눌러 반대 면 */
   const [peek, setPeek] = useState<{ iid: string; opp: boolean } | null>(null)
@@ -863,6 +865,11 @@ export function Table(p: {
             const c = clampCam({ ...pos, s: cam.s }, vp, game.table)
             return { x: c.x, y: c.y }
           }}
+          onDragMove={(e) => {
+            const st = e.target
+            if (st !== st.getStage()) return
+            pinRef.current?.position({ x: -st.x() / cam.s, y: -st.y() / cam.s })
+          }}
           onDragEnd={(e) => {
             if (e.target !== e.target.getStage()) return
             setCam((c) => ({ ...c, x: e.target.x(), y: e.target.y() }))
@@ -907,7 +914,7 @@ export function Table(p: {
           </Layer>
           {/* 화면에 붙은 것 — 카메라(스크롤·확대)를 되돌려 화면 좌표로 그린다 */}
           <Layer>
-            <Group x={-cam.x / cam.s} y={-cam.y / cam.s} scaleX={1 / cam.s} scaleY={1 / cam.s}>
+            <Group ref={pinRef} x={-cam.x / cam.s} y={-cam.y / cam.s} scaleX={1 / cam.s} scaleY={1 / cam.s}>
               {pinned.map((o) => (
                 <Group key={o.iid} {...pinAt(o)} scaleX={ui} scaleY={ui}>
                   {renderObj({ ...o, x: 0, y: 0 }, pinned)}
